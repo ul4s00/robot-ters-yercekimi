@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CEIL_Y, COLORS, GAME_H, FLOOR_Y, PLAYER, UI, ZONES, bandKey } from '../config';
+import { CEIL_Y, COLORS, GAME_H, FLOOR_Y, PLAYER, POWER, PowerKind, UI, ZONES, bandKey } from '../config';
 import { reducedMotion } from '../ui/elements';
 import { getIntroSeen } from '../utils/storage';
 import type { MenuData } from './MenuScene';
@@ -27,6 +27,7 @@ export class BootScene extends Phaser.Scene {
     this.makeStar();
     this.makeBands();
     this.makeDots();
+    this.makePowers();
     // Gemi çakılma girişi ilk açılışta bir kez oynar; sonra menü kısa girişle açılır.
     const menu: MenuData = { entrance: true };
     if (getIntroSeen() || reducedMotion()) this.scene.start('Menu', menu);
@@ -69,12 +70,49 @@ export class BootScene extends Phaser.Scene {
   }
 
   /** Parçacıklar için küçük kareler. */
+  /** Güçlendirmeler: mavi kabarcık içinde krem simge (64x64). Anahtar: power-<tür>. */
+  private makePowers() {
+    const size = 64;
+    const c = size / 2;
+    const draw: Record<PowerKind, (g: Phaser.GameObjects.Graphics) => void> = {
+      // Kalkan
+      shield: (g) => {
+        g.fillPoints([
+          new Phaser.Math.Vector2(c, 14), new Phaser.Math.Vector2(c + 15, 20), new Phaser.Math.Vector2(c + 13, 36),
+          new Phaser.Math.Vector2(c, 48), new Phaser.Math.Vector2(c - 13, 36), new Phaser.Math.Vector2(c - 15, 20),
+        ], true);
+      },
+      // Mıknatıs (U)
+      magnet: (g) => {
+        g.lineStyle(9, COLORS.cream).beginPath().arc(c, c - 2, 12, Math.PI, 0, true).strokePath();
+        g.fillRect(c - 16.5, c - 18, 9, 16).fillRect(c + 7.5, c - 18, 9, 16);
+        g.fillStyle(COLORS.powerDark).fillRect(c - 16.5, c - 18, 9, 5).fillRect(c + 7.5, c - 18, 9, 5);
+      },
+      // Saat
+      slow: (g) => {
+        g.lineStyle(5, COLORS.cream).strokeCircle(c, c, 15);
+        g.lineBetween(c, c, c, c - 10).lineBetween(c, c, c + 8, c + 4);
+      },
+    };
+    for (const kind of POWER.kinds) {
+      const g = this.make.graphics({}, false);
+      g.fillStyle(COLORS.power).fillCircle(c, c, c - 3);
+      g.lineStyle(4, UI.ink).strokeCircle(c, c, c - 3);
+      g.fillStyle(0xffffff, 0.35).fillCircle(c - 10, c - 12, 6);
+      g.fillStyle(COLORS.cream);
+      draw[kind](g);
+      g.generateTexture(`power-${kind}`, size, size);
+      g.destroy();
+    }
+  }
+
   private makeDots() {
     const colors: Record<string, number> = {
       dotCream: COLORS.cream,
       dotSand: COLORS.sand,
       dotRed: COLORS.red,
       dotStar: COLORS.star,
+      dotCyan: COLORS.cyan,
     };
     for (const [key, color] of Object.entries(colors)) {
       const g = this.make.graphics({}, false);

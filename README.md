@@ -38,7 +38,7 @@ Tarayıcıda `http://localhost:5173` açılır.
 - Asistana her seferinde **tek bir özellik** iste.
 - İsteğe şunu ekle: *"Önce AGENTS.md ve GAME_DESIGN.md'yi oku."*
 - Çalışan her adımdan sonra **commit at**. Bir şey bozulursa: `git restore .` (henüz commit'lenmemiş değişiklikleri geri alır).
-- Ayar denemeleri (hız, zıplama hissi) için sadece `src/config.ts`'yi değiştir.
+- Ayar denemeleri (hız, zıplama hissi) için sadece `src/config/` altındaki dosyaları değiştir.
 
 ## Mobil uygulamaya geçiş (ileride)
 ```bash

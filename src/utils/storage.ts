@@ -93,3 +93,23 @@ export function saveLevelResult(id: string, stars: number, score: number): Level
   }
   return before;
 }
+
+const GHOST_PREFIX = 'ty-ghost-';
+
+/** Bölümün en iyi koşusunun kaydı ([dist, y, dist, y, ...]); yoksa undefined. */
+export function getGhost(levelId: string): number[] | undefined {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(GHOST_PREFIX + levelId) ?? 'null');
+    return Array.isArray(raw) && raw.every((n) => typeof n === 'number') ? raw : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function saveGhost(levelId: string, recording: number[]): void {
+  try {
+    localStorage.setItem(GHOST_PREFIX + levelId, JSON.stringify(recording));
+  } catch {
+    /* Depolama doluysa hayalet kaydedilmez. */
+  }
+}

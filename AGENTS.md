@@ -17,7 +17,11 @@ Teknoloji: **Phaser 3.90 + TypeScript (strict) + Vite 7**. İleride Capacitor il
 ```
 src/
   main.ts                 Phaser oyun ayarları, sahne listesi
-  config.ts               TÜM sayısal ayarlar ve renkler (hız, yerçekimi, boyutlar)
+  config/                 TÜM sayısal ayarlar ve renkler; '../config' ile içe aktarılır
+    game.ts               ekran, robot, hız, engeller, güçlendirme, kombo, renkler
+    zones.ts              bölgeler: ad, palet, engel ağırlıkları
+    modes.ts              bölümlü ve sonsuz mod
+    ui.ts                 arayüz yerleşimi
   scenes/
     BootScene.ts          Görselleri üretir/yükler, sonra Menu'ye geçer
     IntroScene.ts         İlk açılıştaki gemi çakılma girişi
@@ -30,8 +34,16 @@ src/
     Player.ts             Robot: kendi fiziği (yerçekimi çevirme, coyote time, tampon)
     Background.ts         Paralaks arka plan ve kayan şeritler
     Gate.ts               Bölüm sonundaki çıkış kapısı
+    Collapse.ts           Kaçış bölümünde yaklaşan göçük
+    Ghost.ts              Bölümde en iyi koşunun hayaleti
+    Effects.ts            Parçacık patlamaları
   systems/
-    ObstacleSpawner.ts    Engel/yıldız üretimi, kaydırma, çarpışma kutuları (bölümde tohumlu)
+    ObstacleSpawner.ts    Engel/mantar/yıldız/güçlendirme üretimi ve kaydırma (bölümde tohumlu)
+    obstacleTypes.ts      Engel tipleri, hareket (testere, sarkıt), çarpışma kutuları
+    obstacleArt.ts        Engel çizimleri
+    Combo.ts              Yakın kaçış, kombo, tam sıra bonusu
+    PowerUps.ts           Kalkan, mıknatıs, yavaşlatma
+    LevelRun.ts           Bölümlü koşu: kapı, hayalet, göçük, sonuç kaydı
     levels.ts             Bölüm listesi, kilit/ilerleme, yıldız derecesi
     endless.ts            Sonsuz modda açık bölgelerin sırası ve sıradaki bölge
   ui/
@@ -42,7 +54,7 @@ src/
 ```
 
 ## Kod kuralları
-1. **Sihirli sayı yok.** Ayarlanabilir her değer `src/config.ts`'de durur. Kodda `460` değil `SPEED.start` yazılır.
+1. **Sihirli sayı yok.** Ayarlanabilir her değer `src/config/` altında durur. Kodda `460` değil `SPEED.start` yazılır.
 2. **Sanal çözünürlük 720×1280.** Tüm koordinatlar buna göredir; ekran ölçeğini Phaser yapar. `window.innerWidth` kullanma.
 3. **Zaman tabanlı hareket.** Hareket `dt` (saniye) ile çarpılır, kare sayısına bağlı olmaz. `dt` en fazla 0.033 ile sınırlanır.
 4. **Fizik motoru yok.** Arcade/Matter Physics eklenmez; çarpışma `circleHitsRect` ile yapılır. Değiştirmek gerekirse önce sor.
@@ -64,12 +76,13 @@ src/
 ## Yaygın görevler için yerler
 | Görev | Dosya |
 |---|---|
-| Hız, yerçekimi, zorluk | `src/config.ts` |
-| Bölge adı, renkleri, engel ağırlıkları | `src/config.ts` → `ZONES` |
-| Yeni engel tipi | `src/systems/ObstacleSpawner.ts` (`spawn`, `draw`, `hitbox`) + `PatternId` ve bölge ağırlıkları `src/config.ts` |
+| Hız, yerçekimi, zorluk | `src/config/game.ts` |
+| Bölge adı, renkleri, engel ağırlıkları | `src/config/zones.ts` → `ZONES` |
+| Yeni engel tipi | `PatternId` + bölge ağırlıkları (`config/zones.ts`), ölçüler (`OBSTACLE`), desen `ObstacleSpawner.spawn`, çizim `obstacleArt.ts`, hareket/çarpışma `obstacleTypes.ts` |
+| Güçlendirme, kombo, kaçış göçüğü, hayalet | `config/game.ts` → `POWER`, `COMBO`, `ESCAPE`, `GHOST`; `systems/PowerUps.ts`, `Combo.ts`, `objects/Collapse.ts`, `Ghost.ts` |
 | Robotun hareketi/hissi | `src/objects/Player.ts` |
 | Skor, ölüm, efektler | `src/scenes/GameScene.ts` |
 | Menü/sonuç ekranı | `src/scenes/MenuScene.ts`, `GameOverScene.ts`, `LevelCompleteScene.ts` |
-| Bölüm uzunluğu, hızı, yıldız eşikleri | `src/config.ts` → `LEVEL` |
-| Yol haritası yerleşimi | `src/config.ts` → `UI.map`, `src/scenes/MapScene.ts` |
+| Bölüm uzunluğu, hızı, yıldız eşikleri | `src/config/modes.ts` → `LEVEL` |
+| Yol haritası yerleşimi | `src/config/ui.ts` → `UI.map`, `src/scenes/MapScene.ts` |
 | Yeni ses | `src/utils/sfx.ts` |

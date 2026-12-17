@@ -1,0 +1,9 @@
+// Tüm ayarlanabilir değerler bu klasörde (AGENTS.md kural 1). Dosyalar konuya göre bölündü:
+//   game.ts  ekran, robot, hız, engeller, skor, renkler
+//   zones.ts bölgeler (ad, palet, engel ağırlıkları)
+//   modes.ts bölümlü ve sonsuz mod
+//   ui.ts    arayüz yerleşimi
+export * from './game';
+export * from './zones';
+export * from './modes';
+export * from './ui';

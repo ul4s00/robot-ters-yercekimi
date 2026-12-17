@@ -1,63 +1,51 @@
 import Phaser from 'phaser';
-import { CEIL_Y, COLORS, FLOOR_Y, GAME_W, PatternId, SPAWN, Zone } from '../config';
+import { CEIL_Y, FLOOR_Y, GAME_W, OBSTACLE, POWER, PatternId, SPAWN, Zone } from '../config';
+import { Obstacle, ObstacleKind, Pad, Pickup, Rect, Side, Star, animate, hitbox } from './obstacleTypes';
+import { drawCrystal, drawIcicle, drawMushroom, drawPillar, drawSawBlade, drawSawRail, drawSpikes } from './obstacleArt';
 
-export type Side = 1 | -1; // 1 = zemin, -1 = tavan
-
-export interface Obstacle {
-  kind: 'spike' | 'pillar';
-  x: number;
-  w: number;
-  h: number;
-  side: Side;
-  gfx: Phaser.GameObjects.Graphics;
-}
-
-export interface Star {
-  x: number;
-  y: number;
-  img: Phaser.GameObjects.Image;
-}
-
-export interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+const MID_Y = (CEIL_Y + FLOOR_Y) / 2;
 
 /**
- * Engelleri ve yıldızları üretir, kaydırır ve temizler.
- * Yeni bir engel tipi eklemek için: kind'a ekle, spawn() içinde bir desen yaz,
- * draw() ve hitbox() içinde nasıl çizileceğini/çarpışacağını tanımla.
+ * Engelleri, mantarları, yıldızları ve güçlendirmeleri üretir, kaydırır ve temizler.
+ * Yeni bir engel: ObstacleKind'a ve PatternId'ye ekle, spawn()'a bir desen yaz,
+ * obstacleArt.ts'de çiz, gerekiyorsa animate() ve hitbox()'ta hareketini/çarpışmasını tanımla.
  */
 export class ObstacleSpawner {
   obstacles: Obstacle[] = [];
+  pads: Pad[] = [];
   stars: Star[] = [];
+  pickups: Pickup[] = [];
   /** false olunca yeni engel/yıldız üretilmez (bölüm sonunda kapı önü boş kalsın diye). */
   spawning = true;
   /** Bu turda üretilen yıldız sayısı (bölüm derecesi için). */
   starsSpawned = 0;
+  /** Desenler arası boşluk çarpanı (bölgenin ilk bölümünde daha geniş). */
+  gapScale = 1;
   private next: number = SPAWN.firstGap;
+  private groups = 0;
+  private rows = 0;
   /** Bölümlerde tohumlu: aynı bölüm her denemede aynı engelleri üretir. */
   private rnd: Phaser.Math.RandomDataGenerator;
-  /** Bölgenin desen ağırlıkları, seçim için önceden listeye çevrilir. */
-  private weights: [PatternId, number][];
-  private totalWeight: number;
+  /** Desen ağırlıkları, seçim için önceden listeye çevrilir. */
+  private weights: [PatternId, number][] = [];
+  private totalWeight = 0;
 
   constructor(
     private scene: Phaser.Scene,
-    zone: Zone,
+    patterns: Partial<Record<PatternId, number>>,
     seed?: string,
   ) {
     this.rnd = new Phaser.Math.RandomDataGenerator(seed === undefined ? undefined : [seed]);
-    this.weights = [];
-    this.totalWeight = 0;
-    this.setZone(zone);
+    this.setPatterns(patterns);
   }
 
-  /** Engel havuzunu bölgeninkiyle değiştirir (sonsuz modda bölge geçişi). */
+  /** Engel havuzunu değiştirir (sonsuz modda bölge geçişi). */
   setZone(zone: Zone) {
-    this.weights = (Object.keys(zone.patterns) as PatternId[]).map((id) => [id, zone.patterns[id] ?? 0]);
+    this.setPatterns(zone.patterns);
+  }
+
+  setPatterns(patterns: Partial<Record<PatternId, number>>) {
+    this.weights = (Object.keys(patterns) as PatternId[]).map((id) => [id, patterns[id] ?? 0]);
     this.totalWeight = this.weights.reduce((sum, [, w]) => sum + w, 0);
   }
 
@@ -71,29 +59,27 @@ export class ObstacleSpawner {
     return this.weights[this.weights.length - 1][0];
   }
 
-  update(dx: number, speed: number) {
+  /** dx: bu karede kayılan mesafe, dt: saniye, playerX: sarkıtların tetiklenmesi için. */
+  update(dx: number, speed: number, dt: number, playerX: number) {
     this.next -= dx;
     if (this.next <= 0 && this.spawning) this.spawn(speed);
 
     for (const o of this.obstacles) {
       o.x -= dx;
-      o.gfx.x = o.x;
+      animate(o, dt, speed, playerX);
     }
-    this.obstacles = this.obstacles.filter((o) => {
-      if (o.x + o.w > -40) return true;
-      o.gfx.destroy();
-      return false;
-    });
+    this.obstacles = this.obstacles.filter((o) => o.x + o.w > -40 || (this.destroy(o), false));
+    for (const p of this.pads) p.gfx.x = p.x -= dx;
+    this.pads = this.pads.filter((p) => p.x + p.w > -40 || (p.gfx.destroy(), false));
+    for (const s of this.stars) s.img.x = s.x -= dx;
+    this.stars = this.stars.filter((s) => s.x > -40 || (s.img.destroy(), false));
+    for (const p of this.pickups) p.img.x = p.x -= dx;
+    this.pickups = this.pickups.filter((p) => p.x > -40 || (p.img.destroy(), false));
+  }
 
-    for (const s of this.stars) {
-      s.x -= dx;
-      s.img.x = s.x;
-    }
-    this.stars = this.stars.filter((s) => {
-      if (s.x > -40) return true;
-      s.img.destroy();
-      return false;
-    });
+  /** x'te, robotun bulunduğu yüzeyde (side) mantar var mı. */
+  padUnder(x: number, side: Side): boolean {
+    return this.pads.some((p) => p.side === side && x > p.x && x < p.x + p.w);
   }
 
   removeStar(star: Star) {
@@ -101,93 +87,149 @@ export class ObstacleSpawner {
     this.stars = this.stars.filter((s) => s !== star);
   }
 
+  removePickup(pickup: Pickup) {
+    pickup.img.destroy();
+    this.pickups = this.pickups.filter((p) => p !== pickup);
+  }
+
+  /** Kalkan bir engeli kırınca. */
+  removeObstacle(o: Obstacle) {
+    this.destroy(o);
+    this.obstacles = this.obstacles.filter((other) => other !== o);
+  }
+
+  private destroy(o: Obstacle) {
+    o.gfx.destroy();
+    o.part?.destroy();
+  }
+
   private spawn(speed: number) {
     const x = GAME_W + 80;
     const side: Side = this.rnd.frac() < 0.5 ? 1 : -1;
+    const other: Side = side === 1 ? -1 : 1;
+    const unit = SPAWN.spikeUnit;
     let w: number;
+    let starSide: Side = other;
 
     switch (this.pickPattern()) {
-      case 'spikes': {
-        // 1-3 dikenlik sıra
-        w = this.rnd.between(1, 3) * SPAWN.spikeUnit;
-        this.add('spike', x, w, SPAWN.spikeHeight, side);
+      case 'spikes':
+        w = this.rnd.between(1, 3) * unit;
+        this.addSurface('spike', x, w, SPAWN.spikeHeight, side);
         break;
-      }
-      case 'pillar': {
-        // uzun sütun
+      case 'icicles':
+        w = this.rnd.between(OBSTACLE.icicleRow.min, OBSTACLE.icicleRow.max) * unit;
+        this.addSurface('spike', x, w, SPAWN.spikeHeight, side);
+        break;
+      case 'pillar':
         w = SPAWN.pillarWidth;
-        this.add('pillar', x, w, this.rnd.realInRange(SPAWN.pillarMinH, SPAWN.pillarMaxH), side);
+        this.addSurface('pillar', x, w, this.rnd.realInRange(SPAWN.pillarMinH, SPAWN.pillarMaxH), side);
         break;
-      }
       case 'doubleSpike': {
         // önce bir taraf, sonra diğer taraf: zamanlama testi
         const off = speed * 0.8;
-        const sw = SPAWN.spikeUnit * 2;
-        this.add('spike', x, sw, SPAWN.spikeHeight, side);
-        this.add('spike', x + off, sw, SPAWN.spikeHeight, side === 1 ? -1 : 1);
-        w = off + sw;
+        this.addSurface('spike', x, unit * 2, SPAWN.spikeHeight, side);
+        this.addSurface('spike', x + off, unit * 2, SPAWN.spikeHeight, other);
+        w = off + unit * 2;
+        break;
+      }
+      case 'crystal': {
+        // Ortada asılı blok: yanından geçerken çevrilemez. Hangi yüzeye yakınsa yıldızlar uzak tarafta.
+        const c = OBSTACLE.crystal;
+        w = this.rnd.realInRange(c.minW, c.maxW);
+        const h = this.rnd.realInRange(c.minH, c.maxH);
+        const off = side * this.rnd.realInRange(0, c.maxOffset);
+        this.add('crystal', x, w, h, side, MID_Y + off - h / 2);
+        break;
+      }
+      case 'crystalGate': {
+        // Bir yüzeyde kristal, hemen ardından karşı yüzeyde: arada çevirmek gerekir.
+        const g = OBSTACLE.crystalGate;
+        const h = (FLOOR_Y - CEIL_Y) * g.height;
+        const off = speed * g.gap;
+        this.add('crystal', x, g.w, h, side, side === 1 ? FLOOR_Y - h : CEIL_Y);
+        this.add('crystal', x + off, g.w, h, other, other === 1 ? FLOOR_Y - h : CEIL_Y);
+        w = off + g.w;
+        break;
+      }
+      case 'saw': {
+        const s = OBSTACLE.saw;
+        w = s.radius * 2;
+        const o = this.add('saw', x, w, w, side, MID_Y);
+        o.phase = this.rnd.realInRange(0, s.period);
+        o.part = this.scene.add.graphics().setDepth(1);
+        drawSawBlade(o.part);
+        animate(o, 0, speed, 0);
+        starSide = this.rnd.frac() < 0.5 ? 1 : -1;
+        break;
+      }
+      case 'bouncer': {
+        // Mantar seni karşıya atar; orada diken bekler. Havada geri çevirmek ya da mantardan kaçınmak gerekir.
+        const m = OBSTACLE.mushroom;
+        const off = speed * m.trapGap;
+        const gfx = this.scene.add.graphics({ x });
+        const pad: Pad = { x, w: m.w, side, gfx };
+        drawMushroom(gfx, pad);
+        this.pads.push(pad);
+        this.addSurface('spike', x + off, unit * 2, SPAWN.spikeHeight, other);
+        w = off + unit * 2;
+        starSide = side;
+        break;
+      }
+      case 'stalactite': {
+        const ic = OBSTACLE.icicle;
+        w = ic.w;
+        const o = this.add('icicle', x, w, ic.h, side, 0);
+        drawIcicle(o.gfx, o);
         break;
       }
     }
 
     if (this.rnd.frac() < SPAWN.starChance) {
       this.starsSpawned += 3;
-      const starSide = side === 1 ? -1 : 1;
+      const row = ++this.rows;
       const y = starSide === 1 ? FLOOR_Y - 30 : CEIL_Y + 30;
       for (let i = 0; i < 3; i++) {
         const img = this.scene.add.image(x + i * 60, y, 'star');
         this.scene.tweens.add({ targets: img, scaleX: 0.4, duration: 320, yoyo: true, repeat: -1, delay: i * 80 });
-        this.stars.push({ x: x + i * 60, y, img });
+        this.stars.push({ x: x + i * 60, y, img, row });
       }
     }
 
-    this.next = w + speed * this.rnd.realInRange(SPAWN.gapMin, SPAWN.gapMax) + SPAWN.gapExtra;
+    const gap = (speed * this.rnd.realInRange(SPAWN.gapMin, SPAWN.gapMax) + SPAWN.gapExtra) * this.gapScale;
+    this.groups++;
+    if (this.groups > POWER.minGroups && this.rnd.frac() < POWER.chance) {
+      // Güçlendirme iki engel grubunun tam arasında, rastgele bir yüzeyde.
+      const kind = POWER.kinds[this.rnd.between(0, POWER.kinds.length - 1)];
+      const px = x + w + gap / 2;
+      const py = this.rnd.frac() < 0.5 ? FLOOR_Y - 44 : CEIL_Y + 44;
+      const img = this.scene.add.image(px, py, `power-${kind}`).setDepth(2);
+      this.scene.tweens.add({ targets: img, scale: 1.15, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      this.pickups.push({ kind, x: px, y: py, img });
+    }
+    this.next = w + gap;
   }
 
-  private add(kind: Obstacle['kind'], x: number, w: number, h: number, side: Side) {
+  /** Yüzeye bağlı diken/sütun. */
+  private addSurface(kind: 'spike' | 'pillar', x: number, w: number, h: number, side: Side) {
+    const o = this.add(kind, x, w, h, side, 0);
+    if (kind === 'spike') drawSpikes(o.gfx, w, h, side);
+    else drawPillar(o.gfx, o);
+  }
+
+  private add(kind: ObstacleKind, x: number, w: number, h: number, side: Side, y: number): Obstacle {
     const gfx = this.scene.add.graphics({ x });
-    const o: Obstacle = { kind, x, w, h, side, gfx };
-    this.draw(o);
+    const o: Obstacle = { kind, x, w, h, side, y, gfx, phase: 0, state: 0, vy: 0, closest: Infinity, passed: false };
+    if (kind === 'crystal') drawCrystal(gfx, o);
+    if (kind === 'saw') drawSawRail(gfx, o);
     this.obstacles.push(o);
+    return o;
   }
 
-  /** Grafik, engelin sol kenarı x=0 olacak şekilde çizilir; sonra gfx.x kaydırılır. */
-  private draw(o: Obstacle) {
-    const g = o.gfx;
-    if (o.kind === 'spike') {
-      const n = Math.round(o.w / SPAWN.spikeUnit);
-      const u = SPAWN.spikeUnit;
-      g.fillStyle(COLORS.red);
-      for (let i = 0; i < n; i++) {
-        const x = i * u;
-        if (o.side === 1) g.fillTriangle(x, FLOOR_Y, x + u / 2, FLOOR_Y - o.h, x + u, FLOOR_Y);
-        else g.fillTriangle(x, CEIL_Y, x + u / 2, CEIL_Y + o.h, x + u, CEIL_Y);
-      }
-      g.fillStyle(0xffffff, 0.35);
-      for (let i = 0; i < n; i++) {
-        const x = i * u + u / 2 - 2;
-        g.fillRect(x, o.side === 1 ? FLOOR_Y - o.h + 12 : CEIL_Y + o.h - 28, 4, 16);
-      }
-    } else {
-      const y = o.side === 1 ? FLOOR_Y - o.h : CEIL_Y;
-      g.fillStyle(COLORS.redDark).fillRoundedRect(0, y, o.w, o.h, 12);
-      g.fillStyle(COLORS.red).fillRoundedRect(-8, o.side === 1 ? y : y + o.h - 24, o.w + 16, 24, 8);
-      g.fillStyle(0xffffff, 0.12).fillRect(12, y + 16, 10, o.h - 32);
-    }
-  }
-
-  /** Çarpışma kutusu — dikenlerde affedici olsun diye biraz küçültülmüş. */
+  /** Çarpışma kutusu (obstacleTypes.hitbox). */
   hitbox(o: Obstacle): Rect {
-    const top = o.side === 1 ? FLOOR_Y - o.h : CEIL_Y;
-    if (o.kind === 'spike') {
-      return { x: o.x + 12, y: top + (o.side === 1 ? 16 : 0), w: o.w - 24, h: o.h - 16 };
-    }
-    return { x: o.x, y: top, w: o.w, h: o.h };
+    return hitbox(o);
   }
 }
 
-export function circleHitsRect(cx: number, cy: number, r: number, b: Rect): boolean {
-  const nx = Phaser.Math.Clamp(cx, b.x, b.x + b.w);
-  const ny = Phaser.Math.Clamp(cy, b.y, b.y + b.h);
-  return (cx - nx) ** 2 + (cy - ny) ** 2 < r * r;
-}
+export { circleHitsRect, circleRectDist2 } from './obstacleTypes';
+export type { Obstacle, Pad, Pickup, Rect, Side, Star } from './obstacleTypes';

@@ -16,6 +16,8 @@ export class Player extends Phaser.GameObjects.Image {
   private buffer = 0;
   private squash = 0;
   private runPhase = 0;
+  /** Bu havada kalışta kalan ek çevirme hakkı (PLAYER.airFlips) */
+  private airFlipsLeft = PLAYER.airFlips;
   /** Robotun fiziksel y konumu (çarpışma için bunu kullan). */
   py: number;
 
@@ -26,23 +28,43 @@ export class Player extends Phaser.GameObjects.Image {
     scene.add.existing(this);
   }
 
-  /** Dokunuş geldiğinde çağır. Çevirdiyse true döner. */
+  /**
+   * Dokunuş geldiğinde çağır. Yüzeydeyse çevirir; havadaysa ek çevirme hakkı varsa
+   * onu kullanır, yoksa dokunuşu hatırlar ve yere inince çevirir. Çevirdiyse true döner.
+   */
   requestFlip(): boolean {
     if (this.grounded || this.coyote > 0) {
-      this.flip();
+      this.flip(false);
+      return true;
+    }
+    if (this.airFlipsLeft > 0) {
+      this.airFlipsLeft--;
+      this.flip(true);
       return true;
     }
     this.buffer = PLAYER.flipBuffer;
     return false;
   }
 
-  private flip() {
+  /** Havada ek çevirme hakkı kaldı mı (göstergeler için). */
+  get canAirFlip(): boolean {
+    return this.airFlipsLeft > 0;
+  }
+
+  /** Zıplatan mantar: yüzeydeyken zorla çevirir; havadaki hak yenilenir. */
+  bounce() {
+    this.airFlipsLeft = PLAYER.airFlips;
+    this.flip(false);
+    this.emit('bounce', this.dir);
+  }
+
+  private flip(inAir: boolean) {
     this.dir = this.dir === 1 ? -1 : 1;
     this.grounded = false;
     this.coyote = 0;
     this.buffer = 0;
     this.vy = this.dir * PLAYER.flipKick;
-    this.emit('flip', this.dir);
+    this.emit('flip', this.dir, inAir);
   }
 
   /** dt saniye cinsinden. */
@@ -65,8 +87,9 @@ export class Player extends Phaser.GameObjects.Image {
 
     if (this.grounded && !wasGrounded) {
       this.squash = 1;
+      this.airFlipsLeft = PLAYER.airFlips;
       this.emit('land');
-      if (this.buffer > 0) this.flip();
+      if (this.buffer > 0) this.flip(false);
     }
 
     this.coyote = this.grounded ? PLAYER.coyoteTime : this.coyote - dt;

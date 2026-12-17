@@ -1,4 +1,4 @@
-import { LEVEL, ZONES } from '../config';
+import { LEVEL, PatternId, ZONES } from '../config';
 import { LevelResult, getProgress } from '../utils/storage';
 
 /** Bölümlü moddaki tek bir bölüm. LEVEL.shape ve ZONES'tan üretilir. */
@@ -14,6 +14,9 @@ export interface Level {
   speed: number;
   maxSpeed: number;
   escape: boolean;
+  /** Engel desenleri: öğretme bölümünde bölgenin intro karışımı, sonra tam karışım. */
+  patterns: Partial<Record<PatternId, number>>;
+  gapScale: number;
 }
 
 export const LEVELS: readonly Level[] = ZONES.flatMap((zone, zoneIndex) =>
@@ -26,6 +29,8 @@ export const LEVELS: readonly Level[] = ZONES.flatMap((zone, zoneIndex) =>
     speed: shape.speed + zoneIndex * LEVEL.zoneSpeedBonus,
     maxSpeed: shape.maxSpeed + zoneIndex * LEVEL.zoneSpeedBonus,
     escape: shape.escape ?? false,
+    patterns: shape.intro ? zone.intro : zone.patterns,
+    gapScale: shape.gapScale ?? 1,
   })),
 );
 

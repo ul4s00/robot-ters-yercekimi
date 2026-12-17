@@ -56,7 +56,8 @@ export const sfx = {
   /** İlk kullanıcı dokunuşunda çağır: mobil tarayıcılar sesi ancak bundan sonra açar. */
   unlock: () => void audio(),
   start: () => beep(440, 0.1, 'triangle'),
-  flip: (up: boolean) => beep(up ? 520 : 330, 0.08),
+  /** Havadaki çevirme bir oktav yukarıda: oyuncu hakkını kullandığını duyar. */
+  flip: (up: boolean, inAir = false) => beep((up ? 520 : 330) * (inAir ? 2 : 1), 0.08),
   land: () => beep(200, 0.04, 'triangle', 0.04),
   star: () => beep(880, 0.07, 'triangle', 0.05),
   die: () => beep(120, 0.35, 'sawtooth', 0.08),
@@ -66,6 +67,12 @@ export const sfx = {
     beep(160, 0.25, 'square', 0.05);
   },
   pop: () => beep(620, 0.12, 'triangle', 0.06),
+  bounce: () => beep(260, 0.16, 'sine', 0.08),
+  /** Yakın kaçış: kombo arttıkça ses incelir. */
+  near: (combo: number) => beep(700 + combo * 90, 0.06, 'triangle', 0.05),
+  power: () => [520, 780].forEach((f, i) => setTimeout(() => beep(f, 0.1, 'sine', 0.07), i * 90)),
+  shieldBreak: () => beep(180, 0.25, 'square', 0.07),
+  rumble: () => beep(55, 0.3, 'sawtooth', 0.05),
   /** Bölüm bitti: yükselen üç nota. */
   win: () => [660, 880, 1320].forEach((f, i) => setTimeout(() => beep(f, 0.14, 'triangle', 0.06), i * 110)),
 };

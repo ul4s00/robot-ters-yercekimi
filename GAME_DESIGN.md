@@ -30,7 +30,10 @@ Hikâye ara sahneyle değil, şu üç yolla anlatılır:
 - Her bölgenin **5. bölümü "kaçış" bölümüdür:** daha hızlı, arkadan çöken mağara, gergin ses. Bitince gemiye bir parça takılır ve bölge tamamlanır.
 - Bölümler sırayla açılır: bir bölümü bitirmek sonrakini açar.
 - **Derece:** Bölümde çıkan yıldızların en az %50'si = 1, %80'i = 2, hepsi = 3 yıldız. Bölüm 0 yıldızla da bitirilebilir ve sonrakini açar. (`LEVEL.starThresholds`)
-- **Uzunluk ve hız:** 1. bölüm ~28 sn, 4. bölüm ~40 sn; her bölge bir öncekinden biraz hızlı başlar (`LEVEL.shape`, `LEVEL.zoneSpeedBonus`). Kaçış bölümü şimdilik yalnızca daha hızlı; çöken mağara ve gergin ses sonra.
+- **Uzunluk ve hız:** 1. bölüm ~28 sn, 4. bölüm ~40 sn; her bölge bir öncekinden biraz hızlı başlar (`LEVEL.shape`, `LEVEL.zoneSpeedBonus`).
+- **Zorluk eğrisi:** Bölgenin 1. bölümü yeni engeli öğretir: bölgenin `intro` karışımı ve %35 daha geniş aralıklar. 2. bölüm %15 geniş, sonrası tam karışım.
+- **Kaçış bölümü:** Daha hızlı; soldan kırmızı kenarlı bir göçük yaklaşır, ekran hafifçe titrer, toz düşer, alçak bir gürültü duyulur. Her yıldız göçüğü biraz geri iter; robota yetişirse tur biter (`ESCAPE`).
+- **Hayalet:** Bölümde en iyi koşunun yarı saydam kopyası robotla birlikte koşar. İlk bitirişte ya da yeni en iyi skorda kaydedilir (`GHOST`).
 - **Çıkış kapısı:** Tavandan zemine turkuaz ışık perdesi; önündeki son mesafe engelsizdir.
 - **Yol haritası (bölüm seçme):** Menüde "Oyna" haritayı açar. Yol aşağıdan (çakılan gemi) yukarı kıvrılır; her bölge kendi renk bandında ve girişinde adı yazılı. Bitirilen düğüm bölgenin yüzey renginde ve altında 1–3 yıldız; robot sıradaki bölümün üstünde durur, kilitli düğüme dokununca sallanır. Kaçış bölümlerinin yanında küçük gemi var. Parmakla kaydırılır. Üstte toplam yıldız (ör. 3/60).
 
@@ -46,12 +49,12 @@ Her bölge kendi renk paletini ve **bir yeni engel** getirir. Önceki bölgeleri
 
 | # | Bölge | Arka plan / yüzey | Yeni engel | Gemi parçası |
 |---|---|---|---|---|
-| 1 | Kum Mağarası | `#0c2e2d` / `#f2a541` (şu anki) | Diken sırası, sütun, çift diken | Motor |
-| 2 | Kristal Mağara | koyu mor / lila | Yüzen kristal blok (koridorun ortasında) | Kanat |
-| 3 | Mantar Ormanı | koyu yeşil / pembe-mor, parlayan mantarlar | Hareketli testere (yukarı-aşağı) | Anten |
-| 4 | Buz Çekirdeği | lacivert / buz mavisi | Düşen sarkıt | Kokpit |
+| 1 | Kum Mağarası | `#0c2e2d` / `#f2a541` | Diken sırası, sütun, çift diken | Motor |
+| 2 | Kristal Mağara | koyu mor / lila | Yüzen kristal blok, kristal geçit | Kanat |
+| 3 | Mantar Ormanı | koyu yeşil / pembe-mor | Hareketli testere, zıplatan mantar | Anten |
+| 4 | Buz Çekirdeği | lacivert / buz mavisi | Düşen sarkıt, buz sarkıtı sırası | Kokpit |
 
-Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün renkleri taslak). Oyun şimdilik hep Bölge 1'de başlar; bölgeler arası geçiş sonraki adım. **Kırmızı (tehlike) ve sarı (toplanabilir) hiçbir bölgede değişmez.**
+Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–4'ün renkleri taslak). **Kırmızı (tehlike) ve sarı (toplanabilir) hiçbir bölgede değişmez.**
 
 ## Çekirdek döngü
 1. Robot sağa doğru otomatik koşar (dünya sola kayar).
@@ -60,14 +63,14 @@ Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün 
 4. Bölümlü mod: kapıya ulaş → yıldız derecesi → **Sonraki bölüm**. Çarparsan → **Tekrar**.
 5. Sonsuz mod: çarpınca oyun biter → skor → **Tekrar**.
 
-## Kurallar (şu anki hali — v0.1)
+## Kurallar (şu anki hali)
 | Konu | Değer | Nerede |
 |---|---|---|
-| Sanal ekran | 720×1280 | `src/config.ts` |
+| Sanal ekran | 720×1280 | `src/config/game.ts` |
 | Koridor | y=240 (tavan) – y=1040 (zemin) | `CEIL_Y`, `FLOOR_Y` |
 | Hız | 460 → 940 px/s, mesafeyle artar | `SPEED` |
-| Çevirme | Sadece yüzeye değerken; 0.08 sn coyote time, 0.14 sn tampon | `PLAYER` |
-| Skor | Her 20 px = 1 puan, yıldız = +10 | `SCORE` |
+| Çevirme | Yüzeydeyken her zaman; havada **1 ek çevirme** (yüzeye değince yenilenir, turkuaz kıvılcım + ince ses). 0.08 sn coyote time, 0.14 sn tampon | `PLAYER` |
+| Skor | Her 20 px = 1 puan, yıldız = +10, yakın kaçış = 10 × kombo, tam sıra = +15 | `SCORE`, `COMBO` |
 | Rekor | Tarayıcıda saklanır (localStorage) | `src/utils/storage.ts` |
 | Ses | Menüden açılıp kapatılır. Tercih tarayıcıda saklanır. | `src/utils/sfx.ts`, `src/utils/storage.ts` |
 
@@ -75,11 +78,21 @@ Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün 
 - **Diken sırası:** 1–3 diken, zeminde ya da tavanda. Çarpışma kutusu affedici (küçük).
 - **Sütun:** Uzun blok, zeminden ya da tavandan çıkar; karşı tarafa geçmeyi zorlar.
 - **Çift diken:** Önce bir tarafta, kısa süre sonra diğer tarafta — zamanlama testi.
+- **Yüzen kristal blok:** Koridorun ortasında asılı; yanından geçerken çevrilemez (konum kararı).
+- **Kristal geçit:** Bir yüzeyde kristal, hemen ardından karşı yüzeyde; arada çevirmek gerekir.
+- **Testere:** Rayında yukarı-aşağı gidip gelir, bütün koridoru tarar (zamanlama).
+- **Zıplatan mantar (pembe, tehlike değil):** Üstünden geçen robotun yerçekimini çevirir. Karşı yüzeyde diken bekler: mantardan kaçın ya da havada geri çevir.
+- **Düşen sarkıt:** Robot yaklaşınca titrer, karşı yüzeye düşer ve orada kısa diken olarak kalır (tepki).
+- **Buz sarkıtı sırası:** 4–6 dikenlik uzun sıra.
+- Ölçüler ve hızlar `src/config/game.ts` → `OBSTACLE`.
 - Yıldızlar genelde engelin **karşı** tarafında 3'lü sıra halinde çıkar (doğru tarafı ödüllendirir).
 
+## Mekanikler
+- **Yakın kaçış + kombo:** Engelin 26 px yakınından sıyrılınca "Yakın! +10" ve artan çarpan (en çok x5); 2.5 sn içinde yenisi gelmezse sıfırlanır.
+- **Tam sıra:** 3'lü yıldız sırasının hepsini toplayınca "Tam sıra! +15".
+- **Güçlendirmeler (iki modda da, mavi kabarcık):** Kalkan bir çarpmayı affeder ve engeli kırar; mıknatıs 8 sn yakındaki yıldızları çeker; yavaşlatma 4.5 sn hızı %60'a indirir. Etkin olanlar tavan şeridinin altında simge olarak görünür, bitmeden yanıp söner (`POWER`).
+
 ## Oynanış eklemeleri (planlanan)
-- **Yakın kaçış + kombo:** Engelin yanından sıyrılınca bonus puan ve artan çarpan.
-- **Güçlendirmeler:** Mavi kalkan (bir çarpmayı affeder), yıldız mıknatısı, kısa yavaşlatma. Kırmızı/sarı kullanılmaz.
 - **Devam hakkı (sonsuz mod):** Yıldız harcayarak kaldığın yerden devam (tur başına 1 kez).
 - **Turluk görevler:** "Bu turda 3 yakın kaçış yap" gibi.
 
@@ -88,7 +101,7 @@ Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün 
 - [x] Yere inişte ezilme animasyonu
 - [x] Ölümde patlama, ekran sarsıntısı, titreşim
 - [x] Paralaks arka plan
-- [ ] Yakın kaçışta ("near miss") bonus ve efekt
+- [x] Yakın kaçışta ("near miss") bonus ve efekt
 - [ ] Bölgeye göre arka plan renginin değişmesi (yumuşak geçiş)
 - [x] Koşarken sırayla basan botlar, kolların karşılıklı salınımı ve sallanan anten
 - [ ] Robotun göz kırpması
@@ -103,7 +116,7 @@ Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün 
 ## Yol haritası
 ### v0.2 — Bölge ve bölüm altyapısı
 - [x] Sonsuz mod arayüzü (ana menü, ses düğmesi, oyun göstergeleri, tur sonucu)
-- [x] Bölge verisi: ad, palet, engel havuzu (`ZONES`, `src/config.ts`)
+- [x] Bölge verisi: ad, palet, engel havuzu (`ZONES`, `src/config/zones.ts`)
 - [x] Bölüm verisi: tohumlu desen dizisi + uzunluk + çıkış kapısı
 - [x] Bölüm sonu ekranı (1–3 yıldız derecesi, Sonraki / Tekrar / Harita)
 - [x] Bölüm seçme ekranı (yol haritası) + ilerleme kaydı (localStorage)
@@ -114,11 +127,16 @@ Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün 
 - [ ] Duraklat düğmesi
 
 ### v0.3 — İçerik ve his
-- [ ] Yeni engel: yüzen kristal blok
-- [ ] Yeni engel: hareketli testere
-- [ ] Yeni engel: düşen sarkıt
+- [x] Havada ikinci çevirme
+- [x] Yeni engeller: yüzen kristal blok, kristal geçit
+- [x] Yeni engeller: hareketli testere, zıplatan mantar
+- [x] Yeni engeller: düşen sarkıt, buz sarkıtı sırası
+- [x] Zorluk eğrisi: bölgenin 1. bölümü yeni engeli öğretir
+- [x] Kaçış bölümünde yaklaşan göçük
+- [x] Bölümlerde hayalet (en iyi koşu)
+- [ ] Sonraki bölgeler için engeller: yanıp sönen lazer kapı, yerçekimi alanı, daralan koridor
 - [ ] Bölge 1–2'nin 10 bölümü (kaçış bölümleri dahil)
-- [ ] Yakın kaçış + kombo
+- [x] Yakın kaçış + kombo, tam sıra bonusu
 - [x] Hıza bağlı koşu animasyonu
 - [ ] Takla ve kısa iz
 
@@ -127,7 +145,7 @@ Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün 
 - [ ] Bölge başı/sonu kısa metinler
 - [ ] Yıldızlar kalıcı para birimi olsun (toplam yıldız)
 - [ ] Robot kostümleri (yıldızla açılır)
-- [ ] Güçlendirmeler
+- [x] Güçlendirmeler (kalkan, mıknatıs, yavaşlatma)
 - [ ] Turluk / günlük görevler
 - [ ] Bölge 3–4'ün bölümleri
 
@@ -154,7 +172,7 @@ Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün 
 - Oyun sırasında soldaki yıldız turda toplanan yıldızları, ortadaki sayı skoru, sağdaki kupa rekoru gösterir. Zemin şeridinde bölge ya da bölüm adı, ince bir ilerleme çubuğu ve altında sıradaki hedef yazar: bölümde "Kapıya %60", sonsuz modda "Sonraki: Kristal Mağara · 320 puan". Sıradaki bölge henüz açılmadıysa "Sonraki: Kristal Mağara · bölümlerde açılır" yazar ve çubuk boş kalır.
 - Tur bitince skor, yıldız sayısı ve rekor birlikte gösterilir. “Tekrar” aynı bölgede başlar. “Ana menü” başlangıç ekranına döner.
 - Menü ve sonuç ekranında Tab ile seçim yapılır, Boşluk veya Enter ile seçim onaylanır. Hareketi azaltma tercihi açıksa menü robotu ve sonuç puanı sabit kalır.
-- Menü çizimleri `public/ui/` içinde, yerleşim ayarları `src/config.ts` dosyasındaki `UI` altında bulunur.
+- Menü çizimleri `public/ui/` içinde, yerleşim ayarları `src/config/ui.ts` dosyasındaki `UI` altında bulunur.
 
 ## Açık sorular
 - Oyunun adı kesin mi? (İngilizce ad: "Gravity Flip"? "Flipbot"?)

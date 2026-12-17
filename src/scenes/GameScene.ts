@@ -1,16 +1,18 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_W, LEVEL, PLAYER, SCORE, SPEED, ZONES, Zone } from '../config';
+import { COLORS, GAME_W, LEVEL, PLAYER, POWER, SCORE, SPEED, ZONES, Zone } from '../config';
 import { Background } from '../objects/Background';
-import { Gate } from '../objects/Gate';
+import { Effects } from '../objects/Effects';
 import { Player } from '../objects/Player';
+import { Combo } from '../systems/Combo';
+import { LevelRun } from '../systems/LevelRun';
 import { ObstacleSpawner, circleHitsRect } from '../systems/ObstacleSpawner';
+import { PowerUps } from '../systems/PowerUps';
 import { EndlessRoute } from '../systems/endless';
-import { Level, levelById, levelTitle, rateStars } from '../systems/levels';
+import { levelById, levelTitle } from '../systems/levels';
 import { Hud } from '../ui/Hud';
 import { sfx, vibrate } from '../utils/sfx';
-import { getBest, getProgress, saveLevelResult, setBest } from '../utils/storage';
+import { getBest, getProgress, setBest } from '../utils/storage';
 import type { GameOverData } from './GameOverScene';
-import type { LevelCompleteData } from './LevelCompleteScene';
 
 /** Game sahnesine scene.start('Game', data) ile verilen bilgiler. */
 export interface GameData {
@@ -21,20 +23,19 @@ export interface GameData {
 export class GameScene extends Phaser.Scene {
   private zoneIndex = 0;
   private zone!: Zone;
-  /** Bölümlü modda oynanan bölüm; sonsuz modda undefined. */
-  private level?: Level;
+  /** Bölümlü modda kapı/hayalet/göçük; sonsuz modda undefined. */
+  private run?: LevelRun;
   /** Sonsuz modda açık bölgelerin sırası; bölümlü modda undefined. */
   private route?: EndlessRoute;
-  private gate?: Gate;
   private startSpeed = SPEED.start;
   private maxSpeed = SPEED.max;
   private bg!: Background;
   private player!: Player;
   private spawner!: ObstacleSpawner;
   private hud!: Hud;
-  private burstCream!: Phaser.GameObjects.Particles.ParticleEmitter;
-  private burstStar!: Phaser.GameObjects.Particles.ParticleEmitter;
-  private burstDeath!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private combo!: Combo;
+  private powers!: PowerUps;
+  private fx!: Effects;
 
   private dist = 0;
   private speed = SPEED.start;
@@ -47,38 +48,42 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(data: GameData) {
-    this.level = data.levelId === undefined ? undefined : levelById(data.levelId);
-    this.route = this.level ? undefined : new EndlessRoute();
-    this.zoneIndex = this.level?.zoneIndex ?? this.route?.zoneIndexAt(0) ?? 0;
+    const level = data.levelId === undefined ? undefined : levelById(data.levelId);
+    this.route = level ? undefined : new EndlessRoute();
+    this.zoneIndex = level?.zoneIndex ?? this.route?.zoneIndexAt(0) ?? 0;
     this.zone = ZONES[this.zoneIndex];
-    this.gate = undefined;
-    this.startSpeed = this.level?.speed ?? SPEED.start;
-    this.maxSpeed = this.level?.maxSpeed ?? SPEED.max;
+    this.startSpeed = level?.speed ?? SPEED.start;
+    this.maxSpeed = level?.maxSpeed ?? SPEED.max;
     this.dist = 0;
     this.speed = this.startSpeed;
     this.stars = 0;
-    this.best = this.level ? (getProgress()[this.level.id]?.best ?? 0) : getBest();
+    this.best = level ? (getProgress()[level.id]?.best ?? 0) : getBest();
     this.dead = false;
 
     this.bg = new Background(this, this.zone);
     // Bölümde tohum = bölüm kimliği: her denemede aynı engeller.
-    this.spawner = new ObstacleSpawner(this, this.zone, this.level?.id);
+    this.spawner = new ObstacleSpawner(this, level?.patterns ?? this.zone.patterns, level?.id);
+    this.spawner.gapScale = level?.gapScale ?? 1;
+    this.run = level ? new LevelRun(this, level, this.spawner) : undefined;
     this.player = new Player(this);
     this.player.setDepth(10);
+    this.combo = new Combo(this);
+    this.powers = new PowerUps(this);
 
-    const burst = (key: string, cfg: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig) =>
-      this.add.particles(0, 0, key, { emitting: false, ...cfg }).setDepth(20);
-    this.burstCream = burst('dotCream', { speed: { min: 80, max: 240 }, lifespan: { min: 250, max: 500 }, alpha: { start: 1, end: 0 } });
-    this.burstStar = burst('dotStar', { speed: { min: 60, max: 180 }, lifespan: 350, alpha: { start: 1, end: 0 } });
-    this.burstDeath = burst('dotRed', { speed: { min: 150, max: 520 }, lifespan: { min: 400, max: 900 }, scale: { start: 1.4, end: 0.2 } });
+    this.fx = new Effects(this);
 
-    this.player.on('flip', (dir: number) => {
-      sfx.flip(dir === -1);
-      this.burstCream.explode(10, this.player.x, this.player.py);
+    this.player.on('flip', (dir: number, inAir: boolean) => {
+      sfx.flip(dir === -1, inAir);
+      // Havadaki çevirme turkuaz kıvılcımla ayrılır.
+      (inAir ? this.fx.air : this.fx.cream).explode(inAir ? 14 : 10, this.player.x, this.player.py);
     });
     this.player.on('land', () => sfx.land());
+    this.player.on('bounce', () => {
+      sfx.bounce();
+      this.fx.cream.explode(12, this.player.x, this.player.py);
+    });
 
-    this.hud = new Hud(this, this.zone, this.level ? levelTitle(this.level) : this.zone.name);
+    this.hud = new Hud(this, this.zone, level ? levelTitle(level) : this.zone.name);
     const host = this.game.canvas.parentElement;
     host?.classList.add('playing');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => host?.classList.remove('playing'));
@@ -98,14 +103,16 @@ export class GameScene extends Phaser.Scene {
   }
 
   private get score() {
-    return Math.floor(this.dist / SCORE.pxPerPoint) + this.stars * SCORE.starPoints;
+    return Math.floor(this.dist / SCORE.pxPerPoint) + this.stars * SCORE.starPoints + this.combo.bonus;
   }
 
   update(_time: number, deltaMs: number) {
     if (this.dead) return;
     const dt = Math.min(deltaMs / 1000, 0.033);
 
-    this.speed = Math.min(this.maxSpeed, this.startSpeed + this.dist * SPEED.gainPerPx);
+    this.powers.update(dt, this.player.x, this.player.py, this.spawner.stars);
+    const base = Math.min(this.maxSpeed, this.startSpeed + this.dist * SPEED.gainPerPx);
+    this.speed = base * this.powers.speedFactor;
     const dx = this.speed * dt;
     this.dist += dx;
 
@@ -113,51 +120,68 @@ export class GameScene extends Phaser.Scene {
       const zoneIndex = this.route.zoneIndexAt(this.dist);
       if (zoneIndex !== this.zoneIndex) this.enterZone(zoneIndex);
     }
-
-    if (this.level) {
-      const remaining = this.level.length - this.dist;
-      // Kapının önü boş kalsın: son desen en fazla ~1 saniyelik hız kadar uzun olabilir.
-      this.spawner.spawning = remaining > LEVEL.gateClear + GAME_W + this.speed;
-      const gateX = PLAYER.x + remaining;
-      if (!this.gate && gateX < GAME_W + LEVEL.gateWidth) this.gate = new Gate(this, gateX);
-      this.gate?.setX(gateX);
-      if (remaining <= 0) {
-        this.finishLevel(this.level);
-        return;
-      }
+    if (this.run) {
+      const state = this.run.update(dt, this.dist, this.speed, this.player.py);
+      if (state === 'done') return this.finishLevel(this.run);
+      if (state === 'caught') return this.die();
     }
 
     this.player.step(dt, this.speed);
-    this.spawner.update(dx, this.speed);
+    this.spawner.update(dx, this.speed, dt, PLAYER.x);
+    // Zıplatan mantar: robot üstünden geçerken yerçekimini çevirir.
+    if (this.player.grounded && this.spawner.padUnder(PLAYER.x, this.player.dir)) this.player.bounce();
     this.bg.update(this.dist);
 
     const px = this.player.x;
     const py = this.player.py;
+    if (this.checkHits(px, py)) return;
+    this.combo.update(dt, this.spawner.obstacles, (o) => this.spawner.hitbox(o), px, py);
+    this.collect(px, py);
+    this.updateHud();
+  }
 
+  /** Çarpışma: kalkan varsa engeli kırar, yoksa tur biter. Tur bittiyse true. */
+  private checkHits(px: number, py: number): boolean {
+    if (this.powers.invuln > 0) return false;
     for (const o of this.spawner.obstacles) {
-      if (circleHitsRect(px, py, PLAYER.radius - 4, this.spawner.hitbox(o))) {
-        this.die();
-        return;
+      if (!circleHitsRect(px, py, PLAYER.radius - PLAYER.hitShrink, this.spawner.hitbox(o))) continue;
+      if (this.powers.absorb()) {
+        this.fx.air.explode(24, px + PLAYER.radius, py);
+        this.cameras.main.shake(160, 0.01);
+        this.spawner.removeObstacle(o);
+        return false;
       }
+      this.die();
+      return true;
     }
+    return false;
+  }
 
+  /** Yıldızlar ve güçlendirmeler. */
+  private collect(px: number, py: number) {
     const reach = (PLAYER.radius + 20) ** 2;
     for (const s of [...this.spawner.stars]) {
-      if ((s.x - px) ** 2 + (s.y - py) ** 2 < reach) {
-        this.stars++;
-        sfx.star();
-        this.burstStar.explode(8, s.x, s.y);
-        this.spawner.removeStar(s);
-      }
+      if ((s.x - px) ** 2 + (s.y - py) ** 2 >= reach) continue;
+      this.stars++;
+      sfx.star();
+      this.fx.star.explode(8, s.x, s.y);
+      this.combo.onStar(s.row, px, py);
+      this.run?.onStar();
+      this.spawner.removeStar(s);
     }
-
-    this.updateHud();
+    const powerReach = POWER.reach ** 2;
+    for (const p of [...this.spawner.pickups]) {
+      if ((p.x - px) ** 2 + (p.y - py) ** 2 >= powerReach) continue;
+      this.powers.collect(p.kind);
+      this.fx.air.explode(16, p.x, p.y);
+      this.spawner.removePickup(p);
+    }
   }
 
   private updateHud() {
     this.hud.update(this.score, this.stars, this.best);
-    if (this.level) {
-      const done = Math.min(1, this.dist / this.level.length);
+    if (this.run) {
+      const done = this.run.progress(this.dist);
       this.hud.setProgress(`Kapıya %${Math.floor(done * 100)}`, done);
     } else if (this.route) {
       const next = this.route.next(this.dist);
@@ -182,15 +206,15 @@ export class GameScene extends Phaser.Scene {
   private die() {
     this.dead = true;
     this.player.setVisible(false);
-    this.burstDeath.explode(18, this.player.x, this.player.py);
-    this.burstCream.explode(10, this.player.x, this.player.py);
+    this.fx.death.explode(18, this.player.x, this.player.py);
+    this.fx.cream.explode(10, this.player.x, this.player.py);
     this.cameras.main.shake(260, 0.014);
     sfx.die();
     vibrate(80);
 
     const score = this.score;
     // Bölümlerde rekor yok; bölümün en iyisi sadece bitirince kaydedilir.
-    const isRecord = !this.level && score > this.best;
+    const isRecord = !this.run && score > this.best;
     if (isRecord) setBest(score);
     const best = Math.max(score, this.best);
     this.updateHud();
@@ -200,28 +224,20 @@ export class GameScene extends Phaser.Scene {
       this.cameras.main.setVisible(false);
       const result: GameOverData = {
         score, best, isRecord, stars: this.stars,
-        levelId: this.level?.id, progress: this.level ? this.dist / this.level.length : undefined,
+        levelId: this.run?.level.id, progress: this.run?.progress(this.dist),
       };
       this.scene.launch('GameOver', result);
     });
   }
 
-  /** Kapıya varıldı: derece hesaplanır, kaydedilir, robot kapıdan geçer, sonuç ekranı açılır. */
-  private finishLevel(level: Level) {
+  /** Kapıya varıldı: derece kaydedilir, robot kapıdan geçer, sonuç ekranı açılır. */
+  private finishLevel(run: LevelRun) {
     this.dead = true;
     sfx.win();
-    this.burstStar.explode(24, this.player.x, this.player.py);
+    this.fx.star.explode(24, this.player.x, this.player.py);
     const flash = Phaser.Display.Color.IntegerToRGB(COLORS.cyan);
     this.cameras.main.flash(220, flash.r, flash.g, flash.b);
-
-    const total = this.spawner.starsSpawned;
-    const rating = rateStars(this.stars, total);
-    const score = this.score;
-    const before = saveLevelResult(level.id, rating, score);
-    const result: LevelCompleteData = {
-      levelId: level.id, rating, collected: this.stars, total, score,
-      isRecord: before !== undefined && score > before.best,
-    };
+    const result = run.finish(this.stars, this.score);
     this.tweens.add({ targets: this.player, x: GAME_W + PLAYER.radius * 4, duration: LEVEL.finishDelay, ease: 'Quad.In' });
     this.time.delayedCall(LEVEL.finishDelay, () => {
       this.cameras.main.setVisible(false);
