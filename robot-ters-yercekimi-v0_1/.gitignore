@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env
+.env.*
+# Capacitor (ileride)
+android/app/build/
+ios/App/Pods/

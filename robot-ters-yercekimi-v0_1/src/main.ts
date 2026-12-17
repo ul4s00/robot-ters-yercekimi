@@ -1,0 +1,34 @@
+import Phaser from 'phaser';
+import { COLORS, GAME_H, GAME_W } from './config';
+import { BootScene } from './scenes/BootScene';
+import { MenuScene } from './scenes/MenuScene';
+import { GameScene } from './scenes/GameScene';
+import { GameOverScene } from './scenes/GameOverScene';
+
+async function start() {
+  // Metinler doğru fontla çizilsin diye fontu bekle (en fazla 1.5 sn).
+  try {
+    await Promise.race([
+      Promise.all([document.fonts.load('800 40px Rubik'), document.fonts.load('500 20px Rubik')]),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]);
+  } catch {
+    /* font yüklenemezse sistem fontu kullanılır */
+  }
+
+  new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'game',
+    width: GAME_W,
+    height: GAME_H,
+    backgroundColor: COLORS.bg,
+    scale: {
+      mode: Phaser.Scale.FIT,
+      autoCenter: Phaser.Scale.CENTER_BOTH,
+    },
+    input: { activePointers: 2 },
+    scene: [BootScene, MenuScene, GameScene, GameOverScene],
+  });
+}
+
+start();

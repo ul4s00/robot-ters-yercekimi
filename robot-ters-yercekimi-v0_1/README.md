@@ -1,0 +1,49 @@
+# Ters Yerçekimi
+
+Tek dokunuşla oynanan mobil web oyunu: ekrana dokun, robotun yerçekimi ters dönsün; dikenlerden kaç, yıldızları topla.
+
+**Teknoloji:** Phaser 3 · TypeScript · Vite — ileride Capacitor ile Android/iOS.
+
+## Kurulum
+Gerekli: [Node.js](https://nodejs.org) 20 veya üstü.
+
+```bash
+npm install
+npm run dev
+```
+
+Tarayıcıda `http://localhost:5173` açılır.
+
+### Telefonda test
+1. Bilgisayar ve telefon **aynı Wi-Fi**'de olsun.
+2. `npm run dev` çıktısındaki **Network** adresini (ör. `http://192.168.1.20:5173`) telefonda aç.
+3. Kodu kaydettiğinde telefondaki oyun kendini yeniler.
+
+## Komutlar
+| Komut | Ne yapar |
+|---|---|
+| `npm run dev` | Geliştirme sunucusu |
+| `npm run typecheck` | TypeScript hata kontrolü |
+| `npm run build` | Yayın için `dist/` klasörü üretir |
+| `npm run preview` | `dist/` klasörünü yerelde çalıştırır |
+
+## Kontroller
+- **Dokun / tıkla / Boşluk:** yerçekimini çevir
+
+## Belgeler
+- [`GAME_DESIGN.md`](GAME_DESIGN.md) — oyunun kuralları ve yol haritası
+- [`AGENTS.md`](AGENTS.md) — kod kuralları (Claude, GPT, Antigravity için ortak)
+
+## Yapay zekâ ile geliştirme ipuçları
+- Asistana her seferinde **tek bir özellik** iste.
+- İsteğe şunu ekle: *"Önce AGENTS.md ve GAME_DESIGN.md'yi oku."*
+- Çalışan her adımdan sonra **commit at**. Bir şey bozulursa: `git restore .` (henüz commit'lenmemiş değişiklikleri geri alır).
+- Ayar denemeleri (hız, zıplama hissi) için sadece `src/config.ts`'yi değiştir.
+
+## Mobil uygulamaya geçiş (ileride)
+```bash
+npm install @capacitor/core @capacitor/cli @capacitor/android
+npx cap init "Ters Yerçekimi" com.example.tersyercekimi --web-dir dist
+npm run build && npx cap add android && npx cap open android
+```
+`com.example.tersyercekimi` yerine kendi paket adını yaz.
