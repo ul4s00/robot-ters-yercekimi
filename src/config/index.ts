@@ -3,7 +3,9 @@
 //   zones.ts bölgeler (ad, palet, engel ağırlıkları)
 //   modes.ts bölümlü ve sonsuz mod
 //   ui.ts    arayüz yerleşimi
+//   map.ts   gezegenler, ada yerleşimleri ve yolculuk animasyonları
 export * from './game';
 export * from './zones';
 export * from './modes';
 export * from './ui';
+export * from './map';

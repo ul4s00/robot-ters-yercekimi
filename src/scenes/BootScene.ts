@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CEIL_Y, COLORS, GAME_H, FLOOR_Y, PLAYER, POWER, PowerKind, UI, ZONES, bandKey } from '../config';
+import { CEIL_Y, COLORS, GAME_H, FLOOR_Y, MAP, PLAYER, POWER, PowerKind, UI, ZONES, bandKey } from '../config';
 import { reducedMotion } from '../ui/elements';
 import { getIntroSeen } from '../utils/storage';
 import type { MenuData } from './MenuScene';
@@ -24,6 +24,17 @@ export class BootScene extends Phaser.Scene {
     const run = this.textures.get('robotRun');
     const { width, height } = PLAYER.spriteSize;
     for (let i = 0; i < PLAYER.run.frames; i++) run.add(i, 0, i * width, 0, width, height);
+    const a = MAP.atlas;
+    const islands = this.textures.get('islands');
+    MAP.worlds.forEach((_, row) => {
+      this.textures.get('worlds').add(row, 0, row * a.worlds, 0, a.worlds, a.worlds);
+      this.textures.get('horizons').add(row, 0, row * a.skyW, 0, a.skyW, a.skyH);
+      for (let col = 0; col <= MAP.islands.length; col++) {
+        islands.add(`${row}-${col}`, 0, col * a.islandW, row * a.islandH, a.islandW, a.islandH);
+      }
+    });
+    ['back', 'lock', 'star', 'arrows'].forEach((name, i) =>
+      this.textures.get('mapIcons').add(name, 0, i * a.glyph, 0, a.glyph, a.glyph));
     this.makeStar();
     this.makeBands();
     this.makeDots();

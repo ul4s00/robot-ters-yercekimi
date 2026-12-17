@@ -65,8 +65,12 @@ export interface LevelResult {
   best: number;
 }
 
+// Depolama kapalı veya doluysa yeni açılan ada bu oturumda erişilebilir kalsın.
+let sessionProgress: Record<string, LevelResult> | undefined;
+
 /** Bölüm kimliği → en iyi sonuç. Bozuk kayıt sessizce yok sayılır. */
 export function getProgress(): Record<string, LevelResult> {
+  if (sessionProgress) return { ...sessionProgress };
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '{}');
     const out: Record<string, LevelResult> = {};
@@ -88,8 +92,9 @@ export function saveLevelResult(id: string, stars: number, score: number): Level
   progress[id] = { stars: Math.max(stars, before?.stars ?? 0), best: Math.max(score, before?.best ?? 0) };
   try {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    sessionProgress = undefined;
   } catch {
-    /* İlerleme bu oturumda kaydedilemedi. */
+    sessionProgress = progress;
   }
   return before;
 }

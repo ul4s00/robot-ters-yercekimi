@@ -8,7 +8,7 @@ export const UI = {
   iconSize: 64,
   pilotAngle: 0,
   icons: ['cup', 'sound', 'mute', 'play', 'retry', 'home', 'tap', 'count'] as const,
-  artwork: ['icons', 'action', 'title', 'orbit', 'pilot', 'ship'],
+  artwork: ['icons', 'action', 'title', 'orbit', 'pilot', 'ship', 'standing', 'space', 'worlds', 'islands', 'mapIcons', 'horizons'],
   font: { hint: 29, small: 30, value: 37, action: 60, heading: 62, score: 98 },
   button: { width: 444, height: 132, press: 8, labelOffset: 40, gap: 16, shadow: 12, radius: 45 },
   tool: { size: 96, icon: 52, pressScale: 0.91 },
@@ -46,14 +46,6 @@ export const UI = {
     popDelay: 500, pilotScale: 0.4, pilotX: 300, pilotRise: 200, pilotDuration: 520,
     bubbleY: 560, bubblePadX: 34, bubbleHeight: 84, bubbleDelay: 380,
     hold: 1700, fade: 380, skipY: 1190,
-  },
-  /** Yol haritası (bölüm seçme). Yol aşağıdan yukarı çıkar. */
-  map: {
-    gap: 200, sway: 180, swayFreq: 0.95, bottom: 330, top: 330,
-    node: 50, escapeNode: 62, path: 26, pathInner: 12,
-    header: 186, headerY: 92, total: 220, title: 44,
-    stars: 24, starsY: 74, starsGap: 30, pilotScale: 0.3, pilotY: 104, ship: 0.16, shipX: 84,
-    zoneLabelHeight: 60, zonePadX: 30, bandAlpha: 0.8, dragThreshold: 12, focus: 0.62,
   },
   /** Bölüm sonu ekranı. Diğer yerleşim UI.result ile ortak. */
   levelDone: { starsY: 590, starScale: 2.4, starGap: 150, starDelay: 180, partY: 512, linkOffset: 160, linkWidth: 280 },

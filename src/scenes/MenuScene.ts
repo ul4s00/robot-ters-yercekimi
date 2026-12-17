@@ -55,11 +55,11 @@ export class MenuScene extends Phaser.Scene {
     // Oyna → bölüm haritası. Sonsuz mod ayrı bir bağlantı.
     const play = () => {
       sfx.unlock();
-      this.scene.start('Map');
+      this.scene.start('Planets', {});
     };
     const endless = () => {
       sfx.unlock();
-      this.scene.start('Game');
+      this.scene.start('Game', {});
     };
     const start = new Button(this, center, m.playY, 'Oyna', play);
     const endlessLink = link(this, center, m.endlessY, 'play', 'Sonsuz mod', endless);

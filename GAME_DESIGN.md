@@ -13,12 +13,12 @@ Ekrana dokunarak yerçekimini ters çeviren küçük bir robotla, düşen yıld�
 - **Ton:** Sevimli. Ama yeri geldiğinde (kaçış bölümleri, yüksek hız) gergin ve hızlı.
 
 ## Hikâye — "Yıldız Avcısı"
-Küçük robotun gemisi yere çakılır; gemiyi çalıştıran yıldız parçaları yerin altındaki mağaralara dağılır. Robot yerçekimini ters çevirebilen botlarıyla mağaraları aşıp parçaları toplar ve gemisini parça parça onarır. Son bölgeden sonra gemi kalkar.
+Küçük robotun gemisi yere çakılır; gemiyi çalıştıran yıldız parçaları yerin altındaki mağaralara dağılır. Robot yerçekimini ters çevirebilen botlarıyla mağaraları aşıp parçaları toplar ve gemisini parça parça onarır. Kumora’da motoru tamir edince komşu gezegenlere uçabilir. Buzora’da son parçayı alınca eve doğru yola çıkar.
 
 Hikâye ara sahneyle değil, şu üç yolla anlatılır:
-1. **Bölge adları:** Bölgeye girerken ekranda büyük başlık ("KRİSTAL MAĞARA").
-2. **Gemi onarım ekranı (menüde):** Her bölge bitince gemiye bir parça takılır (motor, kanat, anten, kokpit). Oyuncu ilerlemesini burada görür.
-3. **Kısa metinler:** Bölge başında ve sonunda 1–2 satırlık sevimli konuşma balonu (ör. "Burası çok parlak... gözlüklerim nerede?"). Tek dokunuşla geçilir, oynanışı durdurmaz.
+1. **Harita ve bölge adları** — İlk adada enkaz, her beşinci adada bir gemi parçası görünür. Bölgeye girerken ekranda büyük başlık ("KRİSTAL MAĞARA").
+2. **Gemi onarım ekranı (menüde, planlanan)** — Her bölge bitince gemiye bir parça takılır (motor, kanat, anten, kokpit). Oyuncu ilerlemesini burada görür.
+3. **Kısa metinler (planlanan)** — Bölge başında ve sonunda 1–2 satırlık sevimli konuşma balonu (ör. "Burası çok parlak... gözlüklerim nerede?"). Tek dokunuşla geçilir, oynanışı durdurmaz.
 
 ## Modlar
 ### Bölümlü mod (ana ilerleme)
@@ -35,7 +35,10 @@ Hikâye ara sahneyle değil, şu üç yolla anlatılır:
 - **Kaçış bölümü:** Daha hızlı; soldan kırmızı kenarlı bir göçük yaklaşır, ekran hafifçe titrer, toz düşer, alçak bir gürültü duyulur. Her yıldız göçüğü biraz geri iter; robota yetişirse tur biter (`ESCAPE`).
 - **Hayalet:** Bölümde en iyi koşunun yarı saydam kopyası robotla birlikte koşar. İlk bitirişte ya da yeni en iyi skorda kaydedilir (`GHOST`).
 - **Çıkış kapısı:** Tavandan zemine turkuaz ışık perdesi; önündeki son mesafe engelsizdir.
-- **Yol haritası (bölüm seçme):** Menüde "Oyna" haritayı açar. Yol aşağıdan (çakılan gemi) yukarı kıvrılır; her bölge kendi renk bandında ve girişinde adı yazılı. Bitirilen düğüm bölgenin yüzey renginde ve altında 1–3 yıldız; robot sıradaki bölümün üstünde durur, kilitli düğüme dokununca sallanır. Kaçış bölümlerinin yanında küçük gemi var. Parmakla kaydırılır. Üstte toplam yıldız (ör. 3/60).
+- **Gezegenler** — “Oyna” dört gezegeni ve toplam yıldız sayısını gösterir. Gemi sıradaki bölümün gezegeninin üzerinde süzülür. Gezegenlerin arasında ikişer küçük adacık vardır. Bunlar komşu gezegenlerin renklerini taşıyan yol işaretleridir. Açık bir gezegene dokunmak o gezegenin beş adasına yakınlaştırır.
+- **Adalar** — Her ada bir bölümdür. Turkuaz kesikli yol açık bölümleri bağlar. Robot üçüncü adada baş aşağı durur. Bölüm dereceleri en iyi kayıttan gelir. Gezegen başına 15, toplamda 60 yıldız kazanılabilir. Adadan ya da robotun üzerinden oynanabilir. Geri oku gezegenlere, oradan ana menüye döner.
+- **Geçişler** — “Sonraki” robotun sıçrayışından sonra yeni bölümü başlatır. “Harita” geçişin sonunda ada seçimini açık tutar. Kaçıştan sonra gemi sonraki gezegene uçar. Buzora’nın sonunda “Kalkış” ile gemi havalanır ve gezegen seçimi açılır. “Harita” ile doğrudan Buzora’ya dönülür. Geçişler dokunarak atlanabilir. Hareketi azaltma tercihi açıksa süzülme, yakınlaşma, sıçrama ve uçuş atlanır.
+- **Harita ayarları** — Yerleşim ve süreler `src/config/map.ts` içinde tutulur. `PlanetScene` gezegenleri, `MapScene` seçilen bölgenin adalarını gösterir. Gezegen ve ada çizimleri `public/ui/` içindeki SVG dosyalarından yüklenir.
 
 ### Sonsuz mod
 - Bölümlü modda **tamamlanan bölgeler** sonsuz modda da çıkmaya başlar.
@@ -47,12 +50,12 @@ Hikâye ara sahneyle değil, şu üç yolla anlatılır:
 ## Bölgeler (taslak)
 Her bölge kendi renk paletini ve **bir yeni engel** getirir. Önceki bölgelerin engelleri de çıkmaya devam eder.
 
-| # | Bölge | Arka plan / yüzey | Yeni engel | Gemi parçası |
+| Gezegen | Bölge | Arka plan / yüzey | Yeni engel | Gemi parçası |
 |---|---|---|---|---|
-| 1 | Kum Mağarası | `#0c2e2d` / `#f2a541` | Diken sırası, sütun, çift diken | Motor |
-| 2 | Kristal Mağara | koyu mor / lila | Yüzen kristal blok, kristal geçit | Kanat |
-| 3 | Mantar Ormanı | koyu yeşil / pembe-mor | Hareketli testere, zıplatan mantar | Anten |
-| 4 | Buz Çekirdeği | lacivert / buz mavisi | Düşen sarkıt, buz sarkıtı sırası | Kokpit |
+| Kumora | Kum Mağarası | `#0c2e2d` / `#f2a541` | Diken sırası, sütun, çift diken | Motor |
+| Kristalya | Kristal Mağara | koyu mor / lila | Yüzen kristal blok, kristal geçit | Kanat |
+| Mantaros | Mantar Ormanı | koyu yeşil / pembe-mor | Hareketli testere, zıplatan mantar | Anten |
+| Buzora | Buz Çekirdeği | lacivert / buz mavisi | Düşen sarkıt, buz sarkıtı sırası | Kokpit |
 
 Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–4'ün renkleri taslak). **Kırmızı (tehlike) ve sarı (toplanabilir) hiçbir bölgede değişmez.**
 
@@ -72,6 +75,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 | Çevirme | Yüzeydeyken her zaman; havada **1 ek çevirme** (yüzeye değince yenilenir, turkuaz kıvılcım + ince ses). 0.08 sn coyote time, 0.14 sn tampon | `PLAYER` |
 | Skor | Her 20 px = 1 puan, yıldız = +10, yakın kaçış = 10 × kombo, tam sıra = +15 | `SCORE`, `COMBO` |
 | Rekor | Tarayıcıda saklanır (localStorage) | `src/utils/storage.ts` |
+| Bölüm haritası | 4 gezegen × 5 ada, üçüncü ada ters | `src/config/map.ts` |
 | Ses | Menüden açılıp kapatılır. Tercih tarayıcıda saklanır. | `src/utils/sfx.ts`, `src/utils/storage.ts` |
 
 ### Engeller
@@ -118,8 +122,9 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [x] Sonsuz mod arayüzü (ana menü, ses düğmesi, oyun göstergeleri, tur sonucu)
 - [x] Bölge verisi: ad, palet, engel havuzu (`ZONES`, `src/config/zones.ts`)
 - [x] Bölüm verisi: tohumlu desen dizisi + uzunluk + çıkış kapısı
-- [x] Bölüm sonu ekranı (1–3 yıldız derecesi, Sonraki / Tekrar / Harita)
-- [x] Bölüm seçme ekranı (yol haritası) + ilerleme kaydı (localStorage)
+- [x] Bölüm sonu ekranı (0–3 yıldız derecesi, Sonraki / Tekrar / Harita)
+- [x] Gezegen seçimi, 20 bölüm adası ve ilerleme kaydı (localStorage)
+- [x] Gezegenlere yakınlaşma, ada sıçrayışı ve gezegenler arası uçuş
 - [x] Menü: Oyna (harita) / Sonsuz mod
 - [x] Sonsuz modun açılan bölgeler arasında akması
 - [x] Bölge geçiş başlığı (palet şimdilik anında değişiyor, yumuşak geçiş sonra)

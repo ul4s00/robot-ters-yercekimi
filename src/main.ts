@@ -3,6 +3,7 @@ import { GAME_H, GAME_W } from './config';
 import { BootScene } from './scenes/BootScene';
 import { IntroScene } from './scenes/IntroScene';
 import { MenuScene } from './scenes/MenuScene';
+import { PlanetScene } from './scenes/PlanetScene';
 import { MapScene } from './scenes/MapScene';
 import { LevelCompleteScene } from './scenes/LevelCompleteScene';
 import { GameScene } from './scenes/GameScene';
@@ -30,7 +31,7 @@ async function start() {
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     input: { activePointers: 2 },
-    scene: [BootScene, IntroScene, MenuScene, MapScene, LevelCompleteScene, GameScene, GameOverScene],
+    scene: [BootScene, IntroScene, MenuScene, PlanetScene, MapScene, LevelCompleteScene, GameScene, GameOverScene],
   });
 }
 

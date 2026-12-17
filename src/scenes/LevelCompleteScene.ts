@@ -27,7 +27,8 @@ export class LevelCompleteScene extends Phaser.Scene {
   create(data: LevelCompleteData) {
     const level = levelById(data.levelId);
     if (!level) {
-      this.scene.start('Map');
+      this.scene.stop('Game');
+      this.scene.start('Planets', {});
       return;
     }
     const r = UI.result;
@@ -64,13 +65,19 @@ export class LevelCompleteScene extends Phaser.Scene {
       const game: GameData = { levelId: id };
       this.scene.start('Game', game);
     };
-    const toMap = () => {
-      this.scene.stop('Game');
-      this.scene.start('Map');
-    };
     const next = LEVELS[level.index + 1];
-    const goNext = next ? () => play(next.id) : toMap;
-    const primary = new Button(this, center, r.retryY, next ? 'Sonraki' : 'Harita', goNext);
+    const travel = (autoPlay: boolean) => {
+      this.scene.stop('Game');
+      if (level.escape) this.scene.start('Planets', { departure: level.zoneIndex, autoPlay });
+      else this.scene.start('Map', { zone: level.zoneIndex, completed: level.id, autoPlay });
+    };
+    const toMap = () => {
+      if (next) return travel(false);
+      this.scene.stop('Game');
+      this.scene.start('Map', { zone: level.zoneIndex });
+    };
+    const goNext = () => travel(!!next);
+    const primary = new Button(this, center, r.retryY, next ? 'Sonraki' : 'Kalkış', goNext);
     link(this, center - d.linkOffset, r.menuY, 'retry', 'Tekrar', () => play(level.id)).setSize(d.linkWidth, r.menuHeight);
     const map = link(this, center + d.linkOffset, r.menuY, 'home', 'Harita', toMap).setSize(d.linkWidth, r.menuHeight);
     keyboardActions(this, primary, map, goNext, toMap);

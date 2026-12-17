@@ -51,7 +51,8 @@ export class GameOverScene extends Phaser.Scene {
     // Bölümden çıkınca haritaya, sonsuz moddan çıkınca ana menüye dönülür.
     const back = () => {
       this.scene.stop('Game');
-      this.scene.start(level ? 'Map' : 'Menu');
+      if (level) this.scene.start('Map', { zone: level.zoneIndex });
+      else this.scene.start('Menu');
     };
     const retry = new Button(this, center, r.retryY, 'Tekrar', restart, 'retry');
     const menu = link(this, center, r.menuY, 'home', level ? 'Harita' : 'Ana menü', back);
