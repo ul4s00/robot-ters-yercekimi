@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_W, LEVEL, PLAYER, POWER, SCORE, SPEED, ZONES, Zone } from '../config';
+import { COLORS, DEV, GAME_W, LEVEL, PLAYER, POWER, SCORE, SPEED, ZONES, Zone } from '../config';
 import { Background } from '../objects/Background';
 import { Effects } from '../objects/Effects';
 import { Player } from '../objects/Player';
 import { Combo } from '../systems/Combo';
+import { DevTools } from '../systems/DevTools';
+import { DEV_MODE } from '../systems/dev';
 import { LevelRun } from '../systems/LevelRun';
 import { ObstacleSpawner, circleHitsRect } from '../systems/ObstacleSpawner';
 import { PowerUps } from '../systems/PowerUps';
@@ -36,6 +38,8 @@ export class GameScene extends Phaser.Scene {
   private combo!: Combo;
   private powers!: PowerUps;
   private fx!: Effects;
+  /** Yalnızca geliştirici modunda (?dev). */
+  private dev?: DevTools;
 
   private dist = 0;
   private speed = SPEED.start;
@@ -65,22 +69,14 @@ export class GameScene extends Phaser.Scene {
     this.spawner = new ObstacleSpawner(this, level?.patterns ?? this.zone.patterns, level?.id);
     this.spawner.gapScale = level?.gapScale ?? 1;
     this.run = level ? new LevelRun(this, level, this.spawner) : undefined;
-    this.player = new Player(this);
-    this.player.setDepth(10);
+    this.player = new Player(this).setDepth(10);
     this.combo = new Combo(this);
     this.powers = new PowerUps(this);
-
-    this.fx = new Effects(this);
-
-    this.player.on('flip', (dir: number, inAir: boolean) => {
-      sfx.flip(dir === -1, inAir);
-      // Havadaki çevirme turkuaz kıvılcımla ayrılır.
-      (inAir ? this.fx.air : this.fx.cream).explode(inAir ? 14 : 10, this.player.x, this.player.py);
-    });
-    this.player.on('land', () => sfx.land());
-    this.player.on('bounce', () => {
-      sfx.bounce();
-      this.fx.cream.explode(12, this.player.x, this.player.py);
+    this.fx = new Effects(this, this.player);
+    this.dev = DEV_MODE && new DevTools(this, DEV_MODE, {
+      skip: () => (this.dist = this.run ? Math.max(this.dist, this.run.level.length - DEV.gateLead) : this.dist + DEV.skip),
+      kill: () => this.dead || this.die(),
+      power: (kind) => this.powers.collect(kind),
     });
 
     this.hud = new Hud(this, this.zone, level ? levelTitle(level) : this.zone.name);
@@ -89,9 +85,7 @@ export class GameScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => host?.classList.remove('playing'));
 
     this.input.on('pointerdown', () => this.onTap());
-    this.input.keyboard?.on('keydown-SPACE', () => this.onTap());
-    this.input.keyboard?.on('keydown-UP', () => this.onTap());
-    this.input.keyboard?.on('keydown-DOWN', () => this.onTap());
+    for (const key of ['SPACE', 'UP', 'DOWN']) this.input.keyboard?.on(`keydown-${key}`, () => this.onTap());
 
     sfx.start();
     this.updateHud();
@@ -112,7 +106,7 @@ export class GameScene extends Phaser.Scene {
 
     this.powers.update(dt, this.player.x, this.player.py, this.spawner.stars);
     const base = Math.min(this.maxSpeed, this.startSpeed + this.dist * SPEED.gainPerPx);
-    this.speed = base * this.powers.speedFactor;
+    this.speed = base * this.powers.speedFactor * (this.dev?.speed ?? 1);
     const dx = this.speed * dt;
     this.dist += dx;
 
@@ -123,7 +117,7 @@ export class GameScene extends Phaser.Scene {
     if (this.run) {
       const state = this.run.update(dt, this.dist, this.speed, this.player.py);
       if (state === 'done') return this.finishLevel(this.run);
-      if (state === 'caught') return this.die();
+      if (state === 'caught' && !this.dev?.god) return this.die();
     }
 
     this.player.step(dt, this.speed);
@@ -138,11 +132,12 @@ export class GameScene extends Phaser.Scene {
     this.combo.update(dt, this.spawner.obstacles, (o) => this.spawner.hitbox(o), px, py);
     this.collect(px, py);
     this.updateHud();
+    this.dev?.update(this.spawner, px, py, this.dist, this.run?.level.length);
   }
 
   /** Çarpışma: kalkan varsa engeli kırar, yoksa tur biter. Tur bittiyse true. */
   private checkHits(px: number, py: number): boolean {
-    if (this.powers.invuln > 0) return false;
+    if (this.powers.invuln > 0 || this.dev?.god) return false;
     for (const o of this.spawner.obstacles) {
       if (!circleHitsRect(px, py, PLAYER.radius - PLAYER.hitShrink, this.spawner.hitbox(o))) continue;
       if (this.powers.absorb()) {
@@ -159,7 +154,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Yıldızlar ve güçlendirmeler. */
   private collect(px: number, py: number) {
-    const reach = (PLAYER.radius + 20) ** 2;
+    const reach = (PLAYER.radius + PLAYER.starReach) ** 2;
     for (const s of [...this.spawner.stars]) {
       if ((s.x - px) ** 2 + (s.y - py) ** 2 >= reach) continue;
       this.stars++;
@@ -214,7 +209,7 @@ export class GameScene extends Phaser.Scene {
 
     const score = this.score;
     // Bölümlerde rekor yok; bölümün en iyisi sadece bitirince kaydedilir.
-    const isRecord = !this.run && score > this.best;
+    const isRecord = !this.run && !this.dev?.cheated && score > this.best;
     if (isRecord) setBest(score);
     const best = Math.max(score, this.best);
     this.updateHud();
@@ -237,7 +232,7 @@ export class GameScene extends Phaser.Scene {
     this.fx.star.explode(24, this.player.x, this.player.py);
     const flash = Phaser.Display.Color.IntegerToRGB(COLORS.cyan);
     this.cameras.main.flash(220, flash.r, flash.g, flash.b);
-    const result = run.finish(this.stars, this.score);
+    const result = run.finish(this.stars, this.score, !this.dev?.cheated);
     this.tweens.add({ targets: this.player, x: GAME_W + PLAYER.radius * 4, duration: LEVEL.finishDelay, ease: 'Quad.In' });
     this.time.delayedCall(LEVEL.finishDelay, () => {
       this.cameras.main.setVisible(false);

@@ -20,11 +20,13 @@ export interface ZonePalette {
 }
 
 /** Engel desenleri. Yeni bir desen eklenince buraya ve ObstacleSpawner.spawn()'a eklenir. */
-export type PatternId =
-  | 'spikes' | 'pillar' | 'doubleSpike'
-  | 'crystal' | 'crystalGate'
-  | 'saw' | 'bouncer'
-  | 'stalactite' | 'icicles';
+export const PATTERN_IDS = [
+  'spikes', 'pillar', 'doubleSpike',
+  'crystal', 'crystalGate',
+  'saw', 'bouncer',
+  'stalactite', 'icicles',
+] as const;
+export type PatternId = (typeof PATTERN_IDS)[number];
 
 export interface Zone {
   /** Kayıt ve görsel anahtarlarında kullanılır; yayından sonra değiştirme. */

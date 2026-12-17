@@ -14,6 +14,8 @@ export const PLAYER = {
   radius: 30,
   /** Çarpışma çemberi görselden bu kadar küçük (affedici) */
   hitShrink: 4,
+  /** Yıldız toplama çemberi robottan bu kadar büyük */
+  starReach: 20,
   spriteSize: { width: 80, height: 96 },
   /** Bir döngü iki adım. Hız arttıkça adım sıklığı da artar. */
   run: { frames: 12, cyclesPerSecond: 2.8, maxCyclesPerSecond: 4.2 },
@@ -149,3 +151,20 @@ export const COLORS = {
 };
 
 export const FONT = 'Rubik, system-ui, sans-serif';
+
+/** Geliştirici modu (yalnızca `npm run dev` ile, adrese ?dev eklenince). */
+export const DEV = {
+  /** N tuşu: bölümde kapıya bu kadar kala atlar, sonsuz modda bu kadar ileri gider (px) */
+  gateLead: 1400,
+  skip: 4000,
+  /** + / - tuşlarıyla hız çarpanı */
+  speedStep: 0.25,
+  minSpeed: 0.25,
+  maxSpeed: 3,
+  /** Bilgi satırı (sol üst köşe) ve çarpışma kutuları */
+  textX: 12,
+  textY: 8,
+  textSize: 20,
+  boxAlpha: 0.9,
+  nearAlpha: 0.35,
+};

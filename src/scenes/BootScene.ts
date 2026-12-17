@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { CEIL_Y, COLORS, GAME_H, FLOOR_Y, MAP, PLAYER, POWER, PowerKind, UI, ZONES, bandKey } from '../config';
 import { reducedMotion } from '../ui/elements';
+import { DEV_MODE } from '../systems/dev';
 import { getIntroSeen } from '../utils/storage';
 import type { MenuData } from './MenuScene';
 
@@ -39,6 +40,11 @@ export class BootScene extends Phaser.Scene {
     this.makeBands();
     this.makeDots();
     this.makePowers();
+    // Geliştirici modu: ?dev&level=... ya da ?dev&endless menüyü atlar.
+    if (DEV_MODE?.levelId || DEV_MODE?.endless) {
+      this.scene.start('Game', { levelId: DEV_MODE.levelId });
+      return;
+    }
     // Gemi çakılma girişi ilk açılışta bir kez oynar; sonra menü kısa girişle açılır.
     const menu: MenuData = { entrance: true };
     if (getIntroSeen() || reducedMotion()) this.scene.start('Menu', menu);

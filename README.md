@@ -30,6 +30,27 @@ Tarayıcıda `http://localhost:5173` açılır.
 ## Kontroller
 - **Dokun / tıkla / Boşluk:** yerçekimini çevir
 
+## Geliştirici modu
+Yalnızca `npm run dev` ile çalışır; yayın derlemesinde hiç yoktur. Adrese `?dev` ve istediğin seçenekleri ekle:
+
+| Seçenek | Ne yapar |
+|---|---|
+| `level=crystal-3` | Menüyü atlayıp bu bölümü başlatır (kilitli olsa da) |
+| `endless` | Menüyü atlayıp sonsuz modu başlatır |
+| `pattern=saw,bouncer` | Yalnızca bu engel desenleri gelir |
+| `god` | Ölümsüz başlar |
+| `box` | Çarpışma kutularını gösterir |
+| `speed=0.5` | Hız çarpanı |
+| `power=shield,magnet` | Bu güçlendirmelerle başlar |
+
+Örnek: `http://localhost:5173/?dev&level=ice-1&pattern=stalactite&god&box`
+
+Desenler: `spikes`, `pillar`, `doubleSpike`, `crystal`, `crystalGate`, `saw`, `bouncer`, `stalactite`, `icicles`.
+Bölümler: `sand`, `crystal`, `mushroom`, `ice` + `-1` … `-5`.
+
+Klavye: **G** ölümsüzlük · **B** kutular · **1/2/3** kalkan/mıknatıs/yavaşlatma · **N** kapının önüne atla · **K** turu bitir · **+ / -** hız.
+Ölümsüzlük, atlama, hız, desen ya da güç kullanılan turda bölüm sonucu, hayalet ve rekor **kaydedilmez**.
+
 ## Belgeler
 - [`GAME_DESIGN.md`](GAME_DESIGN.md) — oyunun kuralları ve yol haritası
 - [`AGENTS.md`](AGENTS.md) — kod kuralları (Claude, GPT, Antigravity için ortak)

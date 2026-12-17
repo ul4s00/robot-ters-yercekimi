@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { CEIL_Y, FLOOR_Y, GAME_W, OBSTACLE, POWER, PatternId, SPAWN, Zone } from '../config';
+import { DEV_MODE } from './dev';
 import { Obstacle, ObstacleKind, Pad, Pickup, Rect, Side, Star, animate, hitbox } from './obstacleTypes';
 import { drawCrystal, drawIcicle, drawMushroom, drawPillar, drawSawBlade, drawSawRail, drawSpikes } from './obstacleArt';
 
@@ -45,6 +46,8 @@ export class ObstacleSpawner {
   }
 
   setPatterns(patterns: Partial<Record<PatternId, number>>) {
+    // Geliştirici modunda ?pattern= verildiyse her bölgede yalnızca o desenler gelir.
+    patterns = DEV_MODE?.patterns ?? patterns;
     this.weights = (Object.keys(patterns) as PatternId[]).map((id) => [id, patterns[id] ?? 0]);
     this.totalWeight = this.weights.reduce((sum, [, w]) => sum + w, 0);
   }

@@ -53,11 +53,12 @@ export class LevelRun {
     this.collapse?.push();
   }
 
-  /** Kapıya varıldı: derece, en iyi sonuç ve (rekorsa) hayalet kaydedilir. */
-  finish(collected: number, score: number): LevelCompleteData {
+  /** Kapıya varıldı: derece, en iyi sonuç ve (rekorsa) hayalet kaydedilir. save=false: geliştirici hilesi. */
+  finish(collected: number, score: number, save = true): LevelCompleteData {
     const id = this.level.id;
     const total = this.spawner.starsSpawned;
     const rating = rateStars(collected, total);
+    if (!save) return { levelId: id, rating, collected, total, score, isRecord: false };
     const before = saveLevelResult(id, rating, score);
     if (!before || score > before.best || !getGhost(id)) saveGhost(id, this.ghost.recording);
     return { levelId: id, rating, collected, total, score, isRecord: before !== undefined && score > before.best };
