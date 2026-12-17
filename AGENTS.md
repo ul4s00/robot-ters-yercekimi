@@ -12,7 +12,7 @@ Teknoloji: **Phaser 3.90 + TypeScript (strict) + Vite 7**. İleride Capacitor il
 - `npm run dev` — geliştirme sunucusu (telefondan aynı Wi-Fi'de `http://<bilgisayar-ip>:5173`)
 - `npm run typecheck` — tip kontrolü (**her değişiklikten sonra çalıştır, hata kalmamalı**)
 - `npm run build` — üretim derlemesi `dist/` klasörüne
-- Geliştirici modu: `npm run dev` açıkken adrese `?dev` ekle (ör. `?dev&level=ice-1&pattern=saw&god&box`). Seçenekler ve tuşlar README'de ve `src/systems/dev.ts` başında. Yeni mekaniği tarayıcıda bununla dene.
+- Geliştirici modu: `npm run dev` açıkken adrese `?dev` ekle (ör. `?dev&level=ice-1&pattern=saw&god&box`). Seçenekler ve tuşlar README'de ve `src/systems/dev.ts` başında. Yeni mekaniği tarayıcıda bununla dene. Zorluk değişince `?dev&bot=all&react=0.18` (hepsi bitmeli) ve `react=0.3` ile ölç.
 
 ## Klasör yapısı
 ```
@@ -46,6 +46,7 @@ src/
     PowerUps.ts           Kalkan, mıknatıs, yavaşlatma
     LevelRun.ts           Bölümlü koşu: kapı, hayalet, göçük, sonuç kaydı
     dev.ts                Geliştirici modu: ?dev adres seçenekleri (yalnızca npm run dev)
+    Bot.ts                Ölçüm botu: insan gecikmesiyle oynar, bölümleri raporlar
     DevTools.ts           Oyun içi geliştirici araçları: ölümsüzlük, kutular, tuşlar
     levels.ts             Bölüm listesi, kilit/ilerleme, yıldız derecesi
     endless.ts            Sonsuz modda açık bölgelerin sırası ve sıradaki bölge

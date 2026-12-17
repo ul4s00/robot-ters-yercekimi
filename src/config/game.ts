@@ -46,11 +46,14 @@ export const SPAWN = {
   pillarMinH: 280,
   pillarMaxH: 420,
   /** Engeller arası boşluk = hız * [min,max] + extra */
-  gapMin: 0.95,
-  gapMax: 1.5,
+  gapMin: 0.75,
+  gapMax: 1.15,
   gapExtra: 100,
-  /** Bir engel grubunun yanına yıldız konma ihtimali */
+  /** Sıradaki engelin bir öncekinin karşı tarafına gelme ihtimali (0.5 = tamamen rastgele) */
+  alternate: 0.7,
+  /** Bir engel grubunun yanına yıldız konma ihtimali ve sıradaki yıldızların aralığı (px) */
   starChance: 0.65,
+  starGap: 60,
 };
 
 /** Yeni engel tiplerinin ölçüleri ve hareketleri. Süreler saniye. */
@@ -167,4 +170,10 @@ export const DEV = {
   textSize: 20,
   boxAlpha: 0.9,
   nearAlpha: 0.35,
+  /**
+   * Ölçüm botu (?dev&bot). reaction: dokunuşun gecikmesi (insan ~0.15–0.25 s),
+   * grid: düşündüğü dokunuş anlarının aralığı, horizon: ne kadar ileriyi düşündüğü (s),
+   * margin: engellerden bıraktığı pay (px), turbo: karede kaç adım oynadığı.
+   */
+  bot: { reaction: 0.18, grid: 0.1, horizon: 1.3, margin: 4, turbo: 3, nextDelay: 900 },
 };

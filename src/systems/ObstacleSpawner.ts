@@ -24,6 +24,8 @@ export class ObstacleSpawner {
   gapScale = 1;
   private next: number = SPAWN.firstGap;
   private groups = 0;
+  /** Bir önceki engel grubunun tarafı (sıradaki çoğunlukla karşıya gelir). */
+  private lastSide: Side = 1;
   private rows = 0;
   /** Bölümlerde tohumlu: aynı bölüm her denemede aynı engelleri üretir. */
   private rnd: Phaser.Math.RandomDataGenerator;
@@ -108,11 +110,14 @@ export class ObstacleSpawner {
 
   private spawn(speed: number) {
     const x = GAME_W + 80;
-    const side: Side = this.rnd.frac() < 0.5 ? 1 : -1;
+    // Engeller çoğunlukla bir öncekinin karşısına gelir: çevir-çevir ritmi.
+    const side: Side = this.rnd.frac() < SPAWN.alternate ? (this.lastSide === 1 ? -1 : 1) : this.lastSide;
+    this.lastSide = side;
     const other: Side = side === 1 ? -1 : 1;
     const unit = SPAWN.spikeUnit;
     let w: number;
     let starSide: Side = other;
+    let starX = x;
 
     switch (this.pickPattern()) {
       case 'spikes':
@@ -175,7 +180,9 @@ export class ObstacleSpawner {
         this.pads.push(pad);
         this.addSurface('spike', x + off, unit * 2, SPAWN.spikeHeight, other);
         w = off + unit * 2;
+        // Yıldızlar dikenlerin karşısında, mantar tarafında: mantardan sonra havada geri çevirenin ödülü.
         starSide = side;
+        starX = x + off - SPAWN.starGap;
         break;
       }
       case 'stalactite': {
@@ -183,6 +190,8 @@ export class ObstacleSpawner {
         w = ic.w;
         const o = this.add('icicle', x, w, ic.h, side, 0);
         drawIcicle(o.gfx, o);
+        // Sarkıt karşı yüzeye düşüp orada diken kalır; yıldızlar sarkıtın asıldığı tarafta.
+        starSide = side;
         break;
       }
     }
@@ -192,9 +201,10 @@ export class ObstacleSpawner {
       const row = ++this.rows;
       const y = starSide === 1 ? FLOOR_Y - 30 : CEIL_Y + 30;
       for (let i = 0; i < 3; i++) {
-        const img = this.scene.add.image(x + i * 60, y, 'star');
+        const sx = starX + i * SPAWN.starGap;
+        const img = this.scene.add.image(sx, y, 'star');
         this.scene.tweens.add({ targets: img, scaleX: 0.4, duration: 320, yoyo: true, repeat: -1, delay: i * 80 });
-        this.stars.push({ x: x + i * 60, y, img, row });
+        this.stars.push({ x: sx, y, img, row });
       }
     }
 

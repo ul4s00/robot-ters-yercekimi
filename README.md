@@ -42,11 +42,17 @@ Yalnızca `npm run dev` ile çalışır; yayın derlemesinde hiç yoktur. Adrese
 | `box` | Çarpışma kutularını gösterir |
 | `speed=0.5` | Hız çarpanı |
 | `power=shield,magnet` | Bu güçlendirmelerle başlar |
+| `bot` | Ölçüm botu bu bölümü oynar |
+| `bot=all` | Bot bütün bölümleri sırayla oynar; sonunda konsolda tablo (`window.botReport`) |
+| `react=0.3` | Botun tepki gecikmesi (s): 0.18 iyi, 0.3 ortalama, 0.45 yeni başlayan oyuncu |
+| `turbo=3` | Bot karede kaç adım oynar (hızlandırma) |
 
 Örnek: `http://localhost:5173/?dev&level=ice-1&pattern=stalactite&god&box`
 
 Desenler: `spikes`, `pillar`, `doubleSpike`, `crystal`, `crystalGate`, `saw`, `bouncer`, `stalactite`, `icicles`.
 Bölümler: `sand`, `crystal`, `mushroom`, `ice` + `-1` … `-5`.
+
+Denge ölçümü: `?dev&bot=all&react=0.3` → her bölüm için bitti/öldü, nerede ve neye çarptı, yıldız, çevirme sayısı.
 
 Klavye: **G** ölümsüzlük · **B** kutular · **1/2/3** kalkan/mıknatıs/yavaşlatma · **N** kapının önüne atla · **K** turu bitir · **+ / -** hız.
 Ölümsüzlük, atlama, hız, desen ya da güç kullanılan turda bölüm sonucu, hayalet ve rekor **kaydedilmez**.

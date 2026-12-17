@@ -73,7 +73,7 @@ export class GameScene extends Phaser.Scene {
     this.combo = new Combo(this);
     this.powers = new PowerUps(this);
     this.fx = new Effects(this, this.player);
-    this.dev = DEV_MODE && new DevTools(this, DEV_MODE, {
+    this.dev = DEV_MODE && new DevTools(this, DEV_MODE, { player: this.player, spawner: this.spawner, levelId: level?.id }, {
       skip: () => (this.dist = this.run ? Math.max(this.dist, this.run.level.length - DEV.gateLead) : this.dist + DEV.skip),
       kill: () => this.dead || this.die(),
       power: (kind) => this.powers.collect(kind),
@@ -101,9 +101,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(_time: number, deltaMs: number) {
-    if (this.dead) return;
-    const dt = Math.min(deltaMs / 1000, 0.033);
+    // Geliştirici botu sabit adımla ve karede birkaç adım oynar (dev.turbo).
+    const dt = this.dev?.bot ? 1 / 60 : Math.min(deltaMs / 1000, 0.033);
+    for (let i = 0; i < (this.dev?.turbo ?? 1) && !this.dead; i++) this.tick(dt);
+  }
 
+  private tick(dt: number) {
     this.powers.update(dt, this.player.x, this.player.py, this.spawner.stars);
     const base = Math.min(this.maxSpeed, this.startSpeed + this.dist * SPEED.gainPerPx);
     this.speed = base * this.powers.speedFactor * (this.dev?.speed ?? 1);
@@ -132,7 +135,8 @@ export class GameScene extends Phaser.Scene {
     this.combo.update(dt, this.spawner.obstacles, (o) => this.spawner.hitbox(o), px, py);
     this.collect(px, py);
     this.updateHud();
-    this.dev?.update(this.spawner, px, py, this.dist, this.run?.level.length);
+    // Bot yavaşlatmanın bitişini bilemez; engelleri yavaşlatmasız hızla bekler (temkinli).
+    this.dev?.update(dt, this.speed / this.powers.speedFactor, this.dist, this.run?.level.length);
   }
 
   /** Çarpışma: kalkan varsa engeli kırar, yoksa tur biter. Tur bittiyse true. */
@@ -200,6 +204,7 @@ export class GameScene extends Phaser.Scene {
 
   private die() {
     this.dead = true;
+    this.dev?.ended(false, this.stars);
     this.player.setVisible(false);
     this.fx.death.explode(18, this.player.x, this.player.py);
     this.fx.cream.explode(10, this.player.x, this.player.py);
@@ -229,6 +234,7 @@ export class GameScene extends Phaser.Scene {
   private finishLevel(run: LevelRun) {
     this.dead = true;
     sfx.win();
+    this.dev?.ended(true, this.stars);
     this.fx.star.explode(24, this.player.x, this.player.py);
     const flash = Phaser.Display.Color.IntegerToRGB(COLORS.cyan);
     this.cameras.main.flash(220, flash.r, flash.g, flash.b);

@@ -31,7 +31,8 @@ Hikâye ara sahneyle değil, şu üç yolla anlatılır:
 - Bölümler sırayla açılır: bir bölümü bitirmek sonrakini açar.
 - **Derece:** Bölümde çıkan yıldızların en az %50'si = 1, %80'i = 2, hepsi = 3 yıldız. Bölüm 0 yıldızla da bitirilebilir ve sonrakini açar. (`LEVEL.starThresholds`)
 - **Uzunluk ve hız:** 1. bölüm ~28 sn, 4. bölüm ~40 sn; her bölge bir öncekinden biraz hızlı başlar (`LEVEL.shape`, `LEVEL.zoneSpeedBonus`).
-- **Zorluk eğrisi:** Bölgenin 1. bölümü yeni engeli öğretir: bölgenin `intro` karışımı ve %35 daha geniş aralıklar. 2. bölüm %15 geniş, sonrası tam karışım.
+- **Zorluk eğrisi:** Bölgenin 1. bölümü yeni engeli öğretir: bölgenin `intro` karışımı ve %30 daha geniş aralıklar. 2. bölüm %10 geniş, sonrası tam karışım, kaçış bölümü %10 daha sık.
+- **Denge hedefi (bot ölçümü, `?dev&bot=all`):** İyi oyuncu (0.18 sn tepki) 20 bölümün hepsini, ortalama oyuncu (0.3 sn) neredeyse hepsini bitirir; yeni başlayan (0.45 sn) her bölgenin 1. bölümünü bitirir, sonrakilerde zorlanır. Son ölçüm: 20/20 · 19/20 · 9/20.
 - **Kaçış bölümü:** Daha hızlı; soldan kırmızı kenarlı bir göçük yaklaşır, ekran hafifçe titrer, toz düşer, alçak bir gürültü duyulur. Her yıldız göçüğü biraz geri iter; robota yetişirse tur biter (`ESCAPE`).
 - **Hayalet:** Bölümde en iyi koşunun yarı saydam kopyası robotla birlikte koşar. İlk bitirişte ya da yeni en iyi skorda kaydedilir (`GHOST`).
 - **Çıkış kapısı:** Tavandan zemine turkuaz ışık perdesi; önündeki son mesafe engelsizdir.
@@ -85,10 +86,11 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - **Yüzen kristal blok:** Koridorun ortasında asılı; yanından geçerken çevrilemez (konum kararı).
 - **Kristal geçit:** Bir yüzeyde kristal, hemen ardından karşı yüzeyde; arada çevirmek gerekir.
 - **Testere:** Rayında yukarı-aşağı gidip gelir, bütün koridoru tarar (zamanlama).
-- **Zıplatan mantar (pembe, tehlike değil):** Üstünden geçen robotun yerçekimini çevirir. Karşı yüzeyde diken bekler: mantardan kaçın ya da havada geri çevir.
-- **Düşen sarkıt:** Robot yaklaşınca titrer, karşı yüzeye düşer ve orada kısa diken olarak kalır (tepki).
+- **Zıplatan mantar (pembe, tehlike değil):** Üstünden geçen robotun yerçekimini çevirir. Karşı yüzeyde diken bekler: mantardan kaçın ya da havada geri çevir. Yıldızlar dikenlerin karşısında, mantar tarafında: havada geri çevirenin ödülü.
+- **Düşen sarkıt:** Robot yaklaşınca titrer, karşı yüzeye düşer ve orada kısa diken olarak kalır (tepki). Güvenli taraf sarkıtın asıldığı taraf; yıldızlar da orada.
 - **Buz sarkıtı sırası:** 4–6 dikenlik uzun sıra.
 - Ölçüler ve hızlar `src/config/game.ts` → `OBSTACLE`.
+- Engeller %70 ihtimalle bir öncekinin karşı tarafına gelir: çevir-çevir ritmi (`SPAWN.alternate`).
 - Yıldızlar genelde engelin **karşı** tarafında 3'lü sıra halinde çıkar (doğru tarafı ödüllendirir).
 
 ## Mekanikler

@@ -22,11 +22,11 @@ export interface LevelShape {
 export const LEVEL = {
   /** Her bölgede bu bölümler sırayla oynanır. */
   shape: [
-    { length: 14000, speed: 460, maxSpeed: 600, intro: true, gapScale: 1.35 },
-    { length: 17000, speed: 480, maxSpeed: 660, gapScale: 1.15 },
+    { length: 14000, speed: 460, maxSpeed: 600, intro: true, gapScale: 1.3 },
+    { length: 17000, speed: 480, maxSpeed: 660, gapScale: 1.1 },
     { length: 20000, speed: 500, maxSpeed: 720 },
     { length: 23000, speed: 520, maxSpeed: 780 },
-    { length: 22000, speed: 600, maxSpeed: 880, escape: true },
+    { length: 22000, speed: 600, maxSpeed: 880, escape: true, gapScale: 0.9 },
   ] as readonly LevelShape[],
   /** Her sonraki bölgede bölümler bu kadar daha hızlı (px/s). */
   zoneSpeedBonus: 40,

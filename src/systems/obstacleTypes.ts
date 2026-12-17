@@ -102,20 +102,20 @@ export function circleHitsRect(cx: number, cy: number, r: number, b: Rect): bool
   return circleRectDist2(cx, cy, b) < r * r;
 }
 
-/** Testere gidip gelir ve döner; sarkıt yaklaşınca titrer ve düşer. */
-export function animate(o: Obstacle, dt: number, speed: number, playerX: number) {
-  let jitter = 0;
+/**
+ * Hareketli engellerin konumunu ilerletir; çizime dokunmaz (bot da kopyalar üzerinde kullanır).
+ * Testere gidip gelir; sarkıt yaklaşınca titrer, düşer ve karşı yüzeyde kısa diken kalır.
+ */
+export function advance(o: Obstacle, dt: number, speed: number, playerX: number) {
   if (o.kind === 'saw') {
     const s = OBSTACLE.saw;
     o.phase += dt;
     o.y = MID_Y + Math.sin((o.phase / s.period) * Math.PI * 2) * (MID_Y - CEIL_Y - s.radius);
-    o.part?.setPosition(o.x + o.w / 2, o.y).setRotation(o.part.rotation + s.spin * dt);
   } else if (o.kind === 'icicle' && o.state < 3) {
     const ic = OBSTACLE.icicle;
     if (o.state === 0 && o.x - playerX < speed * ic.trigger) o.state = 1;
     if (o.state === 1) {
       o.phase += dt;
-      jitter = Math.sin(o.phase * 90) * ic.jitter;
       if (o.phase >= ic.shake) o.state = 2;
     } else if (o.state === 2) {
       o.vy += ic.gravity * dt;
@@ -127,7 +127,19 @@ export function animate(o: Obstacle, dt: number, speed: number, playerX: number)
         o.h = ic.stubH;
       }
     }
-    if (o.state >= 2) drawIcicle(o.gfx, o);
+  }
+}
+
+/** advance() + çizim: testere bıçağı döner, sarkıt titrer ve düşerken yeniden çizilir. */
+export function animate(o: Obstacle, dt: number, speed: number, playerX: number) {
+  const wasState = o.state;
+  advance(o, dt, speed, playerX);
+  let jitter = 0;
+  if (o.kind === 'saw') {
+    o.part?.setPosition(o.x + o.w / 2, o.y).setRotation(o.part.rotation + OBSTACLE.saw.spin * dt);
+  } else if (o.kind === 'icicle') {
+    if (o.state === 1) jitter = Math.sin(o.phase * 90) * OBSTACLE.icicle.jitter;
+    if (o.state === 2 || (o.state === 3 && wasState === 2)) drawIcicle(o.gfx, o);
   }
   o.gfx.x = o.x + jitter;
 }
