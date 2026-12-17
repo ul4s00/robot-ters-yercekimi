@@ -33,7 +33,13 @@ export interface Rect {
 export class ObstacleSpawner {
   obstacles: Obstacle[] = [];
   stars: Star[] = [];
+  /** false olunca yeni engel/yıldız üretilmez (bölüm sonunda kapı önü boş kalsın diye). */
+  spawning = true;
+  /** Bu turda üretilen yıldız sayısı (bölüm derecesi için). */
+  starsSpawned = 0;
   private next: number = SPAWN.firstGap;
+  /** Bölümlerde tohumlu: aynı bölüm her denemede aynı engelleri üretir. */
+  private rnd: Phaser.Math.RandomDataGenerator;
   /** Bölgenin desen ağırlıkları, seçim için önceden listeye çevrilir. */
   private weights: [PatternId, number][];
   private totalWeight: number;
@@ -41,14 +47,23 @@ export class ObstacleSpawner {
   constructor(
     private scene: Phaser.Scene,
     zone: Zone,
+    seed?: string,
   ) {
+    this.rnd = new Phaser.Math.RandomDataGenerator(seed === undefined ? undefined : [seed]);
+    this.weights = [];
+    this.totalWeight = 0;
+    this.setZone(zone);
+  }
+
+  /** Engel havuzunu bölgeninkiyle değiştirir (sonsuz modda bölge geçişi). */
+  setZone(zone: Zone) {
     this.weights = (Object.keys(zone.patterns) as PatternId[]).map((id) => [id, zone.patterns[id] ?? 0]);
     this.totalWeight = this.weights.reduce((sum, [, w]) => sum + w, 0);
   }
 
   /** Ağırlığa göre rastgele bir desen seçer. */
   private pickPattern(): PatternId {
-    let r = Math.random() * this.totalWeight;
+    let r = this.rnd.frac() * this.totalWeight;
     for (const [id, w] of this.weights) {
       r -= w;
       if (r < 0) return id;
@@ -58,7 +73,7 @@ export class ObstacleSpawner {
 
   update(dx: number, speed: number) {
     this.next -= dx;
-    if (this.next <= 0) this.spawn(speed);
+    if (this.next <= 0 && this.spawning) this.spawn(speed);
 
     for (const o of this.obstacles) {
       o.x -= dx;
@@ -88,20 +103,20 @@ export class ObstacleSpawner {
 
   private spawn(speed: number) {
     const x = GAME_W + 80;
-    const side: Side = Math.random() < 0.5 ? 1 : -1;
+    const side: Side = this.rnd.frac() < 0.5 ? 1 : -1;
     let w: number;
 
     switch (this.pickPattern()) {
       case 'spikes': {
         // 1-3 dikenlik sıra
-        w = Phaser.Math.Between(1, 3) * SPAWN.spikeUnit;
+        w = this.rnd.between(1, 3) * SPAWN.spikeUnit;
         this.add('spike', x, w, SPAWN.spikeHeight, side);
         break;
       }
       case 'pillar': {
         // uzun sütun
         w = SPAWN.pillarWidth;
-        this.add('pillar', x, w, Phaser.Math.FloatBetween(SPAWN.pillarMinH, SPAWN.pillarMaxH), side);
+        this.add('pillar', x, w, this.rnd.realInRange(SPAWN.pillarMinH, SPAWN.pillarMaxH), side);
         break;
       }
       case 'doubleSpike': {
@@ -115,7 +130,8 @@ export class ObstacleSpawner {
       }
     }
 
-    if (Math.random() < SPAWN.starChance) {
+    if (this.rnd.frac() < SPAWN.starChance) {
+      this.starsSpawned += 3;
       const starSide = side === 1 ? -1 : 1;
       const y = starSide === 1 ? FLOOR_Y - 30 : CEIL_Y + 30;
       for (let i = 0; i < 3; i++) {
@@ -125,7 +141,7 @@ export class ObstacleSpawner {
       }
     }
 
-    this.next = w + speed * Phaser.Math.FloatBetween(SPAWN.gapMin, SPAWN.gapMax) + SPAWN.gapExtra;
+    this.next = w + speed * this.rnd.realInRange(SPAWN.gapMin, SPAWN.gapMax) + SPAWN.gapExtra;
   }
 
   private add(kind: Obstacle['kind'], x: number, w: number, h: number, side: Side) {

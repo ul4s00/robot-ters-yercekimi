@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_H, GAME_W } from './config';
+import { GAME_H, GAME_W } from './config';
 import { BootScene } from './scenes/BootScene';
+import { IntroScene } from './scenes/IntroScene';
 import { MenuScene } from './scenes/MenuScene';
+import { MapScene } from './scenes/MapScene';
+import { LevelCompleteScene } from './scenes/LevelCompleteScene';
 import { GameScene } from './scenes/GameScene';
 import { GameOverScene } from './scenes/GameOverScene';
 
@@ -21,13 +24,13 @@ async function start() {
     parent: 'game',
     width: GAME_W,
     height: GAME_H,
-    backgroundColor: COLORS.bg,
+    transparent: true,
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     input: { activePointers: 2 },
-    scene: [BootScene, MenuScene, GameScene, GameOverScene],
+    scene: [BootScene, IntroScene, MenuScene, MapScene, LevelCompleteScene, GameScene, GameOverScene],
   });
 }
 

@@ -17,3 +17,79 @@ export function setBest(score: number): void {
     /* yoksay */
   }
 }
+
+const MUTED_KEY = 'ty-muted';
+
+export function getMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setMuted(muted: boolean): void {
+  try {
+    localStorage.setItem(MUTED_KEY, muted ? '1' : '0');
+  } catch {
+    /* Tercih bu oturumda geçerli kalır. */
+  }
+}
+
+const INTRO_KEY = 'ty-intro-seen';
+
+/** Gemi çakılma girişi bir kez tam oynar; sonra menü kısa girişle açılır. */
+export function getIntroSeen(): boolean {
+  try {
+    return localStorage.getItem(INTRO_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setIntroSeen(): void {
+  try {
+    localStorage.setItem(INTRO_KEY, '1');
+  } catch {
+    /* Bir sonraki açılışta giriş yeniden oynar. */
+  }
+}
+
+const PROGRESS_KEY = 'ty-progress';
+
+/** Bitirilen bir bölümün en iyi sonucu. Kayıtta olmayan bölüm bitirilmemiştir. */
+export interface LevelResult {
+  /** 0–3 yıldız derecesi */
+  stars: number;
+  /** En yüksek skor */
+  best: number;
+}
+
+/** Bölüm kimliği → en iyi sonuç. Bozuk kayıt sessizce yok sayılır. */
+export function getProgress(): Record<string, LevelResult> {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '{}');
+    const out: Record<string, LevelResult> = {};
+    if (typeof raw !== 'object' || raw === null) return out;
+    for (const [id, value] of Object.entries(raw)) {
+      const r = value as Partial<LevelResult>;
+      if (typeof r.stars === 'number' && typeof r.best === 'number') out[id] = { stars: r.stars, best: r.best };
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/** Bölüm sonucunu kaydeder; yıldız ve skor ayrı ayrı en iyisiyle birleşir. Önceki en iyiyi döner. */
+export function saveLevelResult(id: string, stars: number, score: number): LevelResult | undefined {
+  const progress = getProgress();
+  const before = progress[id];
+  progress[id] = { stars: Math.max(stars, before?.stars ?? 0), best: Math.max(score, before?.best ?? 0) };
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+  } catch {
+    /* İlerleme bu oturumda kaydedilemedi. */
+  }
+  return before;
+}

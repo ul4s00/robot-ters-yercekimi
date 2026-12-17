@@ -1,25 +1,37 @@
 import Phaser from 'phaser';
-import { FONT, GAME_W, PLAYER, SCORE, SPEED, ZONES, Zone } from '../config';
+import { COLORS, GAME_W, LEVEL, PLAYER, SCORE, SPEED, ZONES, Zone } from '../config';
 import { Background } from '../objects/Background';
+import { Gate } from '../objects/Gate';
 import { Player } from '../objects/Player';
 import { ObstacleSpawner, circleHitsRect } from '../systems/ObstacleSpawner';
+import { EndlessRoute } from '../systems/endless';
+import { Level, levelById, levelTitle, rateStars } from '../systems/levels';
+import { Hud } from '../ui/Hud';
 import { sfx, vibrate } from '../utils/sfx';
-import { getBest, setBest } from '../utils/storage';
+import { getBest, getProgress, saveLevelResult, setBest } from '../utils/storage';
+import type { GameOverData } from './GameOverScene';
+import type { LevelCompleteData } from './LevelCompleteScene';
 
 /** Game sahnesine scene.start('Game', data) ile verilen bilgiler. */
 export interface GameData {
-  /** ZONES içindeki sıra; verilmezse 0 (Kum Mağarası). */
-  zoneIndex?: number;
+  /** Verilirse bölümlü mod: bu bölüm oynanır. Verilmezse sonsuz mod. */
+  levelId?: string;
 }
 
 export class GameScene extends Phaser.Scene {
   private zoneIndex = 0;
   private zone!: Zone;
+  /** Bölümlü modda oynanan bölüm; sonsuz modda undefined. */
+  private level?: Level;
+  /** Sonsuz modda açık bölgelerin sırası; bölümlü modda undefined. */
+  private route?: EndlessRoute;
+  private gate?: Gate;
+  private startSpeed = SPEED.start;
+  private maxSpeed = SPEED.max;
   private bg!: Background;
   private player!: Player;
   private spawner!: ObstacleSpawner;
-  private scoreText!: Phaser.GameObjects.Text;
-  private subText!: Phaser.GameObjects.Text;
+  private hud!: Hud;
   private burstCream!: Phaser.GameObjects.Particles.ParticleEmitter;
   private burstStar!: Phaser.GameObjects.Particles.ParticleEmitter;
   private burstDeath!: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -35,16 +47,22 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(data: GameData) {
-    this.zoneIndex = Phaser.Math.Clamp(data.zoneIndex ?? 0, 0, ZONES.length - 1);
+    this.level = data.levelId === undefined ? undefined : levelById(data.levelId);
+    this.route = this.level ? undefined : new EndlessRoute();
+    this.zoneIndex = this.level?.zoneIndex ?? this.route?.zoneIndexAt(0) ?? 0;
     this.zone = ZONES[this.zoneIndex];
+    this.gate = undefined;
+    this.startSpeed = this.level?.speed ?? SPEED.start;
+    this.maxSpeed = this.level?.maxSpeed ?? SPEED.max;
     this.dist = 0;
-    this.speed = SPEED.start;
+    this.speed = this.startSpeed;
     this.stars = 0;
-    this.best = getBest();
+    this.best = this.level ? (getProgress()[this.level.id]?.best ?? 0) : getBest();
     this.dead = false;
 
     this.bg = new Background(this, this.zone);
-    this.spawner = new ObstacleSpawner(this, this.zone);
+    // Bölümde tohum = bölüm kimliği: her denemede aynı engeller.
+    this.spawner = new ObstacleSpawner(this, this.zone, this.level?.id);
     this.player = new Player(this);
     this.player.setDepth(10);
 
@@ -60,16 +78,10 @@ export class GameScene extends Phaser.Scene {
     });
     this.player.on('land', () => sfx.land());
 
-    // Skor tavan şeridinin üstünde durur; yazı rengi bölgenin arka planı olur.
-    const hudColor = Phaser.Display.Color.IntegerToColor(this.zone.palette.bg).rgba;
-    this.scoreText = this.add
-      .text(GAME_W / 2, 140, '0', { fontFamily: FONT, fontStyle: '800', fontSize: '68px', color: hudColor })
-      .setOrigin(0.5)
-      .setDepth(30);
-    this.subText = this.add
-      .text(GAME_W / 2, 192, '', { fontFamily: FONT, fontStyle: '500', fontSize: '28px', color: hudColor })
-      .setOrigin(0.5)
-      .setDepth(30);
+    this.hud = new Hud(this, this.zone, this.level ? levelTitle(this.level) : this.zone.name);
+    const host = this.game.canvas.parentElement;
+    host?.classList.add('playing');
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => host?.classList.remove('playing'));
 
     this.input.on('pointerdown', () => this.onTap());
     this.input.keyboard?.on('keydown-SPACE', () => this.onTap());
@@ -93,11 +105,29 @@ export class GameScene extends Phaser.Scene {
     if (this.dead) return;
     const dt = Math.min(deltaMs / 1000, 0.033);
 
-    this.speed = Math.min(SPEED.max, SPEED.start + this.dist * SPEED.gainPerPx);
+    this.speed = Math.min(this.maxSpeed, this.startSpeed + this.dist * SPEED.gainPerPx);
     const dx = this.speed * dt;
     this.dist += dx;
 
-    this.player.step(dt);
+    if (this.route) {
+      const zoneIndex = this.route.zoneIndexAt(this.dist);
+      if (zoneIndex !== this.zoneIndex) this.enterZone(zoneIndex);
+    }
+
+    if (this.level) {
+      const remaining = this.level.length - this.dist;
+      // Kapının önü boş kalsın: son desen en fazla ~1 saniyelik hız kadar uzun olabilir.
+      this.spawner.spawning = remaining > LEVEL.gateClear + GAME_W + this.speed;
+      const gateX = PLAYER.x + remaining;
+      if (!this.gate && gateX < GAME_W + LEVEL.gateWidth) this.gate = new Gate(this, gateX);
+      this.gate?.setX(gateX);
+      if (remaining <= 0) {
+        this.finishLevel(this.level);
+        return;
+      }
+    }
+
+    this.player.step(dt, this.speed);
     this.spawner.update(dx, this.speed);
     this.bg.update(this.dist);
 
@@ -125,8 +155,28 @@ export class GameScene extends Phaser.Scene {
   }
 
   private updateHud() {
-    this.scoreText.setText(String(this.score));
-    this.subText.setText(`★ ${this.stars}    en iyi ${Math.max(this.best, this.score)}`);
+    this.hud.update(this.score, this.stars, this.best);
+    if (this.level) {
+      const done = Math.min(1, this.dist / this.level.length);
+      this.hud.setProgress(`Kapıya %${Math.floor(done * 100)}`, done);
+    } else if (this.route) {
+      const next = this.route.next(this.dist);
+      if (next.locked) this.hud.setProgress(`Sonraki: ${next.zone.name} · bölümlerde açılır`, null);
+      else this.hud.setProgress(`Sonraki: ${next.zone.name} · ${next.points} puan`, next.fraction);
+    }
+  }
+
+  /** Sonsuz modda yeni bölgeye girildi: renkler, engel havuzu ve yazılar değişir, başlık belirir. */
+  private enterZone(zoneIndex: number) {
+    this.zoneIndex = zoneIndex;
+    this.zone = ZONES[zoneIndex];
+    this.bg.setZone(this.zone);
+    this.spawner.setZone(this.zone);
+    this.hud.setZone(this.zone, this.zone.name);
+    this.hud.announce(this.zone.name);
+    sfx.pop();
+    const flash = Phaser.Display.Color.IntegerToRGB(this.zone.palette.surface);
+    this.cameras.main.flash(260, flash.r, flash.g, flash.b);
   }
 
   private die() {
@@ -139,11 +189,43 @@ export class GameScene extends Phaser.Scene {
     vibrate(80);
 
     const score = this.score;
-    const isRecord = score > this.best;
+    // Bölümlerde rekor yok; bölümün en iyisi sadece bitirince kaydedilir.
+    const isRecord = !this.level && score > this.best;
     if (isRecord) setBest(score);
     const best = Math.max(score, this.best);
     this.updateHud();
 
-    this.time.delayedCall(650, () => this.scene.launch('GameOver', { score, best, isRecord, zoneIndex: this.zoneIndex }));
+    this.time.delayedCall(650, () => {
+      // Sonuçların altında ikinci bir skor görünmesin.
+      this.cameras.main.setVisible(false);
+      const result: GameOverData = {
+        score, best, isRecord, stars: this.stars,
+        levelId: this.level?.id, progress: this.level ? this.dist / this.level.length : undefined,
+      };
+      this.scene.launch('GameOver', result);
+    });
+  }
+
+  /** Kapıya varıldı: derece hesaplanır, kaydedilir, robot kapıdan geçer, sonuç ekranı açılır. */
+  private finishLevel(level: Level) {
+    this.dead = true;
+    sfx.win();
+    this.burstStar.explode(24, this.player.x, this.player.py);
+    const flash = Phaser.Display.Color.IntegerToRGB(COLORS.cyan);
+    this.cameras.main.flash(220, flash.r, flash.g, flash.b);
+
+    const total = this.spawner.starsSpawned;
+    const rating = rateStars(this.stars, total);
+    const score = this.score;
+    const before = saveLevelResult(level.id, rating, score);
+    const result: LevelCompleteData = {
+      levelId: level.id, rating, collected: this.stars, total, score,
+      isRecord: before !== undefined && score > before.best,
+    };
+    this.tweens.add({ targets: this.player, x: GAME_W + PLAYER.radius * 4, duration: LEVEL.finishDelay, ease: 'Quad.In' });
+    this.time.delayedCall(LEVEL.finishDelay, () => {
+      this.cameras.main.setVisible(false);
+      this.scene.launch('LevelComplete', result);
+    });
   }
 }

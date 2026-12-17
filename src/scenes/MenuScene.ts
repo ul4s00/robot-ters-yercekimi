@@ -1,72 +1,95 @@
 import Phaser from 'phaser';
-import { FLOOR_Y, FONT, GAME_H, GAME_W, PLAYER, ZONES } from '../config';
-import { Background } from '../objects/Background';
-import { Button } from '../ui/Button';
+import { COLORS, GAME_W, UI } from '../config';
+import { Button, keyboardActions } from '../ui/Button';
+import { capsule, icon, label, link, reducedMotion, setNumber } from '../ui/elements';
 import { sfx } from '../utils/sfx';
 import { getBest } from '../utils/storage';
 
-export class MenuScene extends Phaser.Scene {
-  private bg!: Background;
-  private dist = 0;
+/** Menu sahnesine scene.start('Menu', data) ile verilen bilgiler. */
+export interface MenuData {
+  /** Uygulama açılışında true: logo, robot ve düğmeler sırayla belirir. */
+  entrance?: boolean;
+}
 
+export class MenuScene extends Phaser.Scene {
   constructor() {
     super('Menu');
   }
 
-  create() {
-    this.dist = 0;
-    this.bg = new Background(this, ZONES[0]);
+  create(data: MenuData) {
+    const m = UI.menu;
+    const center = GAME_W / 2;
+    const title = this.add.image(center, m.titleY, 'title');
+    const orbit = this.add.image(center, m.orbitY, 'orbit');
+    const pilot = this.add.image(center, m.orbitY, 'pilot').setScale(m.pilotScale).setAngle(UI.pilotAngle);
+    if (!reducedMotion()) {
+      this.tweens.add({
+        targets: pilot, y: m.orbitY - m.drift, angle: UI.pilotAngle - m.tilt, duration: m.duration,
+        ease: 'Sine.InOut', yoyo: true, repeat: -1,
+      });
+    }
 
-    const robot = this.add.image(PLAYER.x, FLOOR_Y - PLAYER.radius, 'robot').setOrigin(0.5, 0.625);
-    this.tweens.add({ targets: robot, y: robot.y - 6, duration: 180, yoyo: true, repeat: -1 });
+    capsule(this, m.inset + m.recordWidth / 2, m.top, m.recordWidth, m.recordHeight);
+    icon(this, m.inset + m.recordOffset, m.top, 'cup', m.recordIcon);
+    const recordX = m.inset + m.labelOffset;
+    label(this, recordX, m.top - m.recordGap, 'Rekor', m.labelSize, COLORS.cyan).setOrigin(0, 0.5);
+    const best = label(this, recordX, m.top + m.recordGap, '', UI.font.value).setOrigin(0, 0.5);
+    setNumber(best, getBest(), m.maxValueWidth);
 
-    this.add.rectangle(0, 0, GAME_W, GAME_H, 0x081e1d, 0.55).setOrigin(0);
+    const { size, pressScale } = UI.tool;
+    const speaker = icon(this, 0, 0, sfx.muted ? 'mute' : 'sound', UI.tool.icon);
+    const sound = this.add.container(GAME_W - m.inset - size / 2, m.top, [capsule(this, 0, 0, size, size), speaker])
+      .setSize(size, size).setInteractive({ useHandCursor: true });
+    const toggleSound = () => {
+      sfx.toggle();
+      speaker.setFrame(sfx.muted ? 'mute' : 'sound');
+    };
+    sound.on('pointerdown', () => sound.setScale(pressScale));
+    sound.on('pointerout', () => sound.setScale(1));
+    sound.on('pointerup', () => {
+      if (sound.scale === 1) return;
+      sound.setScale(1);
+      toggleSound();
+    });
 
-    this.add
-      .text(GAME_W / 2, 440, 'Ters\nYerçekimi', {
-        fontFamily: FONT,
-        fontStyle: '800',
-        fontSize: '104px',
-        color: '#f2a541',
-        align: 'center',
-        lineSpacing: -16,
-      })
-      .setOrigin(0.5);
+    // Oyna → bölüm haritası. Sonsuz mod ayrı bir bağlantı.
+    const play = () => {
+      sfx.unlock();
+      this.scene.start('Map');
+    };
+    const endless = () => {
+      sfx.unlock();
+      this.scene.start('Game');
+    };
+    const start = new Button(this, center, m.playY, 'Oyna', play);
+    const endlessLink = link(this, center, m.endlessY, 'play', 'Sonsuz mod', endless);
+    keyboardActions(this, start, endlessLink, play, endless);
+    const hint = label(this, center + m.tipX, m.tipY, 'Yerçekimini çevirmek için dokun', UI.font.hint, COLORS.cream, '500');
+    icon(this, center - hint.width / 2, m.tipY, 'tap', m.tap);
 
-    this.add
-      .text(GAME_W / 2, 640, 'Ekrana dokun, robotun yerçekimi\nters dönsün. Dikenlerden kaç,\nyıldızları topla.', {
-        fontFamily: FONT,
-        fontStyle: '500',
-        fontSize: '32px',
-        color: '#fff6e6',
-        align: 'center',
-        lineSpacing: 8,
-      })
-      .setOrigin(0.5);
-
-    new Button(this, GAME_W / 2, 800, 'Oyna', () => this.play());
-
-    const best = getBest();
-    this.add
-      .text(GAME_W / 2, 900, best ? `En iyi: ${best}` : 'Klavyede: Boşluk tuşu', {
-        fontFamily: FONT,
-        fontStyle: '500',
-        fontSize: '28px',
-        color: '#fff6e6',
-      })
-      .setOrigin(0.5)
-      .setAlpha(0.8);
-
-    this.input.keyboard?.once('keydown-SPACE', () => this.play());
+    if (data.entrance && !reducedMotion()) {
+      const rest = this.children.list.filter((o) => o !== title && o !== orbit && o !== pilot && o !== start);
+      this.playEntrance(title, [orbit, pilot], start, rest);
+    }
   }
 
-  private play() {
-    sfx.unlock();
-    this.scene.start('Game');
-  }
-
-  update(_t: number, deltaMs: number) {
-    this.dist += deltaMs * 0.12;
-    this.bg.update(this.dist);
+  /** Logo yukarıdan düşer, robot büyüyerek belirir, düğme aşağıdan gelir, geri kalanı solarak açılır. */
+  private playEntrance(title: Phaser.GameObjects.Image, art: Phaser.GameObjects.Image[], button: Button,
+    rest: Phaser.GameObjects.GameObject[]) {
+    const e = UI.menuEntrance;
+    this.tweens.add({
+      targets: title, y: { start: title.y - e.drop, to: title.y }, alpha: { start: 0, to: 1 },
+      duration: e.duration, ease: 'Back.Out',
+    });
+    for (const img of art) {
+      this.tweens.add({
+        targets: img, scale: { start: 0, to: img.scale }, duration: e.duration, delay: e.stagger, ease: 'Back.Out',
+      });
+    }
+    this.tweens.add({
+      targets: button, y: { start: button.y + e.rise, to: button.y }, alpha: { start: 0, to: 1 },
+      duration: e.duration, delay: e.stagger * 2, ease: 'Back.Out',
+    });
+    this.tweens.add({ targets: rest, alpha: { start: 0, to: 1 }, duration: e.duration, delay: e.stagger * 3 });
   }
 }

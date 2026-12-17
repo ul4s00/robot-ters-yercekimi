@@ -1,51 +1,60 @@
 import Phaser from 'phaser';
-import { FONT, GAME_H, GAME_W } from '../config';
+import { COLORS, GAME_W, UI } from '../config';
+import { levelById, levelTitle } from '../systems/levels';
 import type { GameData } from './GameScene';
-import { Button } from '../ui/Button';
+import { Button, keyboardActions } from '../ui/Button';
+import { counter, label, link, reducedMotion, setNumber } from '../ui/elements';
 
-interface GameOverData {
+export interface GameOverData {
   score: number;
+  stars: number;
+  /** Sonsuz modda rekor, bölümde o bölümün en iyi skoru */
   best: number;
   isRecord: boolean;
-  /** Tekrar'a basınca aynı bölge yeniden açılsın diye. */
-  zoneIndex: number;
+  /** Bölümlü modda oynanan bölüm */
+  levelId?: string;
+  /** Bölümlü modda yolun ne kadarının geçildiği (0–1) */
+  progress?: number;
 }
 
-/** GameScene'in üstünde açılan sonuç ekranı. */
+/** GameScene'in üstünde açılan sonuç ekranı (çarpınca). */
 export class GameOverScene extends Phaser.Scene {
   constructor() {
     super('GameOver');
   }
 
-  private zoneIndex = 0;
-
   create(data: GameOverData) {
-    this.zoneIndex = data.zoneIndex;
-    this.add.rectangle(0, 0, GAME_W, GAME_H, 0x081e1d, 0.6).setOrigin(0);
+    const r = UI.result;
+    const center = GAME_W / 2;
+    const level = data.levelId === undefined ? undefined : levelById(data.levelId);
 
-    const text = (y: number, s: string, size: number, weight = '500', color = '#fff6e6') =>
-      this.add.text(GAME_W / 2, y, s, { fontFamily: FONT, fontStyle: weight, fontSize: `${size}px`, color }).setOrigin(0.5);
+    if (data.isRecord) this.add.image(center, r.pilotY, 'orbit').setScale(r.pilotScale);
+    this.add.image(center, r.pilotY, 'pilot').setScale(r.pilotScale).setAngle(UI.pilotAngle);
+    const title = level ? 'Olmadı!' : data.isRecord ? 'Yeni rekor!' : 'Tur bitti';
+    label(this, center, r.titleY, title, UI.font.heading, data.isRecord ? COLORS.star : COLORS.cream);
+    const sub = level ? `${levelTitle(level)} · %${Math.floor((data.progress ?? 0) * 100)}` : 'Skor';
+    label(this, center, r.labelY, sub, UI.font.small, COLORS.cyan);
+    const score = label(this, center, r.scoreY, '', UI.font.score);
+    setNumber(score, data.score, r.maxScoreWidth);
+    setNumber(counter(this, center - r.offset, r.statsY, 'count'), data.stars, UI.hud.maxValueWidth);
+    setNumber(counter(this, center + r.offset, r.statsY, 'cup'), data.best, UI.hud.maxValueWidth);
+    if (!reducedMotion()) {
+      const scale = score.scale;
+      score.setScale(scale * r.scoreScale);
+      this.tweens.add({ targets: score, scale, duration: r.duration, ease: 'Back.Out' });
+    }
 
-    text(560, 'Skor', 30).setAlpha(0.8);
-    const score = text(640, String(data.score), 104, '800');
-    text(730, data.isRecord ? 'Yeni rekor!' : `En iyi: ${data.best}`, 30, '500', data.isRecord ? '#ffd84d' : '#fff6e6');
-
-    score.setScale(0.6);
-    this.tweens.add({ targets: score, scale: 1, duration: 260, ease: 'Back.Out' });
-
-    new Button(this, GAME_W / 2, 860, 'Tekrar', () => this.restart());
-
-    const menu = text(970, 'Ana menü', 30).setAlpha(0.8).setInteractive({ useHandCursor: true });
-    menu.on('pointerup', () => {
+    const restart = () => {
+      const game: GameData = level ? { levelId: level.id } : {};
+      this.scene.start('Game', game);
+    };
+    // Bölümden çıkınca haritaya, sonsuz moddan çıkınca ana menüye dönülür.
+    const back = () => {
       this.scene.stop('Game');
-      this.scene.start('Menu');
-    });
-
-    this.input.keyboard?.once('keydown-SPACE', () => this.restart());
-  }
-
-  private restart() {
-    const game: GameData = { zoneIndex: this.zoneIndex };
-    this.scene.start('Game', game);
+      this.scene.start(level ? 'Map' : 'Menu');
+    };
+    const retry = new Button(this, center, r.retryY, 'Tekrar', restart, 'retry');
+    const menu = link(this, center, r.menuY, 'home', level ? 'Harita' : 'Ana menü', back);
+    keyboardActions(this, retry, menu, restart, back);
   }
 }

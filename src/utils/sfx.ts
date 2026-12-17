@@ -1,6 +1,9 @@
 // Ses dosyası olmadan, WebAudio ile üretilen basit efektler.
 // İleride gerçek ses dosyalarına geçilirse (public/audio) bu modülün arayüzü aynı kalabilir.
 
+import { getMuted, setMuted } from './storage';
+
+let muted = getMuted();
 let ctx: AudioContext | null = null;
 
 function audio(): AudioContext | null {
@@ -17,6 +20,7 @@ function audio(): AudioContext | null {
 }
 
 function beep(freq: number, dur: number, type: OscillatorType = 'square', vol = 0.06) {
+  if (muted) return;
   const a = audio();
   if (!a) return;
   const o = a.createOscillator();
@@ -41,6 +45,14 @@ export function vibrate(ms: number) {
 }
 
 export const sfx = {
+  get muted() {
+    return muted;
+  },
+  toggle() {
+    muted = !muted;
+    setMuted(muted);
+    if (!muted) sfx.start();
+  },
   /** İlk kullanıcı dokunuşunda çağır: mobil tarayıcılar sesi ancak bundan sonra açar. */
   unlock: () => void audio(),
   start: () => beep(440, 0.1, 'triangle'),
@@ -48,4 +60,12 @@ export const sfx = {
   land: () => beep(200, 0.04, 'triangle', 0.04),
   star: () => beep(880, 0.07, 'triangle', 0.05),
   die: () => beep(120, 0.35, 'sawtooth', 0.08),
+  /** Giriş sahnesi: gemi yere çakılır, robot fırlar. */
+  crash: () => {
+    beep(70, 0.5, 'sawtooth', 0.1);
+    beep(160, 0.25, 'square', 0.05);
+  },
+  pop: () => beep(620, 0.12, 'triangle', 0.06),
+  /** Bölüm bitti: yükselen üç nota. */
+  win: () => [660, 880, 1320].forEach((f, i) => setTimeout(() => beep(f, 0.14, 'triangle', 0.06), i * 110)),
 };

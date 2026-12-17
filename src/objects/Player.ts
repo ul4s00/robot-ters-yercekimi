@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CEIL_Y, FLOOR_Y, PLAYER } from '../config';
+import { CEIL_Y, FLOOR_Y, PLAYER, SPEED } from '../config';
 
 /**
  * Robot. Fiziği kendimiz hesaplıyoruz (Arcade Physics kullanmıyoruz) çünkü
@@ -15,8 +15,8 @@ export class Player extends Phaser.GameObjects.Image {
   private coyote = 0;
   private buffer = 0;
   private squash = 0;
-  private t = 0;
-  /** Görselin sallanmadan önceki gerçek y konumu (çarpışma için bunu kullan). */
+  private runPhase = 0;
+  /** Robotun fiziksel y konumu (çarpışma için bunu kullan). */
   py: number;
 
   constructor(scene: Phaser.Scene) {
@@ -46,8 +46,7 @@ export class Player extends Phaser.GameObjects.Image {
   }
 
   /** dt saniye cinsinden. */
-  step(dt: number) {
-    this.t += dt;
+  step(dt: number, speed: number) {
     this.vy += PLAYER.gravity * this.dir * dt;
     this.py += this.vy * dt;
 
@@ -74,12 +73,32 @@ export class Player extends Phaser.GameObjects.Image {
     this.buffer -= dt;
     this.squash *= Math.pow(0.85, dt * 60);
 
-    // Görsel: dönüş, ezilme, yürürken hafif sallanma
+    // Ezilme sırasında botları yüzeyde tut. Çarpışma merkezi değişmez.
     const target = this.dir === 1 ? 0 : Math.PI;
     this.rotation += (target - this.rotation) * Math.min(1, dt * 14);
     const s = this.squash * 0.25;
     this.setScale(1 + s, 1 - s);
-    const bob = this.grounded ? Math.sin(this.t * 22) * 2.4 : 0;
-    this.y = this.py + bob * this.dir;
+    this.y = this.grounded ? this.py + s * r * this.dir : this.py;
+    this.updateStride(dt, speed);
+  }
+
+  private updateStride(dt: number, speed: number) {
+    if (!this.grounded) {
+      if (this.texture.key !== 'robot') this.setTexture('robot').setFlipX(false);
+      this.runPhase = 0;
+      return;
+    }
+
+    const run = PLAYER.run;
+    const progress = (speed - SPEED.start) / (SPEED.max - SPEED.start);
+    const cadence = Phaser.Math.Linear(run.cyclesPerSecond, run.maxCyclesPerSecond, progress);
+    const frame = Math.floor(this.runPhase * run.frames);
+    if (this.texture.key !== 'robotRun') {
+      // 180° dönmüş robot tavanda da sağa koşsun.
+      this.setTexture('robotRun', frame).setFlipX(this.dir === -1);
+    } else if (Number(this.frame.name) !== frame) {
+      this.setFrame(frame);
+    }
+    this.runPhase = (this.runPhase + cadence * dt) % 1;
   }
 }

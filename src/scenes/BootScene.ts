@@ -1,48 +1,36 @@
 import Phaser from 'phaser';
-import { CEIL_Y, COLORS, GAME_H, FLOOR_Y, ZONES, bandKey } from '../config';
+import { CEIL_Y, COLORS, GAME_H, FLOOR_Y, PLAYER, UI, ZONES, bandKey } from '../config';
+import { reducedMotion } from '../ui/elements';
+import { getIntroSeen } from '../utils/storage';
+import type { MenuData } from './MenuScene';
 
-/**
- * Oyundaki tüm görselleri kodla üretir (henüz resim dosyası yok).
- * Gerçek çizimlere geçerken: dosyaları public/assets altına koy, burada
- * this.load.image('robot', 'assets/robot.png') ile yükle ve aynı anahtarları kullan.
- */
+/** Menü çizimlerini yükler ve oyun içindeki görselleri üretir. */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('Boot');
   }
 
+  preload() {
+    // Aynı çizimi koridorda ayaklar y=90, dönüş merkezi (40, 60) olacak şekilde yükle.
+    this.load.svg('robot', 'ui/pilot.svg', PLAYER.spriteSize);
+    this.load.svg('robotRun', 'ui/run.svg');
+    for (const key of UI.artwork) this.load.svg(key, `ui/${key}.svg`);
+  }
+
   create() {
-    this.makeRobot();
+    const icons = this.textures.get('icons');
+    const size = UI.iconSize;
+    UI.icons.forEach((name, i) => icons.add(name, 0, i * size, 0, size, size));
+    const run = this.textures.get('robotRun');
+    const { width, height } = PLAYER.spriteSize;
+    for (let i = 0; i < PLAYER.run.frames; i++) run.add(i, 0, i * width, 0, width, height);
     this.makeStar();
     this.makeBands();
     this.makeDots();
-    this.scene.start('Menu');
-  }
-
-  /** 72x96 robot. Gövde merkezi (36,60) → orijin (0.5, 0.625). */
-  private makeRobot() {
-    const g = this.make.graphics({}, false);
-    // anten
-    g.lineStyle(5, COLORS.cream);
-    g.lineBetween(40, 32, 46, 14);
-    g.fillStyle(COLORS.red);
-    g.fillCircle(46, 11, 7);
-    // gövde
-    g.fillStyle(COLORS.cream);
-    g.fillRoundedRect(6, 30, 60, 60, 18);
-    // vizör
-    g.fillStyle(COLORS.bg);
-    g.fillRoundedRect(16, 44, 44, 24, 12);
-    // gözler
-    g.fillStyle(COLORS.cyan);
-    g.fillRoundedRect(32, 50, 10, 12, 4);
-    g.fillRoundedRect(50, 50, 10, 12, 4);
-    // ayaklar
-    g.fillStyle(COLORS.creamDark);
-    g.fillRoundedRect(12, 78, 16, 12, 4);
-    g.fillRoundedRect(44, 78, 16, 12, 4);
-    g.generateTexture('robot', 72, 96);
-    g.destroy();
+    // Gemi çakılma girişi ilk açılışta bir kez oynar; sonra menü kısa girişle açılır.
+    const menu: MenuData = { entrance: true };
+    if (getIntroSeen() || reducedMotion()) this.scene.start('Menu', menu);
+    else this.scene.start('Intro');
   }
 
   private makeStar() {

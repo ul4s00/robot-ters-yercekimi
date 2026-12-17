@@ -7,12 +7,14 @@ export class Background {
   private dust: { dot: Phaser.GameObjects.Rectangle; base: number }[] = [];
   private bandTop: Phaser.GameObjects.TileSprite;
   private bandBottom: Phaser.GameObjects.TileSprite;
+  private camera: Phaser.Cameras.Scene2D.Camera;
 
   private static readonly FAR_LOOP = 960;
   private static readonly DUST_LOOP = 480;
 
   constructor(scene: Phaser.Scene, zone: Zone) {
-    scene.cameras.main.setBackgroundColor(zone.palette.bg);
+    this.camera = scene.cameras.main;
+    this.camera.setBackgroundColor(zone.palette.bg);
     const corridor = FLOOR_Y - CEIL_Y;
     for (let i = 0; i < 8; i++) {
       const w = Phaser.Math.Between(52, 92);
@@ -28,6 +30,17 @@ export class Background {
     this.bandTop = scene.add.tileSprite(0, 0, GAME_W, CEIL_Y, bandKey(zone, 'top')).setOrigin(0);
     this.bandBottom = scene.add.tileSprite(0, FLOOR_Y, GAME_W, GAME_H - FLOOR_Y, bandKey(zone, 'bottom')).setOrigin(0);
     this.update(0);
+  }
+
+  /** Sonsuz modda bölge değişince renkleri ve şeritleri değiştirir. */
+  setZone(zone: Zone) {
+    this.camera.setBackgroundColor(zone.palette.bg);
+    for (const p of this.far) {
+      p.rect.setFillStyle(zone.palette.bgPillar);
+      p.top.setFillStyle(zone.palette.bgPillar);
+    }
+    this.bandTop.setTexture(bandKey(zone, 'top'));
+    this.bandBottom.setTexture(bandKey(zone, 'bottom'));
   }
 
   /** dist: toplam kat edilen mesafe (px). */

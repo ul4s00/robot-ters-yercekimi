@@ -20,14 +20,20 @@ src/
   config.ts               TÜM sayısal ayarlar ve renkler (hız, yerçekimi, boyutlar)
   scenes/
     BootScene.ts          Görselleri üretir/yükler, sonra Menu'ye geçer
+    IntroScene.ts         İlk açılıştaki gemi çakılma girişi
     MenuScene.ts          Başlangıç ekranı
     GameScene.ts          Oyun döngüsü: girdi, skor, çarpışma, ölüm
-    GameOverScene.ts      Game'in üstünde açılan sonuç ekranı
+    GameOverScene.ts      Game'in üstünde açılan sonuç ekranı (çarpınca)
+    LevelCompleteScene.ts Bölüm sonu ekranı (yıldız derecesi)
+    MapScene.ts           Bölüm seçme: kaydırılabilir yol haritası
   objects/
     Player.ts             Robot: kendi fiziği (yerçekimi çevirme, coyote time, tampon)
     Background.ts         Paralaks arka plan ve kayan şeritler
+    Gate.ts               Bölüm sonundaki çıkış kapısı
   systems/
-    ObstacleSpawner.ts    Engel/yıldız üretimi, kaydırma, çarpışma kutuları
+    ObstacleSpawner.ts    Engel/yıldız üretimi, kaydırma, çarpışma kutuları (bölümde tohumlu)
+    levels.ts             Bölüm listesi, kilit/ilerleme, yıldız derecesi
+    endless.ts            Sonsuz modda açık bölgelerin sırası ve sıradaki bölge
   ui/
     Button.ts             Yeniden kullanılabilir düğme
   utils/
@@ -63,5 +69,7 @@ src/
 | Yeni engel tipi | `src/systems/ObstacleSpawner.ts` (`spawn`, `draw`, `hitbox`) + `PatternId` ve bölge ağırlıkları `src/config.ts` |
 | Robotun hareketi/hissi | `src/objects/Player.ts` |
 | Skor, ölüm, efektler | `src/scenes/GameScene.ts` |
-| Menü/sonuç ekranı | `src/scenes/MenuScene.ts`, `GameOverScene.ts` |
+| Menü/sonuç ekranı | `src/scenes/MenuScene.ts`, `GameOverScene.ts`, `LevelCompleteScene.ts` |
+| Bölüm uzunluğu, hızı, yıldız eşikleri | `src/config.ts` → `LEVEL` |
+| Yol haritası yerleşimi | `src/config.ts` → `UI.map`, `src/scenes/MapScene.ts` |
 | Yeni ses | `src/utils/sfx.ts` |

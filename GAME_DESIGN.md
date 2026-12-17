@@ -29,10 +29,15 @@ Hikâye ara sahneyle değil, şu üç yolla anlatılır:
 - Bölüm sonunda toplanan yıldız oranına göre **1–3 yıldız derecesi** verilir.
 - Her bölgenin **5. bölümü "kaçış" bölümüdür:** daha hızlı, arkadan çöken mağara, gergin ses. Bitince gemiye bir parça takılır ve bölge tamamlanır.
 - Bölümler sırayla açılır: bir bölümü bitirmek sonrakini açar.
+- **Derece:** Bölümde çıkan yıldızların en az %50'si = 1, %80'i = 2, hepsi = 3 yıldız. Bölüm 0 yıldızla da bitirilebilir ve sonrakini açar. (`LEVEL.starThresholds`)
+- **Uzunluk ve hız:** 1. bölüm ~28 sn, 4. bölüm ~40 sn; her bölge bir öncekinden biraz hızlı başlar (`LEVEL.shape`, `LEVEL.zoneSpeedBonus`). Kaçış bölümü şimdilik yalnızca daha hızlı; çöken mağara ve gergin ses sonra.
+- **Çıkış kapısı:** Tavandan zemine turkuaz ışık perdesi; önündeki son mesafe engelsizdir.
+- **Yol haritası (bölüm seçme):** Menüde "Oyna" haritayı açar. Yol aşağıdan (çakılan gemi) yukarı kıvrılır; her bölge kendi renk bandında ve girişinde adı yazılı. Bitirilen düğüm bölgenin yüzey renginde ve altında 1–3 yıldız; robot sıradaki bölümün üstünde durur, kilitli düğüme dokununca sallanır. Kaçış bölümlerinin yanında küçük gemi var. Parmakla kaydırılır. Üstte toplam yıldız (ör. 3/60).
 
 ### Sonsuz mod
 - Bölümlü modda **tamamlanan bölgeler** sonsuz modda da çıkmaya başlar.
-- Sonsuz mod açılan bölgeler arasında sırayla akar (her bölge ~1000 m). Son açık bölgeden sonra başa döner ve hız artmaya devam eder.
+- Sonsuz mod açılan bölgeler arasında sırayla akar: Kum Mağarası her zaman açık, diğerleri bölümlü modda bitirilince eklenir. Her bölge 1000 puanlık mesafe sürer (`ENDLESS.zoneLength`). Son açık bölgeden sonra başa döner ve hız artmaya devam eder.
+- Yeni bölgeye girerken koridorda büyük başlık belirir, renkler ve engel havuzu değişir (renkler şimdilik anında değişiyor).
 - Her bölgede o bölgenin engel havuzundan rastgele desenler gelir.
 - Rekor tarayıcıda saklanır.
 
@@ -64,6 +69,7 @@ Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün 
 | Çevirme | Sadece yüzeye değerken; 0.08 sn coyote time, 0.14 sn tampon | `PLAYER` |
 | Skor | Her 20 px = 1 puan, yıldız = +10 | `SCORE` |
 | Rekor | Tarayıcıda saklanır (localStorage) | `src/utils/storage.ts` |
+| Ses | Menüden açılıp kapatılır. Tercih tarayıcıda saklanır. | `src/utils/sfx.ts`, `src/utils/storage.ts` |
 
 ### Engeller
 - **Diken sırası:** 1–3 diken, zeminde ya da tavanda. Çarpışma kutusu affedici (küçük).
@@ -84,23 +90,27 @@ Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün 
 - [x] Paralaks arka plan
 - [ ] Yakın kaçışta ("near miss") bonus ve efekt
 - [ ] Bölgeye göre arka plan renginin değişmesi (yumuşak geçiş)
-- [ ] Robot animasyonu: koşan bacaklar, sallanan anten, göz kırpma
+- [x] Koşarken sırayla basan botlar, kolların karşılıklı salınımı ve sallanan anten
+- [ ] Robotun göz kırpması
 - [ ] Çevirmede 180° takla + kısa iz
 - [ ] Mağara ışığı: kenar karartma + robotun far ışığı, parlayan kristaller
 - [ ] Hız çizgileri ve hafif kamera yakınlaşması (yüksek hızda)
 - [ ] Yıldız toplayınca sayaca uçması
 - [ ] Ölümde robotun vida/parçalara ayrılması
 - [ ] Müzik (kaçış bölümlerinde daha hızlı)
+- [x] Açılışta gemi çakılma girişi ve menünün kısa girişi
 
 ## Yol haritası
 ### v0.2 — Bölge ve bölüm altyapısı
+- [x] Sonsuz mod arayüzü (ana menü, ses düğmesi, oyun göstergeleri, tur sonucu)
 - [x] Bölge verisi: ad, palet, engel havuzu (`ZONES`, `src/config.ts`)
-- [ ] Bölüm verisi: sabit desen dizisi + uzunluk + çıkış kapısı
-- [ ] Bölüm sonu ekranı (1–3 yıldız derecesi, Sonraki / Tekrar)
-- [ ] Bölüm seçme ekranı + ilerleme kaydı (localStorage)
-- [ ] Menü: Bölümlü mod / Sonsuz mod seçimi
-- [ ] Sonsuz modun açılan bölgeler arasında akması
-- [ ] Bölge geçiş başlığı ve palet geçişi
+- [x] Bölüm verisi: tohumlu desen dizisi + uzunluk + çıkış kapısı
+- [x] Bölüm sonu ekranı (1–3 yıldız derecesi, Sonraki / Tekrar / Harita)
+- [x] Bölüm seçme ekranı (yol haritası) + ilerleme kaydı (localStorage)
+- [x] Menü: Oyna (harita) / Sonsuz mod
+- [x] Sonsuz modun açılan bölgeler arasında akması
+- [x] Bölge geçiş başlığı (palet şimdilik anında değişiyor, yumuşak geçiş sonra)
+- [x] Oyun içi ilerleme göstergesi (kapıya kalan / sıradaki bölge)
 - [ ] Duraklat düğmesi
 
 ### v0.3 — İçerik ve his
@@ -109,7 +119,8 @@ Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün 
 - [ ] Yeni engel: düşen sarkıt
 - [ ] Bölge 1–2'nin 10 bölümü (kaçış bölümleri dahil)
 - [ ] Yakın kaçış + kombo
-- [ ] Robot animasyonu ve takla
+- [x] Hıza bağlı koşu animasyonu
+- [ ] Takla ve kısa iz
 
 ### v0.4 — Hikâye ve tekrar oynatma
 - [ ] Gemi onarım ekranı (menüde)
@@ -133,13 +144,20 @@ Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün 
 
 ## Görsel stil
 - Koyu deniz yeşili mağara (`#0c2e2d`), kum turuncusu tavan/zemin (`#f2a541`), kırmızı tehlike (`#e63946`), sarı yıldız (`#ffd84d`). Bunlar Bölge 1'in renkleri; diğer bölgeler yukarıdaki tabloda.
-- Robot: krem gövde, koyu vizör, turkuaz gözler, kırmızı antenli.
+- Minik robotun köşeli krem kaskı, kırmızı anteni ve koyu vizöründe iki turkuaz gözü vardır. Zeminde ve tavanda robot 12 karelik bir döngüyle koşar. Oyun hızlandıkça adımları sıklaşır (`public/ui/run.svg`). Havada, menüde ve sonuç ekranında sabit poz gösterilir (`public/ui/pilot.svg`).
 - Tehlikeli olan her şey **kırmızı**. Toplanabilir olan her şey **sarı**. Bu kural bozulmasın.
 - Yazı tipi: Rubik (500 ve 800).
+
+### Arayüz
+- **Giriş (ilk açılış):** Robotun gemisi yıldız izi bırakarak mağaraya çakılır, yıldız parçaları etrafa saçılır, robot gemiden fırlar: "Eyvah! Yıldızlarım dağıldı!" (~4 sn). Dokununca geçilir. Bir kez oynar; sonraki açılışlarda logo düşer, robot büyüyerek belirir, düğme aşağıdan gelir. Hareketi azaltma tercihi açıksa ikisi de oynamaz. Ayarlar `UI.intro`, `UI.menuEntrance`.
+- Menüde ışıklı mağara, robot ve oyun logosu yer alır. Turuncu düğme oyunu başlatır. Sağ üstteki hoparlör ses efektlerini açıp kapatır.
+- Oyun sırasında soldaki yıldız turda toplanan yıldızları, ortadaki sayı skoru, sağdaki kupa rekoru gösterir. Zemin şeridinde bölge ya da bölüm adı, ince bir ilerleme çubuğu ve altında sıradaki hedef yazar: bölümde "Kapıya %60", sonsuz modda "Sonraki: Kristal Mağara · 320 puan". Sıradaki bölge henüz açılmadıysa "Sonraki: Kristal Mağara · bölümlerde açılır" yazar ve çubuk boş kalır.
+- Tur bitince skor, yıldız sayısı ve rekor birlikte gösterilir. “Tekrar” aynı bölgede başlar. “Ana menü” başlangıç ekranına döner.
+- Menü ve sonuç ekranında Tab ile seçim yapılır, Boşluk veya Enter ile seçim onaylanır. Hareketi azaltma tercihi açıksa menü robotu ve sonuç puanı sabit kalır.
+- Menü çizimleri `public/ui/` içinde, yerleşim ayarları `src/config.ts` dosyasındaki `UI` altında bulunur.
 
 ## Açık sorular
 - Oyunun adı kesin mi? (İngilizce ad: "Gravity Flip"? "Flipbot"?)
 - Robotun bir adı olacak mı?
 - 4 bölgeden sonrası: yeni bölgeler mi, yoksa oyun gemi kalkınca biter mi?
-- Yıldız derecesi eşikleri (ör. %50 / %80 / %100 yıldız)?
 - Yanıp sönen lazer kapı gibi ek engeller hangi bölgede?
