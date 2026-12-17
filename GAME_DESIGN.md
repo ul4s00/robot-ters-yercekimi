@@ -4,18 +4,56 @@
 > Bir özellik eklemeden önce burayı oku; tasarım değişirse burayı güncelle.
 
 ## Tek cümle
-Ekrana dokunarak yerçekimini ters çeviren küçük bir robotla, zemin ve tavandaki engellerden kaçtığın, tek parmakla oynanan sonsuz koşu oyunu.
+Ekrana dokunarak yerçekimini ters çeviren küçük bir robotla, düşen yıldız parçalarını toplayıp bozulan gemisini onardığın, tek parmakla oynanan bölümlü ve sonsuz koşu oyunu.
 
 ## Hedef
 - **Platform:** Mobil web (dikey, 9:16). Sonra Capacitor ile Android, ardından iOS.
 - **Oturum süresi:** 30 sn – 2 dk. "Bir tur daha" hissi her şeyden önemli.
 - **Kitle:** Herkes. Öğrenmesi 3 saniye sürmeli.
+- **Ton:** Sevimli. Ama yeri geldiğinde (kaçış bölümleri, yüksek hız) gergin ve hızlı.
+
+## Hikâye — "Yıldız Avcısı"
+Küçük robotun gemisi yere çakılır; gemiyi çalıştıran yıldız parçaları yerin altındaki mağaralara dağılır. Robot yerçekimini ters çevirebilen botlarıyla mağaraları aşıp parçaları toplar ve gemisini parça parça onarır. Son bölgeden sonra gemi kalkar.
+
+Hikâye ara sahneyle değil, şu üç yolla anlatılır:
+1. **Bölge adları:** Bölgeye girerken ekranda büyük başlık ("KRİSTAL MAĞARA").
+2. **Gemi onarım ekranı (menüde):** Her bölge bitince gemiye bir parça takılır (motor, kanat, anten, kokpit). Oyuncu ilerlemesini burada görür.
+3. **Kısa metinler:** Bölge başında ve sonunda 1–2 satırlık sevimli konuşma balonu (ör. "Burası çok parlak... gözlüklerim nerede?"). Tek dokunuşla geçilir, oynanışı durdurmaz.
+
+## Modlar
+### Bölümlü mod (ana ilerleme)
+- Oyun **bölgelerden**, her bölge **5 kısa bölümden** oluşur.
+- Bölüm 30–60 sn sürer, sonunda **çıkış kapısı** vardır.
+- Bölüm, sabit bir desen dizisidir: her denemede aynıdır, böylece öğrenilebilir.
+- Çarpınca **bölüm başından** yeniden başlanır (kontrol noktası yok).
+- Bölüm sonunda toplanan yıldız oranına göre **1–3 yıldız derecesi** verilir.
+- Her bölgenin **5. bölümü "kaçış" bölümüdür:** daha hızlı, arkadan çöken mağara, gergin ses. Bitince gemiye bir parça takılır ve bölge tamamlanır.
+- Bölümler sırayla açılır: bir bölümü bitirmek sonrakini açar.
+
+### Sonsuz mod
+- Bölümlü modda **tamamlanan bölgeler** sonsuz modda da çıkmaya başlar.
+- Sonsuz mod açılan bölgeler arasında sırayla akar (her bölge ~1000 m). Son açık bölgeden sonra başa döner ve hız artmaya devam eder.
+- Her bölgede o bölgenin engel havuzundan rastgele desenler gelir.
+- Rekor tarayıcıda saklanır.
+
+## Bölgeler (taslak)
+Her bölge kendi renk paletini ve **bir yeni engel** getirir. Önceki bölgelerin engelleri de çıkmaya devam eder.
+
+| # | Bölge | Arka plan / yüzey | Yeni engel | Gemi parçası |
+|---|---|---|---|---|
+| 1 | Kum Mağarası | `#0c2e2d` / `#f2a541` (şu anki) | Diken sırası, sütun, çift diken | Motor |
+| 2 | Kristal Mağara | koyu mor / lila | Yüzen kristal blok (koridorun ortasında) | Kanat |
+| 3 | Mantar Ormanı | koyu yeşil / pembe-mor, parlayan mantarlar | Hareketli testere (yukarı-aşağı) | Anten |
+| 4 | Buz Çekirdeği | lacivert / buz mavisi | Düşen sarkıt | Kokpit |
+
+Renkler ve engel ağırlıkları `src/config.ts` → `ZONES` içinde (2–4'ün renkleri taslak). Oyun şimdilik hep Bölge 1'de başlar; bölgeler arası geçiş sonraki adım. **Kırmızı (tehlike) ve sarı (toplanabilir) hiçbir bölgede değişmez.**
 
 ## Çekirdek döngü
 1. Robot sağa doğru otomatik koşar (dünya sola kayar).
 2. Dokun → yerçekimi döner, robot karşı yüzeye uçar.
 3. Engellerden kaç, yıldız topla.
-4. Çarpınca oyun biter → skor → **Tekrar**.
+4. Bölümlü mod: kapıya ulaş → yıldız derecesi → **Sonraki bölüm**. Çarparsan → **Tekrar**.
+5. Sonsuz mod: çarpınca oyun biter → skor → **Tekrar**.
 
 ## Kurallar (şu anki hali — v0.1)
 | Konu | Değer | Nerede |
@@ -33,29 +71,57 @@ Ekrana dokunarak yerçekimini ters çeviren küçük bir robotla, zemin ve tavan
 - **Çift diken:** Önce bir tarafta, kısa süre sonra diğer tarafta — zamanlama testi.
 - Yıldızlar genelde engelin **karşı** tarafında 3'lü sıra halinde çıkar (doğru tarafı ödüllendirir).
 
+## Oynanış eklemeleri (planlanan)
+- **Yakın kaçış + kombo:** Engelin yanından sıyrılınca bonus puan ve artan çarpan.
+- **Güçlendirmeler:** Mavi kalkan (bir çarpmayı affeder), yıldız mıknatısı, kısa yavaşlatma. Kırmızı/sarı kullanılmaz.
+- **Devam hakkı (sonsuz mod):** Yıldız harcayarak kaldığın yerden devam (tur başına 1 kez).
+- **Turluk görevler:** "Bu turda 3 yakın kaçış yap" gibi.
+
 ## His ("juice") listesi
 - [x] Çevirmede parçacık + ses
 - [x] Yere inişte ezilme animasyonu
 - [x] Ölümde patlama, ekran sarsıntısı, titreşim
 - [x] Paralaks arka plan
 - [ ] Yakın kaçışta ("near miss") bonus ve efekt
-- [ ] Hız arttıkça arka plan renginin değişmesi
-- [ ] Müzik
+- [ ] Bölgeye göre arka plan renginin değişmesi (yumuşak geçiş)
+- [ ] Robot animasyonu: koşan bacaklar, sallanan anten, göz kırpma
+- [ ] Çevirmede 180° takla + kısa iz
+- [ ] Mağara ışığı: kenar karartma + robotun far ışığı, parlayan kristaller
+- [ ] Hız çizgileri ve hafif kamera yakınlaşması (yüksek hızda)
+- [ ] Yıldız toplayınca sayaca uçması
+- [ ] Ölümde robotun vida/parçalara ayrılması
+- [ ] Müzik (kaçış bölümlerinde daha hızlı)
 
 ## Yol haritası
-### v0.2 — Oynanış derinliği
-- [ ] Yeni engel: hareketli testere (yukarı-aşağı gider)
-- [ ] Yeni engel: koridorun ortasında yüzen blok
-- [ ] Zorluk eğrisi: desenleri hıza göre seç (başta kolay desenler)
+### v0.2 — Bölge ve bölüm altyapısı
+- [x] Bölge verisi: ad, palet, engel havuzu (`ZONES`, `src/config.ts`)
+- [ ] Bölüm verisi: sabit desen dizisi + uzunluk + çıkış kapısı
+- [ ] Bölüm sonu ekranı (1–3 yıldız derecesi, Sonraki / Tekrar)
+- [ ] Bölüm seçme ekranı + ilerleme kaydı (localStorage)
+- [ ] Menü: Bölümlü mod / Sonsuz mod seçimi
+- [ ] Sonsuz modun açılan bölgeler arasında akması
+- [ ] Bölge geçiş başlığı ve palet geçişi
 - [ ] Duraklat düğmesi
 
-### v0.3 — Tekrar oynatma sebebi
+### v0.3 — İçerik ve his
+- [ ] Yeni engel: yüzen kristal blok
+- [ ] Yeni engel: hareketli testere
+- [ ] Yeni engel: düşen sarkıt
+- [ ] Bölge 1–2'nin 10 bölümü (kaçış bölümleri dahil)
+- [ ] Yakın kaçış + kombo
+- [ ] Robot animasyonu ve takla
+
+### v0.4 — Hikâye ve tekrar oynatma
+- [ ] Gemi onarım ekranı (menüde)
+- [ ] Bölge başı/sonu kısa metinler
 - [ ] Yıldızlar kalıcı para birimi olsun (toplam yıldız)
 - [ ] Robot kostümleri (yıldızla açılır)
-- [ ] Günlük görevler ("bir turda 20 yıldız topla")
+- [ ] Güçlendirmeler
+- [ ] Turluk / günlük görevler
+- [ ] Bölge 3–4'ün bölümleri
 
-### v0.4 — Yayın hazırlığı
-- [ ] Gerçek çizimler ve ses dosyaları
+### v0.5 — Yayın hazırlığı
+- [ ] Gerçek çizimler ve ses dosyaları, müzik
 - [ ] PWA (ana ekrana ekle, çevrimdışı)
 - [ ] itch.io'da web sürümü
 - [ ] Capacitor ile Android paketi → Google Play (kapalı test)
@@ -66,11 +132,14 @@ Ekrana dokunarak yerçekimini ters çeviren küçük bir robotla, zemin ve tavan
 - Kostüm paketleri
 
 ## Görsel stil
-- Koyu deniz yeşili mağara (`#0c2e2d`), kum turuncusu tavan/zemin (`#f2a541`), kırmızı tehlike (`#e63946`), sarı yıldız (`#ffd84d`).
+- Koyu deniz yeşili mağara (`#0c2e2d`), kum turuncusu tavan/zemin (`#f2a541`), kırmızı tehlike (`#e63946`), sarı yıldız (`#ffd84d`). Bunlar Bölge 1'in renkleri; diğer bölgeler yukarıdaki tabloda.
 - Robot: krem gövde, koyu vizör, turkuaz gözler, kırmızı antenli.
 - Tehlikeli olan her şey **kırmızı**. Toplanabilir olan her şey **sarı**. Bu kural bozulmasın.
 - Yazı tipi: Rubik (500 ve 800).
 
 ## Açık sorular
 - Oyunun adı kesin mi? (İngilizce ad: "Gravity Flip"? "Flipbot"?)
-- Bölümlü mod olacak mı, yoksa sadece sonsuz mod mu?
+- Robotun bir adı olacak mı?
+- 4 bölgeden sonrası: yeni bölgeler mi, yoksa oyun gemi kalkınca biter mi?
+- Yıldız derecesi eşikleri (ör. %50 / %80 / %100 yıldız)?
+- Yanıp sönen lazer kapı gibi ek engeller hangi bölgede?

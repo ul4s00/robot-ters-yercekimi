@@ -1,11 +1,14 @@
 import Phaser from 'phaser';
 import { FONT, GAME_H, GAME_W } from '../config';
+import type { GameData } from './GameScene';
 import { Button } from '../ui/Button';
 
 interface GameOverData {
   score: number;
   best: number;
   isRecord: boolean;
+  /** Tekrar'a basınca aynı bölge yeniden açılsın diye. */
+  zoneIndex: number;
 }
 
 /** GameScene'in üstünde açılan sonuç ekranı. */
@@ -14,7 +17,10 @@ export class GameOverScene extends Phaser.Scene {
     super('GameOver');
   }
 
+  private zoneIndex = 0;
+
   create(data: GameOverData) {
+    this.zoneIndex = data.zoneIndex;
     this.add.rectangle(0, 0, GAME_W, GAME_H, 0x081e1d, 0.6).setOrigin(0);
 
     const text = (y: number, s: string, size: number, weight = '500', color = '#fff6e6') =>
@@ -39,6 +45,7 @@ export class GameOverScene extends Phaser.Scene {
   }
 
   private restart() {
-    this.scene.start('Game');
+    const game: GameData = { zoneIndex: this.zoneIndex };
+    this.scene.start('Game', game);
   }
 }

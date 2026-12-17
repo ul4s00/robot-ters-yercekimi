@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CEIL_Y, COLORS, FLOOR_Y, GAME_W, SPAWN } from '../config';
+import { CEIL_Y, COLORS, FLOOR_Y, GAME_W, PatternId, SPAWN, Zone } from '../config';
 
 export type Side = 1 | -1; // 1 = zemin, -1 = tavan
 
@@ -34,8 +34,27 @@ export class ObstacleSpawner {
   obstacles: Obstacle[] = [];
   stars: Star[] = [];
   private next: number = SPAWN.firstGap;
+  /** Bölgenin desen ağırlıkları, seçim için önceden listeye çevrilir. */
+  private weights: [PatternId, number][];
+  private totalWeight: number;
 
-  constructor(private scene: Phaser.Scene) {}
+  constructor(
+    private scene: Phaser.Scene,
+    zone: Zone,
+  ) {
+    this.weights = (Object.keys(zone.patterns) as PatternId[]).map((id) => [id, zone.patterns[id] ?? 0]);
+    this.totalWeight = this.weights.reduce((sum, [, w]) => sum + w, 0);
+  }
+
+  /** Ağırlığa göre rastgele bir desen seçer. */
+  private pickPattern(): PatternId {
+    let r = Math.random() * this.totalWeight;
+    for (const [id, w] of this.weights) {
+      r -= w;
+      if (r < 0) return id;
+    }
+    return this.weights[this.weights.length - 1][0];
+  }
 
   update(dx: number, speed: number) {
     this.next -= dx;
@@ -70,24 +89,30 @@ export class ObstacleSpawner {
   private spawn(speed: number) {
     const x = GAME_W + 80;
     const side: Side = Math.random() < 0.5 ? 1 : -1;
-    const k = Math.random();
     let w: number;
 
-    if (k < 0.45) {
-      // 1-3 dikenlik sıra
-      w = Phaser.Math.Between(1, 3) * SPAWN.spikeUnit;
-      this.add('spike', x, w, SPAWN.spikeHeight, side);
-    } else if (k < 0.75) {
-      // uzun sütun
-      w = SPAWN.pillarWidth;
-      this.add('pillar', x, w, Phaser.Math.FloatBetween(SPAWN.pillarMinH, SPAWN.pillarMaxH), side);
-    } else {
-      // önce bir taraf, sonra diğer taraf: zamanlama testi
-      const off = speed * 0.8;
-      const sw = SPAWN.spikeUnit * 2;
-      this.add('spike', x, sw, SPAWN.spikeHeight, side);
-      this.add('spike', x + off, sw, SPAWN.spikeHeight, side === 1 ? -1 : 1);
-      w = off + sw;
+    switch (this.pickPattern()) {
+      case 'spikes': {
+        // 1-3 dikenlik sıra
+        w = Phaser.Math.Between(1, 3) * SPAWN.spikeUnit;
+        this.add('spike', x, w, SPAWN.spikeHeight, side);
+        break;
+      }
+      case 'pillar': {
+        // uzun sütun
+        w = SPAWN.pillarWidth;
+        this.add('pillar', x, w, Phaser.Math.FloatBetween(SPAWN.pillarMinH, SPAWN.pillarMaxH), side);
+        break;
+      }
+      case 'doubleSpike': {
+        // önce bir taraf, sonra diğer taraf: zamanlama testi
+        const off = speed * 0.8;
+        const sw = SPAWN.spikeUnit * 2;
+        this.add('spike', x, sw, SPAWN.spikeHeight, side);
+        this.add('spike', x + off, sw, SPAWN.spikeHeight, side === 1 ? -1 : 1);
+        w = off + sw;
+        break;
+      }
     }
 
     if (Math.random() < SPAWN.starChance) {

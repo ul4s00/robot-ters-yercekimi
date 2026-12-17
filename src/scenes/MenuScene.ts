@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { FLOOR_Y, FONT, GAME_H, GAME_W, PLAYER } from '../config';
+import { FLOOR_Y, FONT, GAME_H, GAME_W, PLAYER, ZONES } from '../config';
 import { Background } from '../objects/Background';
 import { Button } from '../ui/Button';
 import { sfx } from '../utils/sfx';
@@ -15,7 +15,7 @@ export class MenuScene extends Phaser.Scene {
 
   create() {
     this.dist = 0;
-    this.bg = new Background(this);
+    this.bg = new Background(this, ZONES[0]);
 
     const robot = this.add.image(PLAYER.x, FLOOR_Y - PLAYER.radius, 'robot').setOrigin(0.5, 0.625);
     this.tweens.add({ targets: robot, y: robot.y - 6, duration: 180, yoyo: true, repeat: -1 });

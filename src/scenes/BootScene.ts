@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CEIL_Y, COLORS, GAME_H, FLOOR_Y } from '../config';
+import { CEIL_Y, COLORS, GAME_H, FLOOR_Y, ZONES, bandKey } from '../config';
 
 /**
  * Oyundaki tüm görselleri kodla üretir (henüz resim dosyası yok).
@@ -59,22 +59,25 @@ export class BootScene extends Phaser.Scene {
     g.destroy();
   }
 
-  /** Tavan ve zemin için yatay tekrarlanan şeritler (80 px genişlik). */
+  /** Her bölge için tavan ve zemin şeridi: yatay tekrarlanır (80 px genişlik). */
   private makeBands() {
-    const top = this.make.graphics({}, false);
-    top.fillStyle(COLORS.sand).fillRect(0, 0, 80, CEIL_Y);
-    top.fillStyle(COLORS.sandDark).fillRect(0, CEIL_Y - 32, 44, 20);
-    top.fillStyle(COLORS.sandLight).fillRect(0, CEIL_Y - 8, 80, 8);
-    top.generateTexture('bandTop', 80, CEIL_Y);
-    top.destroy();
+    for (const zone of ZONES) {
+      const p = zone.palette;
+      const top = this.make.graphics({}, false);
+      top.fillStyle(p.surface).fillRect(0, 0, 80, CEIL_Y);
+      top.fillStyle(p.surfaceDark).fillRect(0, CEIL_Y - 32, 44, 20);
+      top.fillStyle(p.surfaceLight).fillRect(0, CEIL_Y - 8, 80, 8);
+      top.generateTexture(bandKey(zone, 'top'), 80, CEIL_Y);
+      top.destroy();
 
-    const h = GAME_H - FLOOR_Y;
-    const bot = this.make.graphics({}, false);
-    bot.fillStyle(COLORS.sand).fillRect(0, 0, 80, h);
-    bot.fillStyle(COLORS.sandDark).fillRect(0, 12, 44, 20);
-    bot.fillStyle(COLORS.sandLight).fillRect(0, 0, 80, 8);
-    bot.generateTexture('bandBottom', 80, h);
-    bot.destroy();
+      const h = GAME_H - FLOOR_Y;
+      const bot = this.make.graphics({}, false);
+      bot.fillStyle(p.surface).fillRect(0, 0, 80, h);
+      bot.fillStyle(p.surfaceDark).fillRect(0, 12, 44, 20);
+      bot.fillStyle(p.surfaceLight).fillRect(0, 0, 80, 8);
+      bot.generateTexture(bandKey(zone, 'bottom'), 80, h);
+      bot.destroy();
+    }
   }
 
   /** Parçacıklar için küçük kareler. */

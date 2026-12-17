@@ -59,7 +59,8 @@ src/
 | Görev | Dosya |
 |---|---|
 | Hız, yerçekimi, zorluk | `src/config.ts` |
-| Yeni engel tipi | `src/systems/ObstacleSpawner.ts` (`spawn`, `draw`, `hitbox`) |
+| Bölge adı, renkleri, engel ağırlıkları | `src/config.ts` → `ZONES` |
+| Yeni engel tipi | `src/systems/ObstacleSpawner.ts` (`spawn`, `draw`, `hitbox`) + `PatternId` ve bölge ağırlıkları `src/config.ts` |
 | Robotun hareketi/hissi | `src/objects/Player.ts` |
 | Skor, ölüm, efektler | `src/scenes/GameScene.ts` |
 | Menü/sonuç ekranı | `src/scenes/MenuScene.ts`, `GameOverScene.ts` |

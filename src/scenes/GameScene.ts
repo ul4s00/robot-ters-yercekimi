@@ -1,12 +1,20 @@
 import Phaser from 'phaser';
-import { FONT, GAME_W, PLAYER, SCORE, SPEED } from '../config';
+import { FONT, GAME_W, PLAYER, SCORE, SPEED, ZONES, Zone } from '../config';
 import { Background } from '../objects/Background';
 import { Player } from '../objects/Player';
 import { ObstacleSpawner, circleHitsRect } from '../systems/ObstacleSpawner';
 import { sfx, vibrate } from '../utils/sfx';
 import { getBest, setBest } from '../utils/storage';
 
+/** Game sahnesine scene.start('Game', data) ile verilen bilgiler. */
+export interface GameData {
+  /** ZONES içindeki sıra; verilmezse 0 (Kum Mağarası). */
+  zoneIndex?: number;
+}
+
 export class GameScene extends Phaser.Scene {
+  private zoneIndex = 0;
+  private zone!: Zone;
   private bg!: Background;
   private player!: Player;
   private spawner!: ObstacleSpawner;
@@ -26,15 +34,17 @@ export class GameScene extends Phaser.Scene {
     super('Game');
   }
 
-  create() {
+  create(data: GameData) {
+    this.zoneIndex = Phaser.Math.Clamp(data.zoneIndex ?? 0, 0, ZONES.length - 1);
+    this.zone = ZONES[this.zoneIndex];
     this.dist = 0;
     this.speed = SPEED.start;
     this.stars = 0;
     this.best = getBest();
     this.dead = false;
 
-    this.bg = new Background(this);
-    this.spawner = new ObstacleSpawner(this);
+    this.bg = new Background(this, this.zone);
+    this.spawner = new ObstacleSpawner(this, this.zone);
     this.player = new Player(this);
     this.player.setDepth(10);
 
@@ -50,12 +60,14 @@ export class GameScene extends Phaser.Scene {
     });
     this.player.on('land', () => sfx.land());
 
+    // Skor tavan şeridinin üstünde durur; yazı rengi bölgenin arka planı olur.
+    const hudColor = Phaser.Display.Color.IntegerToColor(this.zone.palette.bg).rgba;
     this.scoreText = this.add
-      .text(GAME_W / 2, 140, '0', { fontFamily: FONT, fontStyle: '800', fontSize: '68px', color: '#0c2e2d' })
+      .text(GAME_W / 2, 140, '0', { fontFamily: FONT, fontStyle: '800', fontSize: '68px', color: hudColor })
       .setOrigin(0.5)
       .setDepth(30);
     this.subText = this.add
-      .text(GAME_W / 2, 192, '', { fontFamily: FONT, fontStyle: '500', fontSize: '28px', color: '#0c2e2d' })
+      .text(GAME_W / 2, 192, '', { fontFamily: FONT, fontStyle: '500', fontSize: '28px', color: hudColor })
       .setOrigin(0.5)
       .setDepth(30);
 
@@ -132,6 +144,6 @@ export class GameScene extends Phaser.Scene {
     const best = Math.max(score, this.best);
     this.updateHud();
 
-    this.time.delayedCall(650, () => this.scene.launch('GameOver', { score, best, isRecord }));
+    this.time.delayedCall(650, () => this.scene.launch('GameOver', { score, best, isRecord, zoneIndex: this.zoneIndex }));
   }
 }
