@@ -41,3 +41,8 @@ async function start() {
 }
 
 start();
+
+// Yayın sürümünde çevrimdışı önbellek (ana ekrana eklenen oyun internetsiz de açılır).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => undefined);
+}

@@ -74,3 +74,12 @@ npx cap init "Ters Yerçekimi" com.example.tersyercekimi --web-dir dist
 npm run build && npx cap add android && npx cap open android
 ```
 `com.example.tersyercekimi` yerine kendi paket adını yaz.
+
+## Yayın (salvastudio.co/ters-yercekimi/)
+Oyun, `ul4s00/salvastudio` deposunun (GitHub Pages, `main`) içinde `ters-yercekimi/` klasöründen yayınlanır.
+1. `npm run build`
+2. `dist/` içindekileri salvastudio deposundaki `ters-yercekimi/` klasörüne kopyala (eskisinin yerine).
+3. salvastudio'da commit + push → birkaç dakika içinde https://salvastudio.co/ters-yercekimi/ güncellenir.
+
+Yeni sürümde `public/sw.js` içindeki `CACHE` adını artırmak (ör. `ty-v2`) eski önbelleği temizler.
+PWA: `public/manifest.webmanifest`, simgeler `public/icons/`, paylaşım görseli `public/og.jpg` (kaynakları `designs/approved/app/`).
