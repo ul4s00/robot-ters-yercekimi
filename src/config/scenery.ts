@@ -1,6 +1,8 @@
 /** Koşu sahnesi. Hız çarpanları koşulan mesafeye göre uygulanır. */
 export const SCENERY = {
-  artwork: ['kumora', 'ridges', 'ledges', 'basalt', 'sandstone', 'runStar', 'puff'],
+  artwork: ['kumora', 'ridges', 'ledges', 'basalt', 'sandstone', 'runStar', 'puff', 'rubyPillars'],
+  // Sütun karesindeki kırmızı gövde. Çevredeki küçük süsler bu ölçüye dahil değil.
+  rubyPillar: { frameW: 272, frameH: 576, left: 84, foot: 556, width: 104, height: 540 },
   archTravel: 38, archPeriod: 24000, ridgeSpeed: 0.085, ledgeSpeed: 0.22,
   ridgeInset: 38, ledgeInset: 12,
   pillars: { loop: 960, speed: 0.25, inset: 80, shift: 24 },

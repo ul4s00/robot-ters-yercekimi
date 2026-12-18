@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { CEIL_Y, FLOOR_Y, GAME_W, OBSTACLE, POWER, PatternId, SPAWN, Zone } from '../config';
 import { DEV_MODE } from './dev';
 import { Obstacle, ObstacleKind, Pad, Pickup, Rect, Side, Star, animate, hitbox } from './obstacleTypes';
-import { drawCrystal, drawIcicle, drawMushroom, drawPillar, drawSawBlade, drawSawRail, drawSpikes } from './obstacleArt';
+import { createPillar, drawCrystal, drawIcicle, drawMushroom, drawSawBlade, drawSawRail, drawSpikes } from './obstacleArt';
 
 const MID_Y = (CEIL_Y + FLOOR_Y) / 2;
 
@@ -35,7 +35,8 @@ export class ObstacleSpawner {
 
   constructor(
     private scene: Phaser.Scene,
-    patterns: Partial<Record<PatternId, number>>,
+    private zone: Zone,
+    patterns: Partial<Record<PatternId, number>> = zone.patterns,
     seed?: string,
   ) {
     this.rnd = new Phaser.Math.RandomDataGenerator(seed === undefined ? undefined : [seed]);
@@ -44,7 +45,9 @@ export class ObstacleSpawner {
 
   /** Engel havuzunu değiştirir (sonsuz modda bölge geçişi). */
   setZone(zone: Zone) {
+    this.zone = zone;
     this.setPatterns(zone.patterns);
+    for (const o of this.obstacles) if (o.kind === 'pillar') o.gfx.setFrame(zone.id);
   }
 
   setPatterns(patterns: Partial<Record<PatternId, number>>) {
@@ -122,21 +125,21 @@ export class ObstacleSpawner {
     switch (this.pickPattern()) {
       case 'spikes':
         w = this.rnd.between(1, 3) * unit;
-        this.addSurface('spike', x, w, SPAWN.spikeHeight, side);
+        this.add('spike', x, w, SPAWN.spikeHeight, side);
         break;
       case 'icicles':
         w = this.rnd.between(OBSTACLE.icicleRow.min, OBSTACLE.icicleRow.max) * unit;
-        this.addSurface('spike', x, w, SPAWN.spikeHeight, side);
+        this.add('spike', x, w, SPAWN.spikeHeight, side);
         break;
       case 'pillar':
         w = SPAWN.pillarWidth;
-        this.addSurface('pillar', x, w, this.rnd.realInRange(SPAWN.pillarMinH, SPAWN.pillarMaxH), side);
+        this.add('pillar', x, w, this.rnd.realInRange(SPAWN.pillarMinH, SPAWN.pillarMaxH), side);
         break;
       case 'doubleSpike': {
         // önce bir taraf, sonra diğer taraf: zamanlama testi
         const off = speed * 0.8;
-        this.addSurface('spike', x, unit * 2, SPAWN.spikeHeight, side);
-        this.addSurface('spike', x + off, unit * 2, SPAWN.spikeHeight, other);
+        this.add('spike', x, unit * 2, SPAWN.spikeHeight, side);
+        this.add('spike', x + off, unit * 2, SPAWN.spikeHeight, other);
         w = off + unit * 2;
         break;
       }
@@ -178,7 +181,7 @@ export class ObstacleSpawner {
         const pad: Pad = { x, w: m.w, side, gfx };
         drawMushroom(gfx, pad);
         this.pads.push(pad);
-        this.addSurface('spike', x + off, unit * 2, SPAWN.spikeHeight, other);
+        this.add('spike', x + off, unit * 2, SPAWN.spikeHeight, other);
         w = off + unit * 2;
         // Yıldızlar dikenlerin karşısında, mantar tarafında: mantardan sonra havada geri çevirenin ödülü.
         starSide = side;
@@ -188,8 +191,7 @@ export class ObstacleSpawner {
       case 'stalactite': {
         const ic = OBSTACLE.icicle;
         w = ic.w;
-        const o = this.add('icicle', x, w, ic.h, side, 0);
-        drawIcicle(o.gfx, o);
+        this.add('icicle', x, w, ic.h, side);
         // Sarkıt karşı yüzeye düşüp orada diken kalır; yıldızlar sarkıtın asıldığı tarafta.
         starSide = side;
         break;
@@ -221,18 +223,15 @@ export class ObstacleSpawner {
     this.next = w + gap;
   }
 
-  /** Yüzeye bağlı diken/sütun. */
-  private addSurface(kind: 'spike' | 'pillar', x: number, w: number, h: number, side: Side) {
-    const o = this.add(kind, x, w, h, side, 0);
-    if (kind === 'spike') drawSpikes(o.gfx, w, h, side);
-    else drawPillar(o.gfx, o);
-  }
-
-  private add(kind: ObstacleKind, x: number, w: number, h: number, side: Side, y: number): Obstacle {
-    const gfx = this.scene.add.graphics({ x });
-    const o: Obstacle = { kind, x, w, h, side, y, gfx, phase: 0, state: 0, vy: 0, closest: Infinity, passed: false };
-    if (kind === 'crystal') drawCrystal(gfx, o);
-    if (kind === 'saw') drawSawRail(gfx, o);
+  private add(kind: ObstacleKind, x: number, w: number, h: number, side: Side, y = 0): Obstacle {
+    const base = { x, w, h, side, y, phase: 0, state: 0, vy: 0, closest: Infinity, passed: false };
+    const o: Obstacle = kind === 'pillar'
+      ? { ...base, kind, gfx: createPillar(this.scene, this.zone.id, x, w, h, side) }
+      : { ...base, kind, gfx: this.scene.add.graphics({ x }) };
+    if (o.kind === 'spike') drawSpikes(o.gfx, w, h, side);
+    if (o.kind === 'icicle') drawIcicle(o.gfx, o);
+    if (o.kind === 'crystal') drawCrystal(o.gfx, o);
+    if (o.kind === 'saw') drawSawRail(o.gfx, o);
     this.obstacles.push(o);
     return o;
   }

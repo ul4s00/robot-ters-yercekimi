@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { CEIL_Y, COLORS, FLOOR_Y, OBSTACLE, SCENERY, SPAWN } from '../config';
-import type { Obstacle, Pad } from './obstacleTypes';
+import type { Obstacle, Pad, Side } from './obstacleTypes';
 
 // Engellerin çizimi. Tehlikeli olan her şey kırmızı (AGENTS/GAME_DESIGN kuralı).
 // Grafikler engelin sol kenarı x=0 olacak şekilde çizilir; spawner gfx.x'i kaydırır.
@@ -50,21 +50,12 @@ function drawRuby(g: Phaser.GameObjects.Graphics, x: number, y: number, w: numbe
   }
 }
 
-export function drawPillar(g: Phaser.GameObjects.Graphics, o: Obstacle) {
-  const c = SCENERY.ruby;
-  const y = o.side === 1 ? FLOOR_Y : CEIL_Y;
-  const tip = y - o.side * o.h;
-  const cut = o.w * 0.23;
-  const shoulder = tip + o.side * cut;
-  const mid = o.w * 0.62;
-  g.fillStyle(c.base).fillRect(0, Math.min(shoulder, y), o.w, Math.abs(shoulder - y));
-  g.fillStyle(c.side).fillRect(0, Math.min(tip, y), mid, o.h);
-  g.fillStyle(c.face).fillTriangle(0, y, 0, shoulder, mid, shoulder);
-  g.fillStyle(c.shadow).fillTriangle(mid, y, o.w, shoulder, mid, shoulder);
-  g.fillStyle(c.light).fillTriangle(0, shoulder, 0, tip, mid, shoulder);
-  g.fillStyle(c.face).fillTriangle(0, tip, o.w, tip, mid, shoulder);
-  g.fillStyle(c.side).fillTriangle(mid, shoulder, o.w, tip, o.w, shoulder);
-  g.fillStyle(c.glint).fillTriangle(0, tip, mid, tip, 0, tip + o.side * cut * 0.24);
+/** Gövdenin sol altını yüzeye sabitle. Tavanda aynı nokta çevresinde dikey ters çevir. */
+export function createPillar(scene: Phaser.Scene, zoneId: string, x: number, w: number, h: number, side: Side) {
+  const p = SCENERY.rubyPillar;
+  return scene.add.image(x, side === 1 ? FLOOR_Y : CEIL_Y, 'rubyPillars', zoneId)
+    .setOrigin(p.left / p.frameW, p.foot / p.frameH)
+    .setScale(w / p.width, side * h / p.height);
 }
 
 /** Kristal: yüzeyleri parlayan, köşeleri kesik kırmızı blok. o.y üst kenardır. */

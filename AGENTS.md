@@ -53,6 +53,7 @@ src/
     pause.ts              Koşuyu duraklatan tuşlar ve arka plana geçme/odak kaybı
     shop.ts               Mağaza: ürün durumu, satın alma, giyme
     collect.ts            Koşuda yıldız ve güçlendirme toplama
+    Tutorial.ts           Öğretici: ilk bölümde ağır çekim, ilk görülen şeylere ipucu
     outfit.ts             Robot dokularını giyilen renkle üretir, şapka/mağaza çizimlerini yükler
     dev.ts                Geliştirici modu: ?dev adres seçenekleri (yalnızca npm run dev)
     Bot.ts                Ölçüm botu: insan gecikmesiyle oynar, bölümleri raporlar

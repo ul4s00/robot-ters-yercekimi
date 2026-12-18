@@ -35,6 +35,8 @@ export const UI = {
     bannerY: 560, bannerPadX: 44, bannerHeight: 108, bannerHold: 1300, bannerFade: 300,
     /** Hiç bölüm bitirmemiş oyuncuya ilk çevirmeye kadar gösterilen ipucu */
     tutorialIcon: 56, tutorialGap: 14, tutorialPulse: 1.2, tutorialBeat: 420,
+    /** İpucu kapsülü: yeri (bölge başlığının altında), yüksekliği, yazı boyu, en geniş yazı */
+    hintY: 700, hintHeight: 92, hintSize: 34, hintWidth: 560,
     /** Sağ üstteki durdurma düğmesi: görünen kapsül, simge ve dokunma alanı */
     pauseX: GAME_W - 58, pauseSize: 80, pauseIcon: 46, pauseHit: 116,
     /** Etkin güçlendirme simgeleri (tavan şeridinin altı); bitmeden powerWarn sn önce yanıp söner */

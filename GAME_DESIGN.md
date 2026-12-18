@@ -72,6 +72,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 |---|---|---|
 | Sanal ekran | 720×1280 | `src/config/game.ts` |
 | Koridor | y=240 (tavan) – y=1040 (zemin) | `CEIL_Y`, `FLOOR_Y` |
+| Yakut sütun | Gövde 68 px genişliğinde, 280–420 px yüksekliğindedir. Yalnızca gövdenin dikdörtgeni çarpışmaya girer. | `SPAWN`, `SCENERY.rubyPillar`, `public/ui/run/rubyPillars.svg` |
 | Hız | 460 → 940 px/s, mesafeyle artar | `SPEED` |
 | Çevirme | Yüzeydeyken her zaman; havada **1 ek çevirme** (yüzeye değince yenilenir, turkuaz kıvılcım + ince ses). 0.08 sn coyote time, 0.14 sn tampon | `PLAYER` |
 | Skor | Her 20 px = 1 puan, yıldız = +10, yakın kaçış = 10 × kombo, tam sıra = +15 | `SCORE`, `COMBO` |
@@ -83,12 +84,13 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 | Yıldız cüzdanı | Bölümde ya da sonsuz modda toplanan her yıldız koşu bitince cüzdana eklenir. Geliştirici hilesiyle oynanan koşu eklenmez. İlk açılışta (kayıt sürümü 0→1) bitirilmiş her bölüm için 10 hoş geldin yıldızı verilir. | `src/utils/wallet.ts`, `SHOP.welcomePerLevel` |
 | Mağaza | Menüdeki "Mağaza" bağlantısıyla açılır. Yıldızla şapka ve gövde rengi alınır; "Kendi rengi" kartı robotu ilk rengine döndürür; yalnızca görünüm değişir. Şapka robotun üstüne takılır (koşarken kaskla iner-kalkar, tavanda robotla döner). Renk, robot SVG'lerindeki boya kodları değiştirilip yeniden yüklenerek uygulanır. Her türden bir ürün giyilir, giyili ürüne dokununca çıkar. Mantar şapka ve buz tacı bedavadır ama Mantaros / Buzora bitmeden alınamaz. Fiyatlar 30–400 yıldız. | `src/config/shop.ts`, `src/systems/shop.ts`, `src/systems/outfit.ts`, `src/objects/Hat.ts`, `src/scenes/ShopScene.ts` |
 | Sonsuz modda devam | Çarpınca sonuç ekranında "Devam · 25" çıkar (cüzdanda yeterli yıldız varsa). Robot aynı yerden sürer, önündeki 700 px temizlenir, 2 sn korunur. Koşu başına bir kez. Yıldız yetmezse altta kaç yıldız gerektiği yazar. | `CONTINUE` (`config/game.ts`), `GameScene.revive`, `GameOverScene` |
-| İlk oyun ipucu | Hiç bölüm bitirmemiş oyuncuya koşu başında "Dokun, yerçekimini çevir!" ipucu çıkar, ilk çevirmede söner. | `Hud.tutorial`, `UI.hud.tutorial*` |
+| Öğretici | Hiç bölüm bitirmemiş oyuncu "Oyna"ya basınca doğrudan 1. bölüme girer. 1. bölüm bitirilene kadar: robotun yüzeyindeki engel yaklaşınca oyun yavaşlar, iyice yaklaşınca durur ve "Dokun, yerçekimini çevir!" der; dokununca "Harika!". İlk 2 engelden sonra "Havadayken bir kez daha dokunabilirsin" ipucu gelir. | `src/systems/Tutorial.ts`, `TUTORIAL` |
+| Tanıtım ipuçları | Her modda diken, yıldız, kristal blok, testere, sarkıt, mantar ve güçlendirmeler ilk ekrana girdiklerinde bir kez kısa bir ipucuyla tanıtılır. Gösterilenler kaydedilir. | `Tutorial.ts` → `TIPS`, `ty-tips` |
 | Duraklatma | Sağ üstteki düğme, ESC/P tuşu, uygulamanın arka plana geçmesi ya da odağın kaybolması koşuyu durdurur. Menüde Devam, Baştan başla, Harita (sonsuz modda Ana menü). Devam'da 3-2-1 sayılır (0,5 sn arayla). Geri sayımda uygulama arka plana geçerse menü geri gelir. Ölünce, kapıdan geçerken ve ölçüm botunda duraklatılmaz. | `src/scenes/PauseScene.ts`, `src/systems/pause.ts`, `UI.pause` |
 
 ### Engeller
 - **Diken sırası** zeminde ya da tavanda 1–3 birim genişliğinde kırmızı bir kristal kümesidir. Üç sivri ucun ortak çarpışma kutusu çizimden biraz küçüktür.
-- **Sütun:** Uzun blok, zeminden ya da tavandan çıkar; karşı tarafa geçmeyi zorlar.
+- **Sütun** zeminden ya da tavandan çıkar ve karşı tarafa geçmeyi zorlar. Kırmızı yakutun dibinde Kumora’da kumtaşı parçaları, Kristalya’da mor kristaller, Mantaros’ta sarmaşık ve küçük mantarlar bulunur. Buzora’da kenarları buzla, ucu karla kaplıdır. Sonsuz modda bölge değişince görünen sütunlar da yeni bölgenin görünümünü alır.
 - **Çift diken:** Önce bir tarafta, kısa süre sonra diğer tarafta — zamanlama testi.
 - **Yüzen kristal blok:** Koridorun ortasında asılı; yanından geçerken çevrilemez (konum kararı).
 - **Kristal geçit:** Bir yüzeyde kristal, hemen ardından karşı yüzeyde; arada çevirmek gerekir.
@@ -115,6 +117,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [x] Ölümde patlama, ekran sarsıntısı, titreşim
 - [x] Paralaks arka plan
 - [x] Kumora koşu ekranı, kaya kemeri, kayar kumtaşı yüzeyler ve kırmızı kristal kümeleri
+- [x] Dört gezegene özgü yakut sütunlar, zeminde ve tavanda
 - [x] Yakın kaçışta ("near miss") bonus ve efekt
 - [ ] Bölgeye göre arka plan renginin değişmesi (yumuşak geçiş)
 - [x] Koşarken sırayla basan botlar, kolların karşılıklı salınımı ve sallanan anten
@@ -144,6 +147,8 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [x] Sağ üstte durdurma düğmesi
 - [ ] Android geri tuşu (Capacitor adımında)
 - [x] Ayarlar ekranı: ses ve titreşim (menüde sağ üstteki dişli; dişli simgesi geçici, Codex simgesi gelecek)
+- [x] Öğretici: yeni oyuncu doğrudan 1. bölüme; ilk engellerde durup dokunmayı bekler; tanıtım ipuçları
+- [ ] Öğretici görselleri (parmak animasyonu, zıplama oku, tehlike halkası; Codex promptu hazır, limit nedeniyle beklemede)
 
 ### v0.3 — İçerik ve his
 - [x] Havada ikinci çevirme

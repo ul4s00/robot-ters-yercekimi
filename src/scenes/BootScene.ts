@@ -29,6 +29,9 @@ export class BootScene extends Phaser.Scene {
     const icons = this.textures.get('icons');
     const size = UI.iconSize;
     UI.icons.forEach((name, i) => icons.add(name, 0, i * size, 0, size, size));
+    const pillars = this.textures.get('rubyPillars');
+    const { frameW, frameH } = SCENERY.rubyPillar;
+    ZONES.forEach((zone, i) => pillars.add(zone.id, 0, i * frameW, 0, frameW, frameH));
     const a = MAP.atlas;
     const islands = this.textures.get('islands');
     MAP.worlds.forEach((_, row) => {

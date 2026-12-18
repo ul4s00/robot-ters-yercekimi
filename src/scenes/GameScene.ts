@@ -9,6 +9,7 @@ import { DevTools } from '../systems/DevTools';
 import { DEV_MODE } from '../systems/dev';
 import { LevelRun } from '../systems/LevelRun';
 import { bindPause } from '../systems/pause';
+import { Tutorial } from '../systems/Tutorial';
 import { CollectParts, collect } from '../systems/collect';
 import { ObstacleSpawner, circleHitsRect } from '../systems/ObstacleSpawner';
 import { PowerUps } from '../systems/PowerUps';
@@ -44,6 +45,7 @@ export class GameScene extends Phaser.Scene {
   private powers!: PowerUps;
   private fx!: Effects;
   private parts!: CollectParts;
+  private tutor!: Tutorial;
   /** Yalnızca geliştirici modunda (?dev). */
   private dev?: DevTools;
 
@@ -69,13 +71,12 @@ export class GameScene extends Phaser.Scene {
     this.dist = 0;
     this.speed = this.startSpeed;
     this.stars = this.credited = 0;
-    this.continued = false;
     this.best = level ? (getProgress()[level.id]?.best ?? 0) : getBest();
-    this.dead = false;
+    this.dead = this.continued = false;
 
     this.bg = new Background(this, this.zone);
     // Bölümde tohum = bölüm kimliği: her denemede aynı engeller.
-    this.spawner = new ObstacleSpawner(this, level?.patterns ?? this.zone.patterns, level?.id);
+    this.spawner = new ObstacleSpawner(this, this.zone, level?.patterns, level?.id);
     this.spawner.gapScale = level?.gapScale ?? 1;
     this.run = level ? new LevelRun(this, level, this.spawner) : undefined;
     this.player = new Player(this).setDepth(10);
@@ -93,11 +94,10 @@ export class GameScene extends Phaser.Scene {
     // Ölçüm botu odak kaybında durmasın; ölünce ya da kapıdan geçerken duraklatılmaz.
     const pause = bindPause(this, data, () => !this.dead && !this.dev?.bot);
     this.hud = new Hud(this, level ? levelTitle(level) : this.zone.name, pause);
-    if (Object.keys(getProgress()).length === 0) this.hud.tutorial(this.player, 'flip');
+    this.tutor = new Tutorial(this.hud, this.player, this.spawner, level?.index === 0 && !getProgress()[level.id] && !this.dev?.bot);
 
     this.input.on('pointerdown', () => this.onTap());
     for (const key of ['SPACE', 'UP', 'DOWN']) this.input.keyboard?.on(`keydown-${key}`, () => this.onTap());
-
     this.events.on('revive', () => this.revive());
     sfx.start();
     this.updateHud();
@@ -114,7 +114,9 @@ export class GameScene extends Phaser.Scene {
 
   update(_time: number, deltaMs: number) {
     // Geliştirici botu sabit adımla ve karede birkaç adım oynar (dev.turbo).
-    const dt = this.dev?.bot ? 1 / 60 : Math.min(deltaMs / 1000, 0.033);
+    const frame = Math.min(deltaMs / 1000, 0.033);
+    this.tutor.update(frame, this.dead);
+    const dt = (this.dev?.bot ? 1 / 60 : frame) * this.tutor.timeScale;
     for (let i = 0; i < (this.dev?.turbo ?? 1) && !this.dead; i++) this.tick(dt);
   }
 

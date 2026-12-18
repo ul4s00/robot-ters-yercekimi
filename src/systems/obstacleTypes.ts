@@ -10,15 +10,16 @@ export type Side = 1 | -1; // 1 = zemin, -1 = tavan
 
 export type ObstacleKind = 'spike' | 'pillar' | 'crystal' | 'saw' | 'icicle';
 
-export interface Obstacle {
-  kind: ObstacleKind;
+export type Obstacle = (
+  | { kind: 'pillar'; gfx: Phaser.GameObjects.Image }
+  | { kind: Exclude<ObstacleKind, 'pillar'>; gfx: Phaser.GameObjects.Graphics }
+) & {
   x: number;
   w: number;
   h: number;
   side: Side;
   /** crystal: üst kenar; saw: merkez; icicle: yüzeyden düşülen mesafe */
   y: number;
-  gfx: Phaser.GameObjects.Graphics;
   /** Ayrı hareket eden parça (testere bıçağı) */
   part?: Phaser.GameObjects.Graphics;
   /** Hareketli engellerin evresi/zamanlayıcısı (s) */
@@ -29,7 +30,7 @@ export interface Obstacle {
   /** Yakın kaçış: robota en çok ne kadar yaklaştı (px) ve robotu geçti mi */
   closest: number;
   passed: boolean;
-}
+};
 
 /** Zıplatan mantar: tehlike değil, üstünden geçen robotun yerçekimini çevirir. */
 export interface Pad {

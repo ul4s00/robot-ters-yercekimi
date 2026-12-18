@@ -4,7 +4,8 @@ import { wearHat } from '../objects/Hat';
 import { Button, keyboardActions } from '../ui/Button';
 import { capsule, icon, label, link, reducedMotion, setNumber, settingsGlyph } from '../ui/elements';
 import { sfx } from '../utils/sfx';
-import { getBest } from '../utils/storage';
+import { getBest, getProgress } from '../utils/storage';
+import { LEVELS } from '../systems/levels';
 import { getWallet } from '../utils/wallet';
 
 /** Menu sahnesine scene.start('Menu', data) ile verilen bilgiler. */
@@ -47,10 +48,11 @@ export class MenuScene extends Phaser.Scene {
     icon(this, walletX - m.walletWidth / 2 + m.walletIconOffset, m.top, 'count', m.walletIcon);
     label(this, walletX + m.walletWidth / 2 - m.walletPad, m.top, String(getWallet()), UI.font.value).setOrigin(1, 0.5);
 
-    // Oyna → bölüm haritası. Sonsuz mod ayrı bir bağlantı.
+    // Oyna → bölüm haritası; hiç bölüm bitirmemiş oyuncu doğrudan ilk bölüme (öğretici) girer.
     const play = () => {
       sfx.unlock();
-      this.scene.start('Planets', {});
+      if (Object.keys(getProgress()).length === 0) this.scene.start('Game', { levelId: LEVELS[0].id });
+      else this.scene.start('Planets', {});
     };
     const endless = () => {
       sfx.unlock();

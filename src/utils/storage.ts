@@ -55,6 +55,28 @@ export function setVibration(on: boolean): void {
   }
 }
 
+const TIPS_KEY = 'ty-tips';
+
+/** Gösterilmiş ipuçları (engel/güçlendirme ilk görülünce bir kez). */
+export function getSeenTips(): Set<string> {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(TIPS_KEY) ?? '[]');
+    return new Set(Array.isArray(raw) ? raw.filter((t): t is string => typeof t === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function markTipSeen(id: string): void {
+  const seen = getSeenTips();
+  seen.add(id);
+  try {
+    localStorage.setItem(TIPS_KEY, JSON.stringify([...seen]));
+  } catch {
+    /* İpucu bir sonraki açılışta yeniden görünebilir. */
+  }
+}
+
 const INTRO_KEY = 'ty-intro-seen';
 
 /** Gemi çakılma girişi bir kez tam oynar; sonra menü kısa girişle açılır. */

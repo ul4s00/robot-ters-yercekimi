@@ -155,6 +155,21 @@ export const COLORS = {
   powerDark: 0x1f5fae,
 };
 
+/**
+ * Öğretici. İlk bölümde (hiç bitirilmemişse) robotun yüzeyindeki ilk engel yaklaşınca oyun ağır çekime girer,
+ * oyuncu dokununca normale döner. Engel ve güçlendirmeler ilk ekrana girdiklerinde bir kez tanıtılır.
+ */
+export const TUTORIAL = {
+  /** Ağır çekimde zaman çarpanı ve geçiş hızı (1/sn) */
+  slow: 0.25, ease: 8,
+  /** Engel robotun bu kadar önündeyken (px) ağır çekim başlar, stop kadar yakınken oyun durur */
+  lead: 380, stop: 220,
+  /** Bu kadar engel yönlendirmeyle geçilir */
+  dodges: 2,
+  /** Kısa ipuçlarının ekranda kalma süresi (ms) */
+  hold: 2600, praiseHold: 900,
+};
+
 /** Sonsuz modda yıldızla devam: fiyat, koruma süresi (sn), robotun önünde temizlenen yol (px). */
 export const CONTINUE = { cost: 25, invuln: 2, clear: 700 };
 

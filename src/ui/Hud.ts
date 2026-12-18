@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, GAME_W, UI } from '../config';
 import type { EndlessRoute } from '../systems/endless';
 import type { LevelRun } from '../systems/LevelRun';
-import { capsule, icon, label, setNumber } from './elements';
+import { Icon, capsule, icon, label, setNumber } from './elements';
 
 /**
  * Oyun içi göstergeler. Tavanda: yıldız, skor, en iyi. Zeminde: bölge/bölüm adı,
@@ -17,6 +17,7 @@ export class Hud {
   private next: Phaser.GameObjects.Text;
   private bar: Phaser.GameObjects.Graphics;
   private banner?: Phaser.GameObjects.Container;
+  private dismissHint?: () => void;
 
   /** title: zeminde yazan ad (bölge adı ya da "Kum Mağarası · 3. Bölüm"). */
   constructor(
@@ -102,15 +103,36 @@ export class Hud {
     }
   }
 
-  /** İlk oyun ipucu: koridorun ortasında dokunma simgesi ve yazı; until olayı gelince söner. */
-  tutorial(target: Phaser.Events.EventEmitter, until: string) {
+  /**
+   * Koridorda ipucu kapsülü (isteğe bağlı nabız atan simgeyle). Aynı anda bir ipucu görünür; yenisi eskisini söndürür.
+   * hold (ms) verilirse kendiliğinden söner. Dönen işlev ipucunu hemen söndürür.
+   */
+  hint(text: string, frame?: Icon, hold?: number): () => void {
     const h = UI.hud;
-    const text = label(this.scene, h.tutorialIcon / 2 + h.tutorialGap / 2, 0, 'Dokun, yerçekimini çevir!', UI.font.value);
-    const glyph = icon(this.scene, -text.width / 2 - h.tutorialGap / 2, 0, 'tap', h.tutorialIcon);
-    const width = text.width + h.tutorialIcon + h.tutorialGap + h.bannerPadX * 2;
-    const tip = this.scene.add.container(GAME_W / 2, h.bannerY, [capsule(this.scene, 0, 0, width, h.bannerHeight), glyph, text]).setDepth(40);
-    this.scene.tweens.add({ targets: glyph, scale: glyph.scale * h.tutorialPulse, duration: h.tutorialBeat, yoyo: true, repeat: -1 });
-    target.once(until, () => this.scene.tweens.add({ targets: tip, alpha: 0, duration: h.bannerFade, onComplete: () => tip.destroy() }));
+    this.dismissHint?.();
+    const title = label(this.scene, 0, 0, text, h.hintSize);
+    title.setScale(Math.min(1, h.hintWidth / title.width));
+    const parts: Phaser.GameObjects.GameObject[] = [];
+    let width = title.displayWidth;
+    if (frame) {
+      width += h.tutorialIcon + h.tutorialGap;
+      const glyph = icon(this.scene, -width / 2 + h.tutorialIcon / 2, 0, frame, h.tutorialIcon);
+      title.x = (h.tutorialIcon + h.tutorialGap) / 2;
+      this.scene.tweens.add({ targets: glyph, scale: glyph.scale * h.tutorialPulse, duration: h.tutorialBeat, yoyo: true, repeat: -1 });
+      parts.push(glyph);
+    }
+    const tip = this.scene.add.container(GAME_W / 2, h.hintY, [capsule(this.scene, 0, 0, width + h.bannerPadX * 2, h.hintHeight), ...parts, title])
+      .setDepth(40).setAlpha(0);
+    this.scene.tweens.add({ targets: tip, alpha: 1, duration: h.bannerFade });
+    const dismiss = () => {
+      if (!tip.active) return;
+      if (this.dismissHint === dismiss) this.dismissHint = undefined;
+      this.scene.tweens.killTweensOf(tip);
+      this.scene.tweens.add({ targets: tip, alpha: 0, duration: h.bannerFade, onComplete: () => tip.destroy(true) });
+    };
+    this.dismissHint = dismiss;
+    if (hold !== undefined) this.scene.time.delayedCall(hold, dismiss);
+    return dismiss;
   }
 
   /** Bölgeye girerken koridorun ortasında büyük başlık: büyüyerek gelir, bekler, söner. */
