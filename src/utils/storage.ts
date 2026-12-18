@@ -36,6 +36,25 @@ export function setMuted(muted: boolean): void {
   }
 }
 
+const VIBRATION_KEY = 'ty-vibration';
+
+/** Titreşim varsayılan olarak açık; yalnızca '0' kaydı kapatır. */
+export function getVibration(): boolean {
+  try {
+    return localStorage.getItem(VIBRATION_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
+export function setVibration(on: boolean): void {
+  try {
+    localStorage.setItem(VIBRATION_KEY, on ? '1' : '0');
+  } catch {
+    /* Tercih bu oturumda geçerli kalır. */
+  }
+}
+
 const INTRO_KEY = 'ty-intro-seen';
 
 /** Gemi çakılma girişi bir kez tam oynar; sonra menü kısa girişle açılır. */

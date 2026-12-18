@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_W, UI } from '../config';
+import type { EndlessRoute } from '../systems/endless';
+import type { LevelRun } from '../systems/LevelRun';
 import { capsule, icon, label, setNumber } from './elements';
 
 /**
@@ -20,6 +22,7 @@ export class Hud {
   constructor(
     private scene: Phaser.Scene,
     title: string,
+    onPause: () => void,
   ) {
     const h = UI.hud;
     const center = GAME_W / 2;
@@ -27,12 +30,25 @@ export class Hud {
     this.best = this.stat(h.right, 'cup');
     label(scene, center, h.labelY, 'Skor', UI.font.value);
     this.score = label(scene, center, h.scoreY, '', h.scoreSize);
-    this.title = label(scene, center, h.zoneY, '', UI.font.value);
+    this.title = label(scene, center, h.zoneY, '', h.titleSize);
     scene.add.graphics().lineStyle(h.barStroke, COLORS.cream)
       .strokeRoundedRect(center - h.barWidth / 2, h.barY - h.barHeight / 2, h.barWidth, h.barHeight, h.barHeight / 2);
     this.bar = scene.add.graphics();
     this.next = label(scene, center, h.nextY, '', h.targetSize);
     this.setTitle(title);
+    this.pauseButton(onPause);
+  }
+
+  /** Sağ üstte durdurma düğmesi. Dokunuşu robota geçmez (yerçekimi çevrilmez). */
+  private pauseButton(onPause: () => void) {
+    const h = UI.hud;
+    const glyph = icon(this.scene, 0, 0, 'pause', h.pauseIcon);
+    const button = this.scene.add.container(h.pauseX, h.y, [capsule(this.scene, 0, 0, h.pauseSize, h.pauseSize), glyph])
+      .setSize(h.pauseHit, h.pauseHit).setInteractive({ useHandCursor: true });
+    button.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, e: Phaser.Types.Input.EventData) => {
+      e.stopPropagation();
+      onPause();
+    });
   }
 
   private stat(x: number, frame: 'count' | 'cup') {
@@ -56,6 +72,18 @@ export class Hud {
     this.title.setScale(Math.min(1, UI.hud.titleWidth / this.title.width));
   }
 
+  /** Bölümde kapıya kalan yol, sonsuz modda sıradaki bölge. */
+  showProgress(dist: number, run?: LevelRun, route?: EndlessRoute) {
+    if (run) {
+      const done = run.progress(dist);
+      this.setProgress(`Kapıya %${Math.floor(done * 100)}`, done);
+    } else if (route) {
+      const next = route.next(dist);
+      if (next.locked) this.setProgress(`Sonraki: ${next.zone.name} · bölümlerde açılır`, null);
+      else this.setProgress(`Sonraki: ${next.zone.name} · ${next.points} puan`, next.fraction);
+    }
+  }
+
   setProgress(text: string, fraction: number | null) {
     const h = UI.hud;
     if (this.next.text !== text) {
@@ -72,6 +100,17 @@ export class Hud {
       const x = (GAME_W - h.barWidth + h.barHeight - height) / 2;
       this.bar.fillStyle(h.mint).fillRoundedRect(x, h.barY - height / 2, width, height, height / 2);
     }
+  }
+
+  /** İlk oyun ipucu: koridorun ortasında dokunma simgesi ve yazı; until olayı gelince söner. */
+  tutorial(target: Phaser.Events.EventEmitter, until: string) {
+    const h = UI.hud;
+    const text = label(this.scene, h.tutorialIcon / 2 + h.tutorialGap / 2, 0, 'Dokun, yerçekimini çevir!', UI.font.value);
+    const glyph = icon(this.scene, -text.width / 2 - h.tutorialGap / 2, 0, 'tap', h.tutorialIcon);
+    const width = text.width + h.tutorialIcon + h.tutorialGap + h.bannerPadX * 2;
+    const tip = this.scene.add.container(GAME_W / 2, h.bannerY, [capsule(this.scene, 0, 0, width, h.bannerHeight), glyph, text]).setDepth(40);
+    this.scene.tweens.add({ targets: glyph, scale: glyph.scale * h.tutorialPulse, duration: h.tutorialBeat, yoyo: true, repeat: -1 });
+    target.once(until, () => this.scene.tweens.add({ targets: tip, alpha: 0, duration: h.bannerFade, onComplete: () => tip.destroy() }));
   }
 
   /** Bölgeye girerken koridorun ortasında büyük başlık: büyüyerek gelir, bekler, söner. */

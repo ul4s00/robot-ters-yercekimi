@@ -1,0 +1,26 @@
+{
+  "mint": {
+    "#fffef3": "#dafff0",
+    "#ffefcf": "#60efbe",
+    "#b9d3cf": "#25b49e",
+    "#8eabb4": "#37aa98",
+    "#ffe2b7": "#63dcb4",
+    "#3a536e": "#23756e"
+  },
+  "sunset": {
+    "#fffef3": "#fff0bf",
+    "#ffefcf": "#ffac6a",
+    "#b9d3cf": "#d76d88",
+    "#8eabb4": "#c86d81",
+    "#ffe2b7": "#ff9863",
+    "#3a536e": "#934b6b"
+  },
+  "midnight": {
+    "#fffef3": "#b3d6ff",
+    "#ffefcf": "#5978d4",
+    "#b9d3cf": "#4851a2",
+    "#8eabb4": "#5f76ba",
+    "#ffe2b7": "#7b97eb",
+    "#3a536e": "#415792"
+  }
+}

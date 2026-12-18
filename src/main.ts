@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_H, GAME_W } from './config';
+import { migrateSave } from './utils/wallet';
 import { BootScene } from './scenes/BootScene';
 import { IntroScene } from './scenes/IntroScene';
 import { MenuScene } from './scenes/MenuScene';
@@ -8,8 +9,12 @@ import { MapScene } from './scenes/MapScene';
 import { LevelCompleteScene } from './scenes/LevelCompleteScene';
 import { GameScene } from './scenes/GameScene';
 import { GameOverScene } from './scenes/GameOverScene';
+import { PauseScene } from './scenes/PauseScene';
+import { ShopScene } from './scenes/ShopScene';
+import { SettingsScene } from './scenes/SettingsScene';
 
 async function start() {
+  migrateSave();
   // Metinler doğru fontla çizilsin diye fontu bekle (en fazla 1.5 sn).
   try {
     await Promise.race([
@@ -31,7 +36,7 @@ async function start() {
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     input: { activePointers: 2 },
-    scene: [BootScene, IntroScene, MenuScene, PlanetScene, MapScene, LevelCompleteScene, GameScene, GameOverScene],
+    scene: [BootScene, IntroScene, MenuScene, PlanetScene, MapScene, LevelCompleteScene, GameScene, GameOverScene, PauseScene, ShopScene, SettingsScene],
   });
 }
 

@@ -22,6 +22,7 @@ src/
     game.ts               ekran, robot, hız, engeller, güçlendirme, kombo, renkler
     zones.ts              bölgeler: ad, palet, engel ağırlıkları
     modes.ts              bölümlü ve sonsuz mod
+    shop.ts               mağaza ürünleri, fiyatlar, hoş geldin yıldızı
     ui.ts                 arayüz yerleşimi
   scenes/
     BootScene.ts          Görselleri üretir/yükler, sonra Menu'ye geçer
@@ -29,6 +30,9 @@ src/
     MenuScene.ts          Başlangıç ekranı
     GameScene.ts          Oyun döngüsü: girdi, skor, çarpışma, ölüm
     GameOverScene.ts      Game'in üstünde açılan sonuç ekranı (çarpınca)
+    PauseScene.ts         Duraklatma menüsü ve 3-2-1 geri sayımı
+    ShopScene.ts          Yıldız mağazası: şapka/renk al, giy, çıkar
+    SettingsScene.ts      Ayarlar: ses, titreşim
     LevelCompleteScene.ts Bölüm sonu ekranı (yıldız derecesi)
     MapScene.ts           Bölüm seçme: kaydırılabilir yol haritası
   objects/
@@ -38,6 +42,7 @@ src/
     Collapse.ts           Kaçış bölümünde yaklaşan göçük
     Ghost.ts              Bölümde en iyi koşunun hayaleti
     Effects.ts            Parçacık patlamaları
+    Hat.ts                Giyilen şapka: robot görüntüsünü izler
   systems/
     ObstacleSpawner.ts    Engel/mantar/yıldız/güçlendirme üretimi ve kaydırma (bölümde tohumlu)
     obstacleTypes.ts      Engel tipleri, hareket (testere, sarkıt), çarpışma kutuları
@@ -45,6 +50,10 @@ src/
     Combo.ts              Yakın kaçış, kombo, tam sıra bonusu
     PowerUps.ts           Kalkan, mıknatıs, yavaşlatma
     LevelRun.ts           Bölümlü koşu: kapı, hayalet, göçük, sonuç kaydı
+    pause.ts              Koşuyu duraklatan tuşlar ve arka plana geçme/odak kaybı
+    shop.ts               Mağaza: ürün durumu, satın alma, giyme
+    collect.ts            Koşuda yıldız ve güçlendirme toplama
+    outfit.ts             Robot dokularını giyilen renkle üretir, şapka/mağaza çizimlerini yükler
     dev.ts                Geliştirici modu: ?dev adres seçenekleri (yalnızca npm run dev)
     Bot.ts                Ölçüm botu: insan gecikmesiyle oynar, bölümleri raporlar
     DevTools.ts           Oyun içi geliştirici araçları: ölümsüzlük, kutular, tuşlar
@@ -54,7 +63,8 @@ src/
     Button.ts             Yeniden kullanılabilir düğme
   utils/
     sfx.ts                WebAudio ses efektleri + titreşim
-    storage.ts            localStorage (rekor) — her zaman try/catch
+    storage.ts            localStorage (rekor, ses, titreşim, ilerleme) — her zaman try/catch
+    wallet.ts             Yıldız cüzdanı, satın alınan/giyilen ürünler, kayıt sürümü (migrateSave)
 ```
 
 ## Kod kuralları

@@ -44,6 +44,12 @@ export class Background {
     this.scene.game.canvas.parentElement?.classList.remove('running');
   }
 
+  /** Sonsuz modda devam edilince koşu yeniden görünür. */
+  showRun() {
+    this.scene.cameras.main.setVisible(true);
+    this.scene.game.canvas.parentElement?.classList.add('running');
+  }
+
   setZone(zone: Zone) {
     const sand = zone.id === 'sand';
     this.scene.cameras.main.setBackgroundColor(zone.palette.bg);

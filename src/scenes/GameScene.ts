@@ -1,12 +1,15 @@
 import Phaser from 'phaser';
-import { COLORS, DEV, GAME_W, LEVEL, PLAYER, POWER, SCORE, SPEED, ZONES, Zone } from '../config';
+import { COLORS, CONTINUE, DEV, GAME_W, LEVEL, PLAYER, SCORE, SFX, SPEED, ZONES, Zone } from '../config';
 import { Background } from '../objects/Background';
 import { Effects } from '../objects/Effects';
 import { Player } from '../objects/Player';
+import { wearHat } from '../objects/Hat';
 import { Combo } from '../systems/Combo';
 import { DevTools } from '../systems/DevTools';
 import { DEV_MODE } from '../systems/dev';
 import { LevelRun } from '../systems/LevelRun';
+import { bindPause } from '../systems/pause';
+import { CollectParts, collect } from '../systems/collect';
 import { ObstacleSpawner, circleHitsRect } from '../systems/ObstacleSpawner';
 import { PowerUps } from '../systems/PowerUps';
 import { EndlessRoute } from '../systems/endless';
@@ -14,12 +17,14 @@ import { levelById, levelTitle } from '../systems/levels';
 import { Hud } from '../ui/Hud';
 import { sfx, vibrate } from '../utils/sfx';
 import { getBest, getProgress, setBest } from '../utils/storage';
+import { addStars, spendStars } from '../utils/wallet';
 import type { GameOverData } from './GameOverScene';
 
 /** Game sahnesine scene.start('Game', data) ile verilen bilgiler. */
 export interface GameData {
   /** Verilirse bölümlü mod: bu bölüm oynanır. Verilmezse sonsuz mod. */
   levelId?: string;
+  losses?: number;
 }
 
 export class GameScene extends Phaser.Scene {
@@ -38,6 +43,7 @@ export class GameScene extends Phaser.Scene {
   private combo!: Combo;
   private powers!: PowerUps;
   private fx!: Effects;
+  private parts!: CollectParts;
   /** Yalnızca geliştirici modunda (?dev). */
   private dev?: DevTools;
 
@@ -46,12 +52,14 @@ export class GameScene extends Phaser.Scene {
   private stars = 0;
   private best = 0;
   private dead = false;
+  private losses = 0;
+  /** Cüzdana eklenmiş yıldız sayısı ve sonsuz modda yıldızla devam edildi mi */
+  private credited = 0;
+  private continued = false;
 
-  constructor() {
-    super('Game');
-  }
-
+  constructor() { super('Game'); }
   create(data: GameData) {
+    this.losses = data.losses ?? 0;
     const level = data.levelId === undefined ? undefined : levelById(data.levelId);
     this.route = level ? undefined : new EndlessRoute();
     this.zoneIndex = level?.zoneIndex ?? this.route?.zoneIndexAt(0) ?? 0;
@@ -60,7 +68,8 @@ export class GameScene extends Phaser.Scene {
     this.maxSpeed = level?.maxSpeed ?? SPEED.max;
     this.dist = 0;
     this.speed = this.startSpeed;
-    this.stars = 0;
+    this.stars = this.credited = 0;
+    this.continued = false;
     this.best = level ? (getProgress()[level.id]?.best ?? 0) : getBest();
     this.dead = false;
 
@@ -70,20 +79,26 @@ export class GameScene extends Phaser.Scene {
     this.spawner.gapScale = level?.gapScale ?? 1;
     this.run = level ? new LevelRun(this, level, this.spawner) : undefined;
     this.player = new Player(this).setDepth(10);
+    wearHat(this, this.player);
     this.combo = new Combo(this);
     this.powers = new PowerUps(this);
     this.fx = new Effects(this, this.player);
+    this.parts = { spawner: this.spawner, powers: this.powers, fx: this.fx, combo: this.combo, run: this.run };
     this.dev = DEV_MODE && new DevTools(this, DEV_MODE, { player: this.player, spawner: this.spawner, levelId: level?.id }, {
       skip: () => (this.dist = this.run ? Math.max(this.dist, this.run.level.length - DEV.gateLead) : this.dist + DEV.skip),
       kill: () => this.dead || this.die(),
       power: (kind) => this.powers.collect(kind),
     });
 
-    this.hud = new Hud(this, level ? levelTitle(level) : this.zone.name);
+    // Ölçüm botu odak kaybında durmasın; ölünce ya da kapıdan geçerken duraklatılmaz.
+    const pause = bindPause(this, data, () => !this.dead && !this.dev?.bot);
+    this.hud = new Hud(this, level ? levelTitle(level) : this.zone.name, pause);
+    if (Object.keys(getProgress()).length === 0) this.hud.tutorial(this.player, 'flip');
 
     this.input.on('pointerdown', () => this.onTap());
     for (const key of ['SPACE', 'UP', 'DOWN']) this.input.keyboard?.on(`keydown-${key}`, () => this.onTap());
 
+    this.events.on('revive', () => this.revive());
     sfx.start();
     this.updateHud();
   }
@@ -128,11 +143,10 @@ export class GameScene extends Phaser.Scene {
     this.powers.positionShield(this.player.x, this.player.y);
     if (this.zone.id === 'sand') this.fx.trail(this.player, dx);
 
-    const px = this.player.x;
-    const py = this.player.py;
+    const { x: px, py } = this.player;
     if (this.checkHits(px, py)) return;
     this.combo.update(dt, this.spawner.obstacles, (o) => this.spawner.hitbox(o), px, py);
-    this.collect(px, py);
+    this.stars += collect(this.parts, px, py);
     this.updateHud();
     // Bot yavaşlatmanın bitişini bilemez; engelleri yavaşlatmasız hızla bekler (temkinli).
     this.dev?.update(dt, this.speed / this.powers.speedFactor, this.dist, this.run?.level.length);
@@ -155,37 +169,9 @@ export class GameScene extends Phaser.Scene {
     return false;
   }
 
-  /** Yıldızlar ve güçlendirmeler. */
-  private collect(px: number, py: number) {
-    const reach = (PLAYER.radius + PLAYER.starReach) ** 2;
-    for (const s of [...this.spawner.stars]) {
-      if ((s.x - px) ** 2 + (s.y - py) ** 2 >= reach) continue;
-      this.stars++;
-      sfx.star();
-      this.fx.star.explode(8, s.x, s.y);
-      this.combo.onStar(s.row, px, py);
-      this.run?.onStar();
-      this.spawner.removeStar(s);
-    }
-    const powerReach = POWER.reach ** 2;
-    for (const p of [...this.spawner.pickups]) {
-      if ((p.x - px) ** 2 + (p.y - py) ** 2 >= powerReach) continue;
-      this.powers.collect(p.kind);
-      this.fx.air.explode(16, p.x, p.y);
-      this.spawner.removePickup(p);
-    }
-  }
-
   private updateHud() {
     this.hud.update(this.score, this.stars, this.best);
-    if (this.run) {
-      const done = this.run.progress(this.dist);
-      this.hud.setProgress(`Kapıya %${Math.floor(done * 100)}`, done);
-    } else if (this.route) {
-      const next = this.route.next(this.dist);
-      if (next.locked) this.hud.setProgress(`Sonraki: ${next.zone.name} · bölümlerde açılır`, null);
-      else this.hud.setProgress(`Sonraki: ${next.zone.name} · ${next.points} puan`, next.fraction);
-    }
+    this.hud.showProgress(this.dist, this.run, this.route);
   }
 
   /** Sonsuz modda yeni bölgeye girildi: renkler, engel havuzu ve yazılar değişir, başlık belirir. */
@@ -209,24 +195,39 @@ export class GameScene extends Phaser.Scene {
     this.fx.cream.explode(10, this.player.x, this.player.py);
     this.cameras.main.shake(260, 0.014);
     sfx.die();
-    vibrate(80);
-
+    vibrate(SFX.death);
     const score = this.score;
-    // Bölümlerde rekor yok; bölümün en iyisi sadece bitirince kaydedilir.
+    // Bölümde rekor yok (en iyisi bitirince kaydedilir). Yıldızlar iki modda da cüzdana girer.
     const isRecord = !this.run && !this.dev?.cheated && score > this.best;
     if (isRecord) setBest(score);
-    const best = Math.max(score, this.best);
+    if (!this.dev?.cheated) addStars(this.stars - this.credited);
+    this.credited = this.stars;
+    const best = (this.best = Math.max(score, this.best));
     this.updateHud();
 
     this.time.delayedCall(650, () => {
       // Sonuçların altında ikinci bir skor görünmesin.
       this.bg.hideRun();
       const result: GameOverData = {
-        score, best, isRecord, stars: this.stars,
+        score, best, isRecord, stars: this.stars, losses: isRecord ? 0 : this.losses + 1,
         levelId: this.run?.level.id, progress: this.run?.progress(this.dist),
+        continueCost: this.run || this.continued || this.dev?.cheated ? undefined : CONTINUE.cost,
       };
       this.scene.launch('GameOver', result);
     });
+  }
+
+  /** Sonsuz modda yıldızla devam (koşu başına bir kez): robot aynı yerden, önü temizlenmiş ve kısa süre korumalı sürer. */
+  private revive() {
+    if (!this.dead || this.run || this.continued || !spendStars(CONTINUE.cost)) return;
+    this.scene.stop('GameOver');
+    this.continued = true;
+    this.dead = false;
+    for (const o of [...this.spawner.obstacles]) if (o.x < PLAYER.x + CONTINUE.clear) this.spawner.removeObstacle(o);
+    this.powers.invuln = CONTINUE.invuln;
+    this.player.setVisible(true);
+    this.bg.showRun();
+    sfx.power();
   }
 
   /** Kapıya varıldı: derece kaydedilir, robot kapıdan geçer, sonuç ekranı açılır. */

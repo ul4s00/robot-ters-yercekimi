@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_W, UI } from '../config';
+import { wearHat } from '../objects/Hat';
 import { Button, keyboardActions } from '../ui/Button';
-import { capsule, icon, label, link, reducedMotion, setNumber } from '../ui/elements';
+import { capsule, icon, label, link, reducedMotion, setNumber, settingsGlyph } from '../ui/elements';
 import { sfx } from '../utils/sfx';
 import { getBest } from '../utils/storage';
+import { getWallet } from '../utils/wallet';
 
 /** Menu sahnesine scene.start('Menu', data) ile verilen bilgiler. */
 export interface MenuData {
@@ -22,6 +24,7 @@ export class MenuScene extends Phaser.Scene {
     const title = this.add.image(center, m.titleY, 'title');
     const orbit = this.add.image(center, m.orbitY, 'orbit');
     const pilot = this.add.image(center, m.orbitY, 'pilot').setScale(m.pilotScale).setAngle(UI.pilotAngle);
+    wearHat(this, pilot);
     if (!reducedMotion()) {
       this.tweens.add({
         targets: pilot, y: m.orbitY - m.drift, angle: UI.pilotAngle - m.tilt, duration: m.duration,
@@ -36,21 +39,13 @@ export class MenuScene extends Phaser.Scene {
     const best = label(this, recordX, m.top + m.recordGap, '', UI.font.value).setOrigin(0, 0.5);
     setNumber(best, getBest(), m.maxValueWidth);
 
-    const { size, pressScale } = UI.tool;
-    const speaker = icon(this, 0, 0, sfx.muted ? 'mute' : 'sound', UI.tool.icon);
-    const sound = this.add.container(GAME_W - m.inset - size / 2, m.top, [capsule(this, 0, 0, size, size), speaker])
-      .setSize(size, size).setInteractive({ useHandCursor: true });
-    const toggleSound = () => {
-      sfx.toggle();
-      speaker.setFrame(sfx.muted ? 'mute' : 'sound');
-    };
-    sound.on('pointerdown', () => sound.setScale(pressScale));
-    sound.on('pointerout', () => sound.setScale(1));
-    sound.on('pointerup', () => {
-      if (sound.scale === 1) return;
-      sound.setScale(1);
-      toggleSound();
-    });
+    // Sağ üstte ayarlar düğmesi; solunda yıldız bakiyesi.
+    const { size } = UI.tool;
+    this.toolButton(GAME_W - m.inset - size / 2, settingsGlyph(this), () => this.scene.launch('Settings', { from: 'Menu' }));
+    const walletX = GAME_W - m.inset - size - m.walletGap - m.walletWidth / 2;
+    capsule(this, walletX, m.top, m.walletWidth, m.recordHeight);
+    icon(this, walletX - m.walletWidth / 2 + m.walletIconOffset, m.top, 'count', m.walletIcon);
+    label(this, walletX + m.walletWidth / 2 - m.walletPad, m.top, String(getWallet()), UI.font.value).setOrigin(1, 0.5);
 
     // Oyna → bölüm haritası. Sonsuz mod ayrı bir bağlantı.
     const play = () => {
@@ -62,7 +57,8 @@ export class MenuScene extends Phaser.Scene {
       this.scene.start('Game', {});
     };
     const start = new Button(this, center, m.playY, 'Oyna', play);
-    const endlessLink = link(this, center, m.endlessY, 'play', 'Sonsuz mod', endless);
+    const endlessLink = link(this, center - m.linkOffset, m.endlessY, 'play', 'Sonsuz mod', endless);
+    link(this, center + m.linkOffset, m.endlessY, 'count', 'Mağaza', () => this.scene.start('Shop', {}));
     keyboardActions(this, start, endlessLink, play, endless);
     const hint = label(this, center + m.tipX, m.tipY, 'Yerçekimini çevirmek için dokun', UI.font.hint, COLORS.cream, '500');
     icon(this, center - hint.width / 2, m.tipY, 'tap', m.tap);
@@ -71,6 +67,20 @@ export class MenuScene extends Phaser.Scene {
       const rest = this.children.list.filter((o) => o !== title && o !== orbit && o !== pilot && o !== start);
       this.playEntrance(title, [orbit, pilot], start, rest);
     }
+  }
+
+  /** Yuvarlak araç düğmesi: basılı tutunca küçülür, bırakınca çalışır. */
+  private toolButton(x: number, glyph: Phaser.GameObjects.GameObject, onPress: () => void) {
+    const { size, pressScale } = UI.tool;
+    const button = this.add.container(x, UI.menu.top, [capsule(this, 0, 0, size, size), glyph])
+      .setSize(size, size).setInteractive({ useHandCursor: true });
+    button.on('pointerdown', () => button.setScale(pressScale));
+    button.on('pointerout', () => button.setScale(1));
+    button.on('pointerup', () => {
+      if (button.scale === 1) return;
+      button.setScale(1);
+      onPress();
+    });
   }
 
   /** Logo yukarıdan düşer, robot büyüyerek belirir, düğme aşağıdan gelir, geri kalanı solarak açılır. */

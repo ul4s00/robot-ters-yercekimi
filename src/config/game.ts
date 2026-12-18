@@ -155,6 +155,12 @@ export const COLORS = {
   powerDark: 0x1f5fae,
 };
 
+/** Sonsuz modda yıldızla devam: fiyat, koruma süresi (sn), robotun önünde temizlenen yol (px). */
+export const CONTINUE = { cost: 25, invuln: 2, clear: 700 };
+
+/** Titreşim süreleri (ms). */
+export const SFX = { death: 80, vibrateTest: 40 };
+
 export const FONT = 'Rubik, system-ui, sans-serif';
 
 /** Geliştirici modu (yalnızca `npm run dev` ile, adrese ?dev eklenince). */

@@ -38,7 +38,7 @@ Hikâye ara sahneyle değil, şu üç yolla anlatılır:
 - **Çıkış kapısı:** Tavandan zemine turkuaz ışık perdesi; önündeki son mesafe engelsizdir.
 - **Gezegenler** — “Oyna” dört gezegeni ve toplam yıldız sayısını gösterir. Gemi sıradaki bölümün gezegeninin üzerinde süzülür. Gezegenlerin arasında ikişer küçük adacık vardır. Bunlar komşu gezegenlerin renklerini taşıyan yol işaretleridir. Açık bir gezegene dokunmak o gezegenin beş adasına yakınlaştırır.
 - **Adalar** — Her ada bir bölümdür. Turkuaz kesikli yol açık bölümleri bağlar. Robot üçüncü adada baş aşağı durur. Bölüm dereceleri en iyi kayıttan gelir. Gezegen başına 15, toplamda 60 yıldız kazanılabilir. Adadan ya da robotun üzerinden oynanabilir. Geri oku gezegenlere, oradan ana menüye döner.
-- **Geçişler** — “Sonraki” robotun sıçrayışından sonra yeni bölümü başlatır. “Harita” geçişin sonunda ada seçimini açık tutar. Kaçıştan sonra gemi sonraki gezegene uçar. Buzora’nın sonunda “Kalkış” ile gemi havalanır ve gezegen seçimi açılır. “Harita” ile doğrudan Buzora’ya dönülür. Geçişler dokunarak atlanabilir. Hareketi azaltma tercihi açıksa süzülme, yakınlaşma, sıçrama ve uçuş atlanır.
+- **Geçişler** — “Sonraki” ve “Harita” robotu sıradaki adaya sıçratır; yeni bölüm kendiliğinden başlamaz, oyuncu adaya dokununca başlar. Kaçıştan sonra gemi sonraki gezegene uçar ve bölge haritası açılır. Buzora’nın sonunda “Kalkış” ile gemi havalanır ve gezegen seçimi açılır. “Harita” ile doğrudan Buzora’ya dönülür. Geçişler dokunarak atlanabilir. Hareketi azaltma tercihi açıksa süzülme, yakınlaşma, sıçrama ve uçuş atlanır.
 - **Harita ayarları** — Yerleşim ve süreler `src/config/map.ts` içinde tutulur. `PlanetScene` gezegenleri, `MapScene` seçilen bölgenin adalarını gösterir. Gezegen ve ada çizimleri `public/ui/` içindeki SVG dosyalarından yüklenir.
 
 ### Sonsuz mod
@@ -64,7 +64,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 1. Robot sağa doğru otomatik koşar (dünya sola kayar).
 2. Dokun → yerçekimi döner, robot karşı yüzeye uçar.
 3. Engellerden kaç, yıldız topla.
-4. Bölümlü mod: kapıya ulaş → yıldız derecesi → **Sonraki bölüm**. Çarparsan → **Tekrar**.
+4. Bölümlü mod: kapıya ulaş → yıldız derecesi → **Sonraki** (haritada sıradaki ada; dokununca başlar). Çarparsan → **Tekrar**.
 5. Sonsuz mod: çarpınca oyun biter → skor → **Tekrar**.
 
 ## Kurallar (şu anki hali)
@@ -76,8 +76,15 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 | Çevirme | Yüzeydeyken her zaman; havada **1 ek çevirme** (yüzeye değince yenilenir, turkuaz kıvılcım + ince ses). 0.08 sn coyote time, 0.14 sn tampon | `PLAYER` |
 | Skor | Her 20 px = 1 puan, yıldız = +10, yakın kaçış = 10 × kombo, tam sıra = +15 | `SCORE`, `COMBO` |
 | Rekor | Tarayıcıda saklanır (localStorage) | `src/utils/storage.ts` |
+| Sonuç tepkileri | Robot giriş hareketini bir kez yapar. Normal bölüm zaferinde yalnızca sevinç zıplaması tekrarlanır. Diğer tepkiler son pozda kalır. | `src/config/results.ts`, `src/ui/resultPilot.ts` |
 | Bölüm haritası | 4 gezegen × 5 ada, üçüncü ada ters | `src/config/map.ts` |
-| Ses | Menüden açılıp kapatılır. Tercih tarayıcıda saklanır. | `src/utils/sfx.ts`, `src/utils/storage.ts` |
+| Ses | Menüdeki Ayarlar'dan (sağ üstteki dişli) açılıp kapatılır. Tercih tarayıcıda saklanır. | `src/utils/sfx.ts`, `src/utils/storage.ts` |
+| Titreşim | Varsayılan açık; Ayarlar'dan kapatılır. Kapatılınca hiçbir yerde titreşmez. Tercih tarayıcıda saklanır. | `src/utils/sfx.ts`, `src/utils/storage.ts` |
+| Yıldız cüzdanı | Bölümde ya da sonsuz modda toplanan her yıldız koşu bitince cüzdana eklenir. Geliştirici hilesiyle oynanan koşu eklenmez. İlk açılışta (kayıt sürümü 0→1) bitirilmiş her bölüm için 10 hoş geldin yıldızı verilir. | `src/utils/wallet.ts`, `SHOP.welcomePerLevel` |
+| Mağaza | Menüdeki "Mağaza" bağlantısıyla açılır. Yıldızla şapka ve gövde rengi alınır; "Kendi rengi" kartı robotu ilk rengine döndürür; yalnızca görünüm değişir. Şapka robotun üstüne takılır (koşarken kaskla iner-kalkar, tavanda robotla döner). Renk, robot SVG'lerindeki boya kodları değiştirilip yeniden yüklenerek uygulanır. Her türden bir ürün giyilir, giyili ürüne dokununca çıkar. Mantar şapka ve buz tacı bedavadır ama Mantaros / Buzora bitmeden alınamaz. Fiyatlar 30–400 yıldız. | `src/config/shop.ts`, `src/systems/shop.ts`, `src/systems/outfit.ts`, `src/objects/Hat.ts`, `src/scenes/ShopScene.ts` |
+| Sonsuz modda devam | Çarpınca sonuç ekranında "Devam · 25" çıkar (cüzdanda yeterli yıldız varsa). Robot aynı yerden sürer, önündeki 700 px temizlenir, 2 sn korunur. Koşu başına bir kez. Yıldız yetmezse altta kaç yıldız gerektiği yazar. | `CONTINUE` (`config/game.ts`), `GameScene.revive`, `GameOverScene` |
+| İlk oyun ipucu | Hiç bölüm bitirmemiş oyuncuya koşu başında "Dokun, yerçekimini çevir!" ipucu çıkar, ilk çevirmede söner. | `Hud.tutorial`, `UI.hud.tutorial*` |
+| Duraklatma | Sağ üstteki düğme, ESC/P tuşu, uygulamanın arka plana geçmesi ya da odağın kaybolması koşuyu durdurur. Menüde Devam, Baştan başla, Harita (sonsuz modda Ana menü). Devam'da 3-2-1 sayılır (0,5 sn arayla). Geri sayımda uygulama arka plana geçerse menü geri gelir. Ölünce, kapıdan geçerken ve ölçüm botunda duraklatılmaz. | `src/scenes/PauseScene.ts`, `src/systems/pause.ts`, `UI.pause` |
 
 ### Engeller
 - **Diken sırası** zeminde ya da tavanda 1–3 birim genişliğinde kırmızı bir kristal kümesidir. Üç sivri ucun ortak çarpışma kutusu çizimden biraz küçüktür.
@@ -111,6 +118,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [x] Yakın kaçışta ("near miss") bonus ve efekt
 - [ ] Bölgeye göre arka plan renginin değişmesi (yumuşak geçiş)
 - [x] Koşarken sırayla basan botlar, kolların karşılıklı salınımı ve sallanan anten
+- [x] Sonuç ekranlarında altı robot tepkisi ve hareketi azaltma desteği
 - [ ] Robotun göz kırpması
 - [ ] Çevirmede 180° takla + kısa iz
 - [ ] Mağara ışığı: kenar karartma + robotun far ışığı, parlayan kristaller
@@ -132,7 +140,10 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [x] Sonsuz modun açılan bölgeler arasında akması
 - [x] Bölge geçiş başlığı (palet şimdilik anında değişiyor, yumuşak geçiş sonra)
 - [x] Oyun içi ilerleme göstergesi (kapıya kalan / sıradaki bölge)
-- [ ] Duraklat düğmesi
+- [x] Duraklatma: kendiliğinden durma, menü, 3-2-1 ile devam
+- [x] Sağ üstte durdurma düğmesi
+- [ ] Android geri tuşu (Capacitor adımında)
+- [x] Ayarlar ekranı: ses ve titreşim (menüde sağ üstteki dişli; dişli simgesi geçici, Codex simgesi gelecek)
 
 ### v0.3 — İçerik ve his
 - [x] Havada ikinci çevirme
@@ -151,8 +162,13 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 ### v0.4 — Hikâye ve tekrar oynatma
 - [ ] Gemi onarım ekranı (menüde)
 - [ ] Bölge başı/sonu kısa metinler
-- [ ] Yıldızlar kalıcı para birimi olsun (toplam yıldız)
-- [ ] Robot kostümleri (yıldızla açılır)
+- [x] Yıldızlar kalıcı para birimi olsun (toplam yıldız)
+- [x] Yıldız cüzdanı: iki modda toplanan yıldızlar birikir (geliştirici hilesiyle oynanan koşu hariç); kayıt sürümü ve hoş geldin yıldızı
+- [x] Mağaza mantığı: satın alma, giyme/çıkarma, bölgeyle açılan ürünler
+- [x] Mağaza ekranı (menüdeki yıldız bakiyesinden açılır)
+- [x] Sonsuz modda yıldızla devam (koşu başına bir kez)
+- [x] Mağaza tasarımı (Codex), şapka ve renk çizimleri; robot şapkayı ve rengi oyunda, menüde ve mağazada giyer
+- [ ] Sonuç ekranı animasyonları, giriş sahnesi ve hayalet de giyilen ürünleri göstersin
 - [x] Güçlendirmeler (kalkan, mıknatıs, yavaşlatma)
 - [ ] Turluk / günlük görevler
 - [ ] Bölge 3–4'ün bölümleri
@@ -171,14 +187,16 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 ## Görsel stil
 - Kumora’da tavan ve zemin, altın kenarlı ince kumtaşı şeritleridir. Turkuaz mağarada hilal bir kaya kemerinin içinden görünür. Öndeki iki kaya katmanı farklı hızlarda kayar. Robot yüzeyde koşarken arkasında kısa bir toz izi bırakır. Hareketi azaltma tercihi açıksa toz görünmez. Çizimler `public/ui/run/`, ayarlar `src/config/scenery.ts` içindedir.
 - Koşu ekranında robot 120×144 piksel çizilir. Botlar zemine ve tavana hizalanır. Çarpışma merkezi, yarıçap ve hayalet kayıtları fizik koordinatlarını kullanır.
-- Minik robotun köşeli krem kaskı, kırmızı anteni ve koyu vizöründe iki turkuaz gözü vardır. Zeminde ve tavanda robot 12 karelik bir döngüyle koşar. Oyun hızlandıkça adımları sıklaşır (`public/ui/run.svg`). Havada, menüde ve sonuç ekranında sabit poz gösterilir (`public/ui/pilot.svg`).
+- Minik robotun köşeli krem kaskı, kırmızı anteni ve koyu vizöründe iki turkuaz gözü vardır. Zeminde ve tavanda robot 12 karelik bir döngüyle koşar. Oyun hızlandıkça adımları sıklaşır (`public/ui/run.svg`). Havada ve menüde sabit poz gösterilir (`public/ui/pilot.svg`).
+- Yenilgide robot yere oturup avuçlarını açar. Bölümün en az %90’ına ulaşmışsa başını tutar. “Tekrar” ile süren her üçüncü yenilgide ise sırtüstü kalır. Bölümü bitirmek, rekor kırmak veya koşudan çıkmak sayacı sıfırlar.
+- Bölümü bitirince robot el sallayarak zıplamayı sürdürür. Üç yıldızda bir takla atıp kollarını havada tutar. Bölümde veya sonsuz modda yeni rekor diğer tepkilerin önüne geçer ve robot kupayla poz verir. Hareketi azaltma açıksa her tepkinin sabit pozu gösterilir (`public/ui/results/`).
 - Tehlikeli olan her şey **kırmızı**. Toplanabilir olan her şey **sarı**. Bu kural bozulmasın.
 - Yazı tipi: Rubik (500 ve 800).
 
 ### Arayüz
 - **Giriş (ilk açılış):** Robotun gemisi yıldız izi bırakarak mağaraya çakılır, yıldız parçaları etrafa saçılır, robot gemiden fırlar: "Eyvah! Yıldızlarım dağıldı!" (~4 sn). Dokununca geçilir. Bir kez oynar; sonraki açılışlarda logo düşer, robot büyüyerek belirir, düğme aşağıdan gelir. Hareketi azaltma tercihi açıksa ikisi de oynamaz. Ayarlar `UI.intro`, `UI.menuEntrance`.
 - Menüde ışıklı mağara, robot ve oyun logosu yer alır. Turuncu düğme oyunu başlatır. Sağ üstteki hoparlör ses efektlerini açıp kapatır.
-- Koşu ekranının üstünde ve altında koyu lacivert zemin üzerinde krem renkli yazılar bulunur. Soldaki yıldız turda toplanan yıldızları, ortadaki sayı skoru, sağdaki kupa rekoru gösterir. Alt panelde bölge ya da bölüm adı, ince turkuaz bir ilerleme çubuğu ve altında sıradaki hedef yazar: bölümde "Kapıya %60", sonsuz modda "Sonraki: Kristal Mağara · 320 puan". Sıradaki bölge henüz açılmadıysa "Sonraki: Kristal Mağara · bölümlerde açılır" yazar ve çubuk boş kalır.
+- Koşu ekranının üstünde ve altında koyu lacivert zemin üzerinde krem renkli yazılar bulunur. Soldaki yıldız turda toplanan yıldızları, ortadaki sayı skoru, sağdaki kupa rekoru gösterir. En sağdaki yuvarlak düğme koşuyu duraklatır. Alt panelde bölge ya da bölüm adı, ince turkuaz bir ilerleme çubuğu ve altında sıradaki hedef yazar: bölümde "Kapıya %60", sonsuz modda "Sonraki: Kristal Mağara · 320 puan". Sıradaki bölge henüz açılmadıysa "Sonraki: Kristal Mağara · bölümlerde açılır" yazar ve çubuk boş kalır.
 - Tur bitince skor, yıldız sayısı ve rekor birlikte gösterilir. “Tekrar” aynı bölgede başlar. “Ana menü” başlangıç ekranına döner.
 - Menü ve sonuç ekranında Tab ile seçim yapılır, Boşluk veya Enter ile seçim onaylanır. Hareketi azaltma tercihi açıksa menü robotu ve sonuç puanı sabit kalır.
 - Menü çizimleri `public/ui/` içinde, yerleşim ayarları `src/config/ui.ts` dosyasındaki `UI` altında bulunur.

@@ -5,6 +5,7 @@ import { Gate } from '../objects/Gate';
 import { Ghost } from '../objects/Ghost';
 import type { LevelCompleteData } from '../scenes/LevelCompleteScene';
 import { getGhost, saveGhost, saveLevelResult } from '../utils/storage';
+import { addStars } from '../utils/wallet';
 import { Level, rateStars } from './levels';
 import type { ObstacleSpawner } from './ObstacleSpawner';
 
@@ -59,6 +60,7 @@ export class LevelRun {
     const total = this.spawner.starsSpawned;
     const rating = rateStars(collected, total);
     if (!save) return { levelId: id, rating, collected, total, score, isRecord: false };
+    addStars(collected);
     const before = saveLevelResult(id, rating, score);
     if (!before || score > before.best || !getGhost(id)) saveGhost(id, this.ghost.recording);
     return { levelId: id, rating, collected, total, score, isRecord: before !== undefined && score > before.best };

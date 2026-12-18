@@ -10,3 +10,5 @@ export * from './modes';
 export * from './ui';
 export * from './map';
 export * from './scenery';
+export * from './results';
+export * from './shop';

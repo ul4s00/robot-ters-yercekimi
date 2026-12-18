@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_W, UI, ZONES } from '../config';
+import { COLORS, GAME_W, LEVEL, UI, ZONES, type Reaction } from '../config';
 import { LEVELS, levelById, levelTitle } from '../systems/levels';
 import { Button, keyboardActions } from '../ui/Button';
+import { loadResultPilot, showResultPilot } from '../ui/resultPilot';
 import { counter, label, link, reducedMotion, setNumber } from '../ui/elements';
 import { sfx } from '../utils/sfx';
 import type { GameData } from './GameScene';
@@ -20,8 +21,18 @@ export interface LevelCompleteData {
 
 /** Çıkış kapısına varınca GameScene'in üstünde açılan ekran. */
 export class LevelCompleteScene extends Phaser.Scene {
+  private reaction!: Reaction;
+
   constructor() {
     super('LevelComplete');
+  }
+
+  init(data: LevelCompleteData) {
+    this.reaction = data.isRecord ? 'trophy' : data.rating === LEVEL.starThresholds.length ? 'flip' : 'jump';
+  }
+
+  preload() {
+    loadResultPilot(this, this.reaction);
   }
 
   create(data: LevelCompleteData) {
@@ -36,8 +47,7 @@ export class LevelCompleteScene extends Phaser.Scene {
     const center = GAME_W / 2;
     const motion = !reducedMotion();
 
-    this.add.image(center, r.pilotY, 'orbit').setScale(r.pilotScale);
-    this.add.image(center, r.pilotY, 'pilot').setScale(r.pilotScale).setAngle(UI.pilotAngle);
+    showResultPilot(this, this.reaction);
     label(this, center, r.titleY, level.escape ? 'Bölge tamam!' : 'Bölüm tamam!', UI.font.heading, COLORS.star);
     const sub = level.escape ? `Gemiye ${ZONES[level.zoneIndex].shipPart.toLowerCase()} takıldı!` : levelTitle(level);
     label(this, center, d.partY, sub, UI.font.small, COLORS.cyan);
@@ -66,17 +76,18 @@ export class LevelCompleteScene extends Phaser.Scene {
       this.scene.start('Game', game);
     };
     const next = LEVELS[level.index + 1];
-    const travel = (autoPlay: boolean) => {
+    // Sonraki bölüm kendiliğinden başlamaz: robot haritada sıradaki adaya atlar, oyuncu dokununca başlar.
+    const travel = () => {
       this.scene.stop('Game');
-      if (level.escape) this.scene.start('Planets', { departure: level.zoneIndex, autoPlay });
-      else this.scene.start('Map', { zone: level.zoneIndex, completed: level.id, autoPlay });
+      if (level.escape) this.scene.start('Planets', { departure: level.zoneIndex });
+      else this.scene.start('Map', { zone: level.zoneIndex, completed: level.id });
     };
     const toMap = () => {
-      if (next) return travel(false);
+      if (next) return travel();
       this.scene.stop('Game');
       this.scene.start('Map', { zone: level.zoneIndex });
     };
-    const goNext = () => travel(!!next);
+    const goNext = () => travel();
     const primary = new Button(this, center, r.retryY, next ? 'Sonraki' : 'Kalkış', goNext);
     link(this, center - d.linkOffset, r.menuY, 'retry', 'Tekrar', () => play(level.id)).setSize(d.linkWidth, r.menuHeight);
     const map = link(this, center + d.linkOffset, r.menuY, 'home', 'Harita', toMap).setSize(d.linkWidth, r.menuHeight);

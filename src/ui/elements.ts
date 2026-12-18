@@ -49,3 +49,17 @@ export function link(scene: Phaser.Scene, x: number, y: number, frame: Icon, tex
   button.on('pointerup', onClick);
   return button;
 }
+
+/**
+ * Ayarlar düğmesinin dişli simgesi. GEÇİCİ: Codex'in simgesi onaylanınca icons.svg'deki 'settings' karesiyle değişecek.
+ */
+export function settingsGlyph(scene: Phaser.Scene) {
+  const g = UI.gear;
+  const gear = scene.add.graphics().fillStyle(COLORS.cream);
+  for (let i = 0; i < g.teeth; i++) {
+    const a = (i / g.teeth) * Math.PI * 2;
+    gear.fillCircle(Math.cos(a) * g.toothDistance, Math.sin(a) * g.toothDistance, g.tooth);
+  }
+  gear.fillCircle(0, 0, g.radius).fillStyle(UI.ink).fillCircle(0, 0, g.hole);
+  return gear;
+}

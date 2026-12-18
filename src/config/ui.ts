@@ -7,26 +7,36 @@ export const UI = {
   border: 3,
   iconSize: 64,
   pilotAngle: 0,
-  icons: ['cup', 'sound', 'mute', 'play', 'retry', 'home', 'tap', 'count'] as const,
-  artwork: ['icons', 'action', 'title', 'orbit', 'pilot', 'ship', 'standing', 'space', 'worlds', 'islands', 'mapIcons', 'horizons'],
+  icons: ['cup', 'sound', 'mute', 'play', 'retry', 'home', 'tap', 'count', 'pause', 'vibrate', 'still'] as const,
+  artwork: ['icons', 'action', 'title', 'orbit', 'ship', 'standing', 'space', 'worlds', 'islands', 'mapIcons', 'horizons'],
   font: { hint: 29, small: 30, value: 37, action: 60, heading: 62, score: 98 },
   button: { width: 444, height: 132, press: 8, labelOffset: 40, gap: 16, shadow: 12, radius: 45 },
   tool: { size: 96, icon: 52, pressScale: 0.91 },
+  /** Geçici dişli simgesi (Codex simgesi gelene kadar) */
+  gear: { teeth: 8, toothDistance: 17, tooth: 6, radius: 17, hole: 7 },
   menu: {
     top: 90, inset: 42, recordWidth: 228, recordHeight: 84, recordIcon: 56,
     recordOffset: 49, labelOffset: 85, labelSize: 24, recordGap: 16, maxValueWidth: 128,
     titleY: 317, orbitY: 678, playY: 978, endlessY: 1112, tipY: 1206, tipX: 33, tap: 46,
     pilotScale: 0.85, drift: 10, duration: 1650, tilt: 4,
+    /** Sağ üst: ayarlar düğmesi ve yıldız bakiyesi */
+    walletWidth: 180, walletGap: 18, walletIconOffset: 42, walletIcon: 48, walletPad: 24,
+    /** Sonsuz mod ve Mağaza bağlantıları yan yana */
+    linkOffset: 170,
   },
   hud: {
-    y: 97, left: 116, right: GAME_W - 116, width: 212, height: 80,
+    y: 97, left: 116, right: GAME_W - 196, width: 212, height: 80,
     iconOffset: 66, icon: 50, numberOffset: 28, labelY: 49, scoreY: 112,
-    scoreSize: 78, sideSize: 48, glyph: 60, gap: 10, titleWidth: 650, targetSize: 34,
-    maxScoreWidth: 222, maxValueWidth: 122, zoneY: 1126,
+    scoreSize: 78, sideSize: 48, glyph: 60, gap: 10, titleWidth: 560, titleSize: 30, targetSize: 27,
+    maxScoreWidth: 222, maxValueWidth: 122, zoneY: 1116,
     /** Zemindeki ilerleme çubuğu ve altındaki "Sonraki: ..." yazısı */
-    barY: 1179, barWidth: 490, barHeight: 26, barStroke: 2, nextY: 1231, mint: 0x42f6d5,
+    barY: 1158, barWidth: 380, barHeight: 18, barStroke: 2, nextY: 1198, mint: 0x42f6d5,
     /** Bölgeye girerken koridorda beliren büyük başlık (ms) */
     bannerY: 560, bannerPadX: 44, bannerHeight: 108, bannerHold: 1300, bannerFade: 300,
+    /** Hiç bölüm bitirmemiş oyuncuya ilk çevirmeye kadar gösterilen ipucu */
+    tutorialIcon: 56, tutorialGap: 14, tutorialPulse: 1.2, tutorialBeat: 420,
+    /** Sağ üstteki durdurma düğmesi: görünen kapsül, simge ve dokunma alanı */
+    pauseX: GAME_W - 58, pauseSize: 80, pauseIcon: 46, pauseHit: 116,
     /** Etkin güçlendirme simgeleri (tavan şeridinin altı); bitmeden powerWarn sn önce yanıp söner */
     powerY: 163, powerX: 60, powerGap: 64, powerScale: 0.7, powerWarn: 1,
   },
@@ -34,6 +44,8 @@ export const UI = {
     pilotY: 292, pilotScale: 0.54, titleY: 447, labelY: 548, scoreY: 632,
     statsY: 751, offset: 118, retryY: 920, menuY: 1073, menuHeight: 100, menuWidth: 328,
     homeOffset: 102, textOffset: 31, homeSize: 44, linkGap: 14, duration: 260, scoreScale: 0.6, maxScoreWidth: 550,
+    /** Sonsuz modda yıldızla devam varken Tekrar ve Ana menü aşağı kayar; yıldız yetmezse altta ipucu çıkar */
+    continueRetryY: 1048, continueMenuY: 1160, continueHintY: 1180,
   },
   /** İlk açılıştaki gemi çakılma sahnesi. Süreler ms. */
   intro: {
@@ -47,6 +59,37 @@ export const UI = {
     popDelay: 500, pilotScale: 0.4, pilotX: 300, pilotRise: 200, pilotDuration: 520,
     bubbleY: 560, bubblePadX: 34, bubbleHeight: 84, bubbleDelay: 380,
     hold: 1700, fade: 380, skipY: 1190,
+  },
+  /** Yıldız mağazası (Codex tasarımı: designs/pending/shop/shop.md, 720×1280). Çizimler public/ui/shop/. */
+  shop: {
+    art: ['backdrop', 'title', 'card', 'cardWorn', 'tabHat', 'tabPaint', 'tick'],
+    headerY: 69, backX: 67, backSize: 76, backIcon: 52,
+    walletX: 614, walletWidth: 154, walletHeight: 70, walletIconX: 576, walletIcon: 51, walletRight: 674,
+    tabsY: 173, tabsWidth: 510, tabsHeight: 82, tabWidth: 253, tabHeight: 80, tabIconOffset: -62, tabLabelOffset: 22, tabFont: 30,
+    dark: 0x09253a,
+    /** Kart çizimi gölgesiyle birlikte kartın 2 px solundan başlar */
+    cardShadow: 2,
+    /** Robot önizlemesi: duruş çiziminin merkezi ve ölçeği */
+    preview: { x: 355, y: 430, scale: 0.615 },
+    /** Kart ızgarası (iki sekmede aynı): sol üst, kart boyutu, aralıklar */
+    grid: { x: 30, y: 655, width: 208, height: 278, gapX: 18, gapY: 20, columns: 3 },
+    /** Kart içi (kartın sol üstüne göre). Renk kartında robot, ad ve düğme aşağıdadır. */
+    card: {
+      itemY: 79, itemScale: 1.08, nameY: 173, nameFont: 27, nameWidth: 190, pillY: 230, pillWidth: 172, pillHeight: 58,
+      tickRadius: 15, tickScale: 0.8, tickColor: 0x62ffe6, statusFont: 28, priceIcon: 38, priceGap: 8,
+      wornStroke: 0x339f9d, wornLine: 2, buyStroke: 0xefa832, buyLine: 2.5, poorStroke: 0x21435a, poorAlpha: 0.62, lockedAlpha: 0.84,
+      lockWidth: 184, lockHeight: 70, lockRadius: 24, lockIcon: 30, lockFont: 21, lockColor: 0xb5d7e0, lockGap: 6, lockPad: 10,
+      giveWidth: 174, giveHeight: 66,
+    },
+    /** Renk kartında şapka yerine o renkteki robot */
+    colorCard: { robotY: 84, robotScale: 0.28 },
+  },
+  /** Ayarlar (menünün üstünde açılır) */
+  settings: { dim: 0.85, titleY: 380, listY: 540, rowGap: 124, rowWidth: 600, rowHeight: 100, pad: 40, iconX: 62, icon: 52, labelX: 112, doneY: 900 },
+  /** Duraklatma ekranı ve devam ederken 3-2-1 geri sayımı (ms). */
+  pause: {
+    dim: 0.78, titleY: 420, labelY: 510, resumeY: 690, restartY: 850, menuY: 970,
+    countY: 600, countSize: 220, countFrom: 3, step: 500, pop: 1.6,
   },
   /** Bölüm sonu ekranı. Diğer yerleşim UI.result ile ortak. */
   levelDone: { starsY: 590, starScale: 2.4, starGap: 150, starDelay: 180, partY: 512, linkOffset: 160, linkWidth: 280 },

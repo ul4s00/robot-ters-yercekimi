@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { COLORS, SCENERY, MAP, PLAYER, POWER, PowerKind, UI, ZONES, bandKey } from '../config';
+import { COLORS, SCENERY, MAP, POWER, PowerKind, SHOP, UI, ZONES, bandKey } from '../config';
+import { paintRobot, preloadOutfits } from '../systems/outfit';
 import { reducedMotion } from '../ui/elements';
 import { DEV_MODE } from '../systems/dev';
 import { getIntroSeen } from '../utils/storage';
@@ -12,20 +13,22 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
-    const { width, height } = PLAYER.spriteSize;
-    this.load.svg('robot', 'ui/pilot.svg', PLAYER.spriteSize);
-    this.load.svg('robotRun', 'ui/run.svg', { width: width * PLAYER.run.frames, height });
+    // Robot dokuları giyilen renkle create() içinde üretilir.
+    preloadOutfits(this);
     for (const key of SCENERY.artwork) this.load.svg(key, `ui/run/${key}.svg`);
     for (const key of UI.artwork) this.load.svg(key, `ui/${key}.svg`);
   }
 
   create() {
+    // Robot (giyilen renkle) ve mağaza kartlarındaki renk örnekleri hazır olunca devam edilir.
+    const samples = SHOP.items.filter((i) => i.slot === 'color').map((i) => ({ key: `robot-${i.id}`, colorId: i.id }));
+    paintRobot(this, () => this.ready(), samples);
+  }
+
+  private ready() {
     const icons = this.textures.get('icons');
     const size = UI.iconSize;
     UI.icons.forEach((name, i) => icons.add(name, 0, i * size, 0, size, size));
-    const run = this.textures.get('robotRun');
-    const { width, height } = PLAYER.spriteSize;
-    for (let i = 0; i < PLAYER.run.frames; i++) run.add(i, 0, i * width, 0, width, height);
     const a = MAP.atlas;
     const islands = this.textures.get('islands');
     MAP.worlds.forEach((_, row) => {
