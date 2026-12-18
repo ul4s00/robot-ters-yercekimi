@@ -181,7 +181,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 ### v0.5 — Yayın hazırlığı
 - [ ] Gerçek çizimler ve ses dosyaları, müzik
 - [x] PWA (ana ekrana ekle, çevrimdışı)
-- [x] Web sürümü: salvastudio.co/ters-yercekimi/
+- [x] Web sürümü: salvastudio.co/tersyercekimi/
 - [ ] itch.io'da web sürümü
 - [ ] Capacitor ile Android paketi → Google Play (kapalı test)
 
