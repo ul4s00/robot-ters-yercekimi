@@ -202,8 +202,7 @@ export class ObstacleSpawner {
       const y = starSide === 1 ? FLOOR_Y - 30 : CEIL_Y + 30;
       for (let i = 0; i < 3; i++) {
         const sx = starX + i * SPAWN.starGap;
-        const img = this.scene.add.image(sx, y, 'star');
-        this.scene.tweens.add({ targets: img, scaleX: 0.4, duration: 320, yoyo: true, repeat: -1, delay: i * 80 });
+        const img = this.scene.add.image(sx, y, 'runStar');
         this.stars.push({ x: sx, y, img, row });
       }
     }

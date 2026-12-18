@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { robotCenterY } from './Player';
 import { CEIL_Y, FLOOR_Y, GHOST, PLAYER } from '../config';
 
 /**
@@ -15,7 +16,7 @@ export class Ghost {
   /** best: önceki en iyi koşunun kaydı (yoksa hayalet görünmez). */
   constructor(scene: Phaser.Scene, private best?: number[]) {
     if (best && best.length >= 4) {
-      this.img = scene.add.image(PLAYER.x, FLOOR_Y - PLAYER.radius, 'robot').setOrigin(0.5, 0.625).setAlpha(GHOST.alpha).setDepth(9);
+      this.img = scene.add.image(PLAYER.x, FLOOR_Y - PLAYER.footOffset, 'robot').setAlpha(GHOST.alpha).setDepth(9);
     }
   }
 
@@ -36,7 +37,7 @@ export class Ghost {
     const gDist = Phaser.Math.Linear(this.best[i * 2], this.best[j * 2], f);
     const gy = Phaser.Math.Linear(this.best[i * 2 + 1], this.best[j * 2 + 1], f);
     // Hayalet bittiyse (kapıya vardıysa) ileride kaybolur.
-    this.img.setPosition(PLAYER.x + (gDist - dist), gy);
+    this.img.setPosition(PLAYER.x + (gDist - dist), robotCenterY(gy));
     // Tavandaysa robot gibi 180° döner ve sağa bakmaya devam eder.
     const onCeiling = gy < (CEIL_Y + FLOOR_Y) / 2;
     this.img.setRotation(onCeiling ? Math.PI : 0).setFlipX(onCeiling);

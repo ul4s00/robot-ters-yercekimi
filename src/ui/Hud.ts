@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_W, UI, Zone } from '../config';
-import { capsule, counter, label, setNumber } from './elements';
+import { COLORS, GAME_W, UI } from '../config';
+import { capsule, icon, label, setNumber } from './elements';
 
 /**
  * Oyun içi göstergeler. Tavanda: yıldız, skor, en iyi. Zeminde: bölge/bölüm adı,
@@ -8,9 +8,9 @@ import { capsule, counter, label, setNumber } from './elements';
  */
 export class Hud {
   private score: Phaser.GameObjects.Text;
-  private stars: Phaser.GameObjects.Text;
-  private best: Phaser.GameObjects.Text;
-  private scoreLabel: Phaser.GameObjects.Text;
+  private stars: (value: number) => void;
+  private best: (value: number) => void;
+  private barPixels = -1;
   private title: Phaser.GameObjects.Text;
   private next: Phaser.GameObjects.Text;
   private bar: Phaser.GameObjects.Graphics;
@@ -19,45 +19,58 @@ export class Hud {
   /** title: zeminde yazan ad (bölge adı ya da "Kum Mağarası · 3. Bölüm"). */
   constructor(
     private scene: Phaser.Scene,
-    zone: Zone,
     title: string,
   ) {
     const h = UI.hud;
     const center = GAME_W / 2;
-    this.stars = counter(scene, h.left, h.y, 'count');
-    this.best = counter(scene, h.right, h.y, 'cup');
-    this.scoreLabel = label(scene, center, h.labelY, 'Skor', UI.font.small);
-    this.score = label(scene, center, h.scoreY, '', UI.font.score);
-    this.title = label(scene, center, h.zoneY, title, UI.font.value);
-    capsule(scene, center, h.barY, h.barWidth, h.barHeight);
+    this.stars = this.stat(h.left, 'count');
+    this.best = this.stat(h.right, 'cup');
+    label(scene, center, h.labelY, 'Skor', UI.font.value);
+    this.score = label(scene, center, h.scoreY, '', h.scoreSize);
+    this.title = label(scene, center, h.zoneY, '', UI.font.value);
+    scene.add.graphics().lineStyle(h.barStroke, COLORS.cream)
+      .strokeRoundedRect(center - h.barWidth / 2, h.barY - h.barHeight / 2, h.barWidth, h.barHeight, h.barHeight / 2);
     this.bar = scene.add.graphics();
-    this.next = label(scene, center, h.nextY, '', UI.font.hint, COLORS.cream, '500');
-    this.setZone(zone, title);
+    this.next = label(scene, center, h.nextY, '', h.targetSize);
+    this.setTitle(title);
+  }
+
+  private stat(x: number, frame: 'count' | 'cup') {
+    const h = UI.hud;
+    const glyph = icon(this.scene, x, h.y, frame, h.glyph);
+    const text = label(this.scene, x + (h.glyph + h.gap) / 2, h.y, '', h.sideSize);
+    return (value: number) => {
+      setNumber(text, value, h.maxValueWidth);
+      glyph.x = x - (text.displayWidth + h.gap) / 2;
+    };
   }
 
   update(score: number, stars: number, best: number) {
     setNumber(this.score, score, UI.hud.maxScoreWidth);
-    setNumber(this.stars, stars, UI.hud.maxValueWidth);
-    setNumber(this.best, Math.max(best, score), UI.hud.maxValueWidth);
+    this.stars(stars);
+    this.best(Math.max(best, score));
   }
 
-  /** Yazılar şeridin üstünde durur; rengi bölgenin koyu arka plan rengi olur. */
-  setZone(zone: Zone, title: string) {
-    const color = Phaser.Display.Color.IntegerToColor(zone.palette.bg).rgba;
-    for (const t of [this.scoreLabel, this.score, this.title, this.next]) t.setColor(color);
+  setTitle(title: string) {
     this.title.setText(title);
+    this.title.setScale(Math.min(1, UI.hud.titleWidth / this.title.width));
   }
 
-  /** İlerleme çubuğu (0–1) ve altındaki yazı. fraction null ise çubuk boş kalır. */
   setProgress(text: string, fraction: number | null) {
     const h = UI.hud;
-    if (this.next.text !== text) this.next.setText(text);
-    const inner = h.barWidth - h.barInset * 2;
-    const w = Math.round(inner * Phaser.Math.Clamp(fraction ?? 0, 0, 1));
+    if (this.next.text !== text) {
+      this.next.setText(text);
+      this.next.setScale(Math.min(1, h.titleWidth / this.next.width));
+    }
+    const width = Math.round(h.barWidth * Phaser.Math.Clamp(fraction ?? 0, 0, 1));
+    if (width === this.barPixels) return;
+    this.barPixels = width;
     this.bar.clear();
-    if (w > 0) {
-      const barH = h.barHeight - h.barInset * 2;
-      this.bar.fillStyle(COLORS.cyan).fillRoundedRect(GAME_W / 2 - inner / 2, h.barY - barH / 2, Math.max(w, barH), barH, barH / 2);
+    if (width > 0) {
+      // İlk birkaç pikselde dolgu, çerçevenin sol yuvarlağının içinde büyür.
+      const height = Math.min(width, h.barHeight);
+      const x = (GAME_W - h.barWidth + h.barHeight - height) / 2;
+      this.bar.fillStyle(h.mint).fillRoundedRect(x, h.barY - height / 2, width, height, height / 2);
     }
   }
 

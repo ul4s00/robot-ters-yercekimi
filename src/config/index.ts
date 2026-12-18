@@ -9,3 +9,4 @@ export * from './zones';
 export * from './modes';
 export * from './ui';
 export * from './map';
+export * from './scenery';

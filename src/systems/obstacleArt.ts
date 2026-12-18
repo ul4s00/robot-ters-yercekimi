@@ -1,31 +1,70 @@
 import Phaser from 'phaser';
-import { CEIL_Y, COLORS, FLOOR_Y, OBSTACLE, SPAWN } from '../config';
+import { CEIL_Y, COLORS, FLOOR_Y, OBSTACLE, SCENERY, SPAWN } from '../config';
 import type { Obstacle, Pad } from './obstacleTypes';
 
 // Engellerin çizimi. Tehlikeli olan her şey kırmızı (AGENTS/GAME_DESIGN kuralı).
 // Grafikler engelin sol kenarı x=0 olacak şekilde çizilir; spawner gfx.x'i kaydırır.
 
-/** Yüzeyden çıkan diken sırası (kum dikeni ya da buz sarkıtı). */
+/** Uzun buz sıralarında birden fazla küme kullan. Taban ve uçlar engel ölçülerine bağlı. */
 export function drawSpikes(g: Phaser.GameObjects.Graphics, w: number, h: number, side: 1 | -1) {
-  const u = SPAWN.spikeUnit;
-  const n = Math.round(w / u);
-  g.fillStyle(COLORS.red);
-  for (let i = 0; i < n; i++) {
-    const x = i * u;
-    if (side === 1) g.fillTriangle(x, FLOOR_Y, x + u / 2, FLOOR_Y - h, x + u, FLOOR_Y);
-    else g.fillTriangle(x, CEIL_Y, x + u / 2, CEIL_Y + h, x + u, CEIL_Y);
-  }
-  g.fillStyle(0xffffff, 0.35);
-  for (let i = 0; i < n; i++) {
-    g.fillRect(i * u + u / 2 - 2, side === 1 ? FLOOR_Y - h + 12 : CEIL_Y + h - 28, 4, 16);
+  const count = Math.ceil(w / (SPAWN.spikeUnit * 3));
+  const width = w / count;
+  const y = side === 1 ? FLOOR_Y : CEIL_Y;
+  for (let i = 0; i < count; i++) drawRuby(g, i * width, y, width, -side * h);
+}
+
+/** Tek parça ana kristal, iki yana açılan küçük parçalar ve kayadaki çatlaklar. */
+function drawRuby(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number) {
+  const c = SCENERY.ruby;
+  const facet = (color: number, ax: number, ay: number, bx: number, by: number, cx: number, cy: number) =>
+    g.fillStyle(color).fillTriangle(x + ax * w, y + ay * h, x + bx * w, y + by * h, x + cx * w, y + cy * h);
+
+  facet(c.crack, -0.06, 0, 0.48, 0.14, 1.07, 0);
+  facet(c.crack, 0.34, 0.03, 0.47, 0.05, 0.19, -0.15);
+  facet(c.crack, 0.54, 0.02, 0.68, 0.03, 0.85, -0.12);
+  facet(c.shadow, 0.14, 0.01, 0.46, 0.16, 0.85, 0);
+  // Işık sol üst yüzden gelir. Her uç, omuz ve taban farklı açılarda kırılır.
+  const shard = (left: number, right: number, shoulder: number, tip: number, height: number) => {
+    const width = right - left;
+    const mid = shoulder + width * 0.48;
+    const far = shoulder + width * 0.94;
+    const root = left + width * 0.42;
+    const knee = height * 0.5;
+    facet(c.base, left, 0, right, 0, far, knee);
+    facet(c.side, left, 0, shoulder, knee * 1.14, far, knee);
+    facet(c.face, left, 0, root, 0, mid, knee * 1.04);
+    facet(c.face, left, 0, shoulder, knee * 1.14, mid, knee * 1.04);
+    facet(c.light, shoulder, knee * 1.14, tip, height, mid, knee * 1.04);
+    facet(c.side, mid, knee * 1.04, tip, height, far, knee);
+    facet(c.glint, tip, height, mid, knee * 1.04, tip + (shoulder - tip) * 0.25, height * 0.86);
+  };
+  shard(0.18, 0.41, 0.07, 0, 0.59);
+  shard(0.59, 0.81, 0.73, 1, 0.65);
+  shard(0.33, 0.62, 0.41, 0.66, 1);
+  const chip = Math.min(w * 0.05, Math.abs(h) * 0.074);
+  for (const edge of [0.06, 0.94]) {
+    const cx = x + w * edge;
+    const cy = y + h * 0.055;
+    g.fillStyle(c.side).fillCircle(cx, cy, chip);
+    g.fillStyle(c.glint).fillCircle(cx - chip * 0.32, cy - chip * 0.4, chip * 0.29);
   }
 }
 
 export function drawPillar(g: Phaser.GameObjects.Graphics, o: Obstacle) {
-  const y = o.side === 1 ? FLOOR_Y - o.h : CEIL_Y;
-  g.fillStyle(COLORS.redDark).fillRoundedRect(0, y, o.w, o.h, 12);
-  g.fillStyle(COLORS.red).fillRoundedRect(-8, o.side === 1 ? y : y + o.h - 24, o.w + 16, 24, 8);
-  g.fillStyle(0xffffff, 0.12).fillRect(12, y + 16, 10, o.h - 32);
+  const c = SCENERY.ruby;
+  const y = o.side === 1 ? FLOOR_Y : CEIL_Y;
+  const tip = y - o.side * o.h;
+  const cut = o.w * 0.23;
+  const shoulder = tip + o.side * cut;
+  const mid = o.w * 0.62;
+  g.fillStyle(c.base).fillRect(0, Math.min(shoulder, y), o.w, Math.abs(shoulder - y));
+  g.fillStyle(c.side).fillRect(0, Math.min(tip, y), mid, o.h);
+  g.fillStyle(c.face).fillTriangle(0, y, 0, shoulder, mid, shoulder);
+  g.fillStyle(c.shadow).fillTriangle(mid, y, o.w, shoulder, mid, shoulder);
+  g.fillStyle(c.light).fillTriangle(0, shoulder, 0, tip, mid, shoulder);
+  g.fillStyle(c.face).fillTriangle(0, tip, o.w, tip, mid, shoulder);
+  g.fillStyle(c.side).fillTriangle(mid, shoulder, o.w, tip, o.w, shoulder);
+  g.fillStyle(c.glint).fillTriangle(0, tip, mid, tip, 0, tip + o.side * cut * 0.24);
 }
 
 /** Kristal: yüzeyleri parlayan, köşeleri kesik kırmızı blok. o.y üst kenardır. */

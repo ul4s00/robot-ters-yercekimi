@@ -1,6 +1,14 @@
 import Phaser from 'phaser';
 import { CEIL_Y, FLOOR_Y, PLAYER, SPEED } from '../config';
 
+/** Çizimde botlar yüzeye oturur. Fizik ve hayalet kayıtları aynı koordinatlarda kalır. */
+export function robotCenterY(py: number, scaleY = 1) {
+  const mid = (CEIL_Y + FLOOR_Y) / 2;
+  const half = (FLOOR_Y - CEIL_Y) / 2;
+  const travel = (half - PLAYER.footOffset * scaleY) / (half - PLAYER.radius);
+  return mid + (py - mid) * travel;
+}
+
 /**
  * Robot. Fiziği kendimiz hesaplıyoruz (Arcade Physics kullanmıyoruz) çünkü
  * tek eksende basit bir hareket var ve hissi tam kontrol etmek istiyoruz.
@@ -22,9 +30,8 @@ export class Player extends Phaser.GameObjects.Image {
   py: number;
 
   constructor(scene: Phaser.Scene) {
-    super(scene, PLAYER.x, FLOOR_Y - PLAYER.radius, 'robot');
-    this.py = this.y;
-    this.setOrigin(0.5, 0.625);
+    super(scene, PLAYER.x, FLOOR_Y - PLAYER.footOffset, 'robot');
+    this.py = FLOOR_Y - PLAYER.radius;
     scene.add.existing(this);
   }
 
@@ -101,7 +108,7 @@ export class Player extends Phaser.GameObjects.Image {
     this.rotation += (target - this.rotation) * Math.min(1, dt * 14);
     const s = this.squash * 0.25;
     this.setScale(1 + s, 1 - s);
-    this.y = this.grounded ? this.py + s * r * this.dir : this.py;
+    this.y = robotCenterY(this.py, this.scaleY);
     this.updateStride(dt, speed);
   }
 

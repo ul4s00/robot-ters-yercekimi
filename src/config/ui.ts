@@ -19,15 +19,16 @@ export const UI = {
     pilotScale: 0.85, drift: 10, duration: 1650, tilt: 4,
   },
   hud: {
-    y: 113, left: 135, right: GAME_W - 135, width: 212, height: 80,
-    iconOffset: 66, icon: 50, numberOffset: 28, labelY: 51, scoreY: 128,
-    maxScoreWidth: 222, maxValueWidth: 122, zoneY: 1112,
+    y: 97, left: 116, right: GAME_W - 116, width: 212, height: 80,
+    iconOffset: 66, icon: 50, numberOffset: 28, labelY: 49, scoreY: 112,
+    scoreSize: 78, sideSize: 48, glyph: 60, gap: 10, titleWidth: 650, targetSize: 34,
+    maxScoreWidth: 222, maxValueWidth: 122, zoneY: 1126,
     /** Zemindeki ilerleme çubuğu ve altındaki "Sonraki: ..." yazısı */
-    barY: 1166, barWidth: 440, barHeight: 22, barInset: 4, nextY: 1218,
+    barY: 1179, barWidth: 490, barHeight: 26, barStroke: 2, nextY: 1231, mint: 0x42f6d5,
     /** Bölgeye girerken koridorda beliren büyük başlık (ms) */
     bannerY: 560, bannerPadX: 44, bannerHeight: 108, bannerHold: 1300, bannerFade: 300,
     /** Etkin güçlendirme simgeleri (tavan şeridinin altı); bitmeden powerWarn sn önce yanıp söner */
-    powerY: 205, powerX: 60, powerGap: 64, powerScale: 0.7, powerWarn: 1,
+    powerY: 163, powerX: 60, powerGap: 64, powerScale: 0.7, powerWarn: 1,
   },
   result: {
     pilotY: 292, pilotScale: 0.54, titleY: 447, labelY: 548, scoreY: 632,

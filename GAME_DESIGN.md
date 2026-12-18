@@ -53,7 +53,7 @@ Her bölge kendi renk paletini ve **bir yeni engel** getirir. Önceki bölgeleri
 
 | Gezegen | Bölge | Arka plan / yüzey | Yeni engel | Gemi parçası |
 |---|---|---|---|---|
-| Kumora | Kum Mağarası | `#0c2e2d` / `#f2a541` | Diken sırası, sütun, çift diken | Motor |
+| Kumora | Kum Mağarası | turkuaz mağara / altın renkli kumtaşı | Diken sırası, sütun, çift diken | Motor |
 | Kristalya | Kristal Mağara | koyu mor / lila | Yüzen kristal blok, kristal geçit | Kanat |
 | Mantaros | Mantar Ormanı | koyu yeşil / pembe-mor | Hareketli testere, zıplatan mantar | Anten |
 | Buzora | Buz Çekirdeği | lacivert / buz mavisi | Düşen sarkıt, buz sarkıtı sırası | Kokpit |
@@ -80,7 +80,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 | Ses | Menüden açılıp kapatılır. Tercih tarayıcıda saklanır. | `src/utils/sfx.ts`, `src/utils/storage.ts` |
 
 ### Engeller
-- **Diken sırası:** 1–3 diken, zeminde ya da tavanda. Çarpışma kutusu affedici (küçük).
+- **Diken sırası** zeminde ya da tavanda 1–3 birim genişliğinde kırmızı bir kristal kümesidir. Üç sivri ucun ortak çarpışma kutusu çizimden biraz küçüktür.
 - **Sütun:** Uzun blok, zeminden ya da tavandan çıkar; karşı tarafa geçmeyi zorlar.
 - **Çift diken:** Önce bir tarafta, kısa süre sonra diğer tarafta — zamanlama testi.
 - **Yüzen kristal blok:** Koridorun ortasında asılı; yanından geçerken çevrilemez (konum kararı).
@@ -107,6 +107,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [x] Yere inişte ezilme animasyonu
 - [x] Ölümde patlama, ekran sarsıntısı, titreşim
 - [x] Paralaks arka plan
+- [x] Kumora koşu ekranı, kaya kemeri, kayar kumtaşı yüzeyler ve kırmızı kristal kümeleri
 - [x] Yakın kaçışta ("near miss") bonus ve efekt
 - [ ] Bölgeye göre arka plan renginin değişmesi (yumuşak geçiş)
 - [x] Koşarken sırayla basan botlar, kolların karşılıklı salınımı ve sallanan anten
@@ -168,7 +169,8 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - Kostüm paketleri
 
 ## Görsel stil
-- Koyu deniz yeşili mağara (`#0c2e2d`), kum turuncusu tavan/zemin (`#f2a541`), kırmızı tehlike (`#e63946`), sarı yıldız (`#ffd84d`). Bunlar Bölge 1'in renkleri; diğer bölgeler yukarıdaki tabloda.
+- Kumora’da tavan ve zemin, altın kenarlı ince kumtaşı şeritleridir. Turkuaz mağarada hilal bir kaya kemerinin içinden görünür. Öndeki iki kaya katmanı farklı hızlarda kayar. Robot yüzeyde koşarken arkasında kısa bir toz izi bırakır. Hareketi azaltma tercihi açıksa toz görünmez. Çizimler `public/ui/run/`, ayarlar `src/config/scenery.ts` içindedir.
+- Koşu ekranında robot 120×144 piksel çizilir. Botlar zemine ve tavana hizalanır. Çarpışma merkezi, yarıçap ve hayalet kayıtları fizik koordinatlarını kullanır.
 - Minik robotun köşeli krem kaskı, kırmızı anteni ve koyu vizöründe iki turkuaz gözü vardır. Zeminde ve tavanda robot 12 karelik bir döngüyle koşar. Oyun hızlandıkça adımları sıklaşır (`public/ui/run.svg`). Havada, menüde ve sonuç ekranında sabit poz gösterilir (`public/ui/pilot.svg`).
 - Tehlikeli olan her şey **kırmızı**. Toplanabilir olan her şey **sarı**. Bu kural bozulmasın.
 - Yazı tipi: Rubik (500 ve 800).
@@ -176,7 +178,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 ### Arayüz
 - **Giriş (ilk açılış):** Robotun gemisi yıldız izi bırakarak mağaraya çakılır, yıldız parçaları etrafa saçılır, robot gemiden fırlar: "Eyvah! Yıldızlarım dağıldı!" (~4 sn). Dokununca geçilir. Bir kez oynar; sonraki açılışlarda logo düşer, robot büyüyerek belirir, düğme aşağıdan gelir. Hareketi azaltma tercihi açıksa ikisi de oynamaz. Ayarlar `UI.intro`, `UI.menuEntrance`.
 - Menüde ışıklı mağara, robot ve oyun logosu yer alır. Turuncu düğme oyunu başlatır. Sağ üstteki hoparlör ses efektlerini açıp kapatır.
-- Oyun sırasında soldaki yıldız turda toplanan yıldızları, ortadaki sayı skoru, sağdaki kupa rekoru gösterir. Zemin şeridinde bölge ya da bölüm adı, ince bir ilerleme çubuğu ve altında sıradaki hedef yazar: bölümde "Kapıya %60", sonsuz modda "Sonraki: Kristal Mağara · 320 puan". Sıradaki bölge henüz açılmadıysa "Sonraki: Kristal Mağara · bölümlerde açılır" yazar ve çubuk boş kalır.
+- Koşu ekranının üstünde ve altında koyu lacivert zemin üzerinde krem renkli yazılar bulunur. Soldaki yıldız turda toplanan yıldızları, ortadaki sayı skoru, sağdaki kupa rekoru gösterir. Alt panelde bölge ya da bölüm adı, ince turkuaz bir ilerleme çubuğu ve altında sıradaki hedef yazar: bölümde "Kapıya %60", sonsuz modda "Sonraki: Kristal Mağara · 320 puan". Sıradaki bölge henüz açılmadıysa "Sonraki: Kristal Mağara · bölümlerde açılır" yazar ve çubuk boş kalır.
 - Tur bitince skor, yıldız sayısı ve rekor birlikte gösterilir. “Tekrar” aynı bölgede başlar. “Ana menü” başlangıç ekranına döner.
 - Menü ve sonuç ekranında Tab ile seçim yapılır, Boşluk veya Enter ile seçim onaylanır. Hareketi azaltma tercihi açıksa menü robotu ve sonuç puanı sabit kalır.
 - Menü çizimleri `public/ui/` içinde, yerleşim ayarları `src/config/ui.ts` dosyasındaki `UI` altında bulunur.

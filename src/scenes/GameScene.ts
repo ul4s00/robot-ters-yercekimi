@@ -79,10 +79,7 @@ export class GameScene extends Phaser.Scene {
       power: (kind) => this.powers.collect(kind),
     });
 
-    this.hud = new Hud(this, this.zone, level ? levelTitle(level) : this.zone.name);
-    const host = this.game.canvas.parentElement;
-    host?.classList.add('playing');
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => host?.classList.remove('playing'));
+    this.hud = new Hud(this, level ? levelTitle(level) : this.zone.name);
 
     this.input.on('pointerdown', () => this.onTap());
     for (const key of ['SPACE', 'UP', 'DOWN']) this.input.keyboard?.on(`keydown-${key}`, () => this.onTap());
@@ -128,6 +125,8 @@ export class GameScene extends Phaser.Scene {
     // Zıplatan mantar: robot üstünden geçerken yerçekimini çevirir.
     if (this.player.grounded && this.spawner.padUnder(PLAYER.x, this.player.dir)) this.player.bounce();
     this.bg.update(this.dist);
+    this.powers.positionShield(this.player.x, this.player.y);
+    if (this.zone.id === 'sand') this.fx.trail(this.player, dx);
 
     const px = this.player.x;
     const py = this.player.py;
@@ -195,7 +194,7 @@ export class GameScene extends Phaser.Scene {
     this.zone = ZONES[zoneIndex];
     this.bg.setZone(this.zone);
     this.spawner.setZone(this.zone);
-    this.hud.setZone(this.zone, this.zone.name);
+    this.hud.setTitle(this.zone.name);
     this.hud.announce(this.zone.name);
     sfx.pop();
     const flash = Phaser.Display.Color.IntegerToRGB(this.zone.palette.surface);
@@ -221,7 +220,7 @@ export class GameScene extends Phaser.Scene {
 
     this.time.delayedCall(650, () => {
       // Sonuçların altında ikinci bir skor görünmesin.
-      this.cameras.main.setVisible(false);
+      this.bg.hideRun();
       const result: GameOverData = {
         score, best, isRecord, stars: this.stars,
         levelId: this.run?.level.id, progress: this.run?.progress(this.dist),
@@ -241,7 +240,7 @@ export class GameScene extends Phaser.Scene {
     const result = run.finish(this.stars, this.score, !this.dev?.cheated);
     this.tweens.add({ targets: this.player, x: GAME_W + PLAYER.radius * 4, duration: LEVEL.finishDelay, ease: 'Quad.In' });
     this.time.delayedCall(LEVEL.finishDelay, () => {
-      this.cameras.main.setVisible(false);
+      this.bg.hideRun();
       this.scene.launch('LevelComplete', result);
     });
   }

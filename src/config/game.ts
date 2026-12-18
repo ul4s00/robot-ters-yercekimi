@@ -16,7 +16,9 @@ export const PLAYER = {
   hitShrink: 4,
   /** Yıldız toplama çemberi robottan bu kadar büyük */
   starReach: 20,
-  spriteSize: { width: 80, height: 96 },
+  spriteSize: { width: 120, height: 144 },
+  /** İki çizimde de taban çizgisi, 96 birimlik görünümün 90. biriminde. */
+  get footOffset() { return (90 / 96 - 0.5) * this.spriteSize.height; },
   /** Bir döngü iki adım. Hız arttıkça adım sıklığı da artar. */
   run: { frames: 12, cyclesPerSecond: 2.8, maxCyclesPerSecond: 4.2 },
   /** px/s² — yerçekimi ivmesi */
@@ -83,7 +85,7 @@ export const POWER = {
   /** Toplama yarıçapı (px) */
   reach: 58,
   /** Kalkan: bir çarpmayı affeder, ardından kısa süre dokunulmazlık */
-  shield: { invuln: 1 },
+  shield: { invuln: 1, bubbleRadius: 72 },
   /** Mıknatıs: yakındaki yıldızlar robota uçar */
   magnet: { time: 8, range: 340, pull: 1200 },
   /** Yavaşlatma: hız bu oranla çarpılır; geçişler yumuşak */

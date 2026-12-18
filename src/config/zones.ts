@@ -84,7 +84,7 @@ export const ZONES: readonly Zone[] = [
   },
 ];
 
-/** Bölgenin tavan/zemin şeridinin görsel anahtarı (BootScene üretir, Background kullanır). */
-export function bandKey(zone: Zone, side: 'top' | 'bottom'): string {
-  return `band-${side}-${zone.id}`;
+/** Aynı şerit tavanda ters çevrilerek kullanılır. */
+export function bandKey(zone: Zone): string {
+  return zone.id === 'sand' ? 'sandstone' : `band-${zone.id}`;
 }

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CEIL_Y, COLORS, GAME_H, FLOOR_Y, MAP, PLAYER, POWER, PowerKind, UI, ZONES, bandKey } from '../config';
+import { COLORS, SCENERY, MAP, PLAYER, POWER, PowerKind, UI, ZONES, bandKey } from '../config';
 import { reducedMotion } from '../ui/elements';
 import { DEV_MODE } from '../systems/dev';
 import { getIntroSeen } from '../utils/storage';
@@ -12,9 +12,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
-    // Aynı çizimi koridorda ayaklar y=90, dönüş merkezi (40, 60) olacak şekilde yükle.
+    const { width, height } = PLAYER.spriteSize;
     this.load.svg('robot', 'ui/pilot.svg', PLAYER.spriteSize);
-    this.load.svg('robotRun', 'ui/run.svg');
+    this.load.svg('robotRun', 'ui/run.svg', { width: width * PLAYER.run.frames, height });
+    for (const key of SCENERY.artwork) this.load.svg(key, `ui/run/${key}.svg`);
     for (const key of UI.artwork) this.load.svg(key, `ui/${key}.svg`);
   }
 
@@ -65,28 +66,23 @@ export class BootScene extends Phaser.Scene {
     g.destroy();
   }
 
-  /** Her bölge için tavan ve zemin şeridi: yatay tekrarlanır (80 px genişlik). */
+  /** Kumora'nın çizilmiş kumtaşı dışında şeritler bölge paletinden üretilir. */
   private makeBands() {
+    const { bandWidth: w, bandHeight: h } = SCENERY;
     for (const zone of ZONES) {
+      if (zone.id === 'sand') continue;
       const p = zone.palette;
-      const top = this.make.graphics({}, false);
-      top.fillStyle(p.surface).fillRect(0, 0, 80, CEIL_Y);
-      top.fillStyle(p.surfaceDark).fillRect(0, CEIL_Y - 32, 44, 20);
-      top.fillStyle(p.surfaceLight).fillRect(0, CEIL_Y - 8, 80, 8);
-      top.generateTexture(bandKey(zone, 'top'), 80, CEIL_Y);
-      top.destroy();
-
-      const h = GAME_H - FLOOR_Y;
-      const bot = this.make.graphics({}, false);
-      bot.fillStyle(p.surface).fillRect(0, 0, 80, h);
-      bot.fillStyle(p.surfaceDark).fillRect(0, 12, 44, 20);
-      bot.fillStyle(p.surfaceLight).fillRect(0, 0, 80, 8);
-      bot.generateTexture(bandKey(zone, 'bottom'), 80, h);
-      bot.destroy();
+      const g = this.make.graphics({}, false);
+      g.fillStyle(p.surfaceDark).fillRect(0, 0, w, h * 0.68);
+      g.fillTriangle(0, h * 0.67, w * 0.6, h * 0.86, w, h * 0.67);
+      g.fillStyle(p.surface).fillRect(0, 0, w, h * 0.42);
+      g.fillTriangle(0, h * 0.41, w * 0.3, h * 0.6, w, h * 0.41);
+      g.fillStyle(p.surfaceLight).fillRect(0, 0, w, h * 0.15);
+      g.generateTexture(bandKey(zone), w, h);
+      g.destroy();
     }
   }
 
-  /** Parçacıklar için küçük kareler. */
   /** Güçlendirmeler: mavi kabarcık içinde krem simge (64x64). Anahtar: power-<tür>. */
   private makePowers() {
     const size = 64;

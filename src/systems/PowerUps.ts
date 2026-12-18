@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, POWER, PLAYER, PowerKind, UI } from '../config';
+import { COLORS, POWER, PowerKind, UI } from '../config';
 import { sfx } from '../utils/sfx';
 import type { Star } from './ObstacleSpawner';
 
@@ -20,8 +20,8 @@ export class PowerUps {
 
   constructor(scene: Phaser.Scene) {
     this.bubble = scene.add.graphics().setDepth(11).setVisible(false);
-    this.bubble.fillStyle(COLORS.power, 0.18).fillCircle(0, 0, PLAYER.radius + 18);
-    this.bubble.lineStyle(4, COLORS.power, 0.9).strokeCircle(0, 0, PLAYER.radius + 18);
+    this.bubble.fillStyle(COLORS.power, 0.18).fillCircle(0, 0, POWER.shield.bubbleRadius);
+    this.bubble.lineStyle(4, COLORS.power, 0.9).strokeCircle(0, 0, POWER.shield.bubbleRadius);
     const h = UI.hud;
     const make = (kind: PowerKind, i: number) =>
       scene.add.image(h.powerX + i * h.powerGap, h.powerY, `power-${kind}`).setScale(h.powerScale).setDepth(30).setVisible(false);
@@ -67,14 +67,15 @@ export class PowerUps {
       }
     }
 
-    const showBubble = this.shield || this.invuln > 0;
-    this.bubble.setVisible(showBubble).setPosition(px, py);
-    if (this.invuln > 0) this.bubble.setAlpha(Math.sin(this.invuln * 40) > 0 ? 0.9 : 0.2);
-    else this.bubble.setAlpha(1);
-
     this.showIcon('shield', this.shield ? Infinity : 0);
     this.showIcon('magnet', this.magnet);
     this.showIcon('slow', this.slow);
+  }
+
+  positionShield(x: number, y: number) {
+    this.bubble.setVisible(this.shield || this.invuln > 0).setPosition(x, y);
+    if (this.invuln > 0) this.bubble.setAlpha(Math.sin(this.invuln * 40) > 0 ? 0.9 : 0.2);
+    else this.bubble.setAlpha(1);
   }
 
   private showIcon(kind: PowerKind, left: number) {
