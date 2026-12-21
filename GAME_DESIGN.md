@@ -207,7 +207,8 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 ### v0.6 — Yayın hazırlığı
 - [x] Teknik engeller: iOS `arm64`, gizlilik bildirimi (`PrivacyInfo.xcprivacy`: takip yok, veri toplanmaz), sürüm 1.0.0 (`package.json` → Ayarlar'da görünür), uygulamada çevrimdışı önbellek kapalı
 - [x] Gizlilik politikası sayfası (`public/gizlilik.html` → salvastudio.co/tersyercekimi/gizlilik.html); Ayarlar'ın altında bağlantı (`APP.privacyUrl`, `src/config/app.ts`)
-- [ ] Gizlilik sayfasına iletişim e-postası ve sayfayı web'de yayınlama
+- [x] Gizlilik sayfasına iletişim e-postası (şimdilik kişisel Gmail; değiştirmek için `public/gizlilik.html` içindeki iki yer)
+- [ ] Gizlilik sayfasını web'de yayınlama (web sürümüyle birlikte)
 - [ ] Gerçek cihazda performans (eski iPhone'da 60 FPS)
 - [ ] App Store sayfası: ekran görüntüleri, açıklama, anahtar kelimeler, yaş derecesi, destek adresi
 - [ ] TestFlight: iç test, sonra dış test
