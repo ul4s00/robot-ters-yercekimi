@@ -4,6 +4,7 @@
 import Phaser from 'phaser';
 import { GEMS, QUEST_MAX_METRICS, QUEST_TIERS, QuestDef, QuestMetric, STREAK_REWARDS } from '../config';
 import { mirror } from '../utils/persist';
+import { record } from './achievements';
 import { addGems, addStars, spendGems } from '../utils/wallet';
 
 const QUESTS_KEY = 'ty-quests';
@@ -139,6 +140,7 @@ export function claimStreak(): number {
   write(STREAK_KEY, { last: today(), day });
   const reward = STREAK_REWARDS[day - 1];
   addStars(reward);
+  if (day === STREAK_REWARDS.length) record('weeks', 1);
   return reward;
 }
 

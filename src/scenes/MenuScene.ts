@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { achievementWaiting } from '../systems/achievements';
 import { COLORS, GAME_W, UI } from '../config';
 import { wearHat } from '../objects/Hat';
 import { Button, keyboardActions } from '../ui/Button';
@@ -68,12 +69,15 @@ export class MenuScene extends Phaser.Scene {
       this.scene.start('Game', {});
     };
     const start = new Button(this, center, m.playY, 'Oyna', play);
-    // Düzen A: büyük "Oyna", altında eşit ikon düğmeleri. Görevler ve Sıralama henüz yapım aşamasında.
+    // Düzen A: büyük "Oyna", altında eşit ikon düğmeleri.
     const [endlessButton] = menuDock(this, center, [
       { text: 'Sonsuz', glyph: infinityGlyph, onPress: endless },
       { text: 'Mağaza', glyph: (s) => icon(s, 0, 0, 'count', m.dockIcon), onPress: () => this.scene.start('Shop', {}) },
       { text: 'Görevler', glyph: questsGlyph, onPress: () => this.scene.launch('Quests'), badge: rewardWaiting() },
-      { text: 'Sıralama', glyph: (s) => icon(s, 0, 0, 'cup', m.dockIcon) },
+      {
+        text: 'Başarımlar', glyph: (s) => icon(s, 0, 0, 'cup', m.dockIcon),
+        onPress: () => this.scene.launch('Achievements'), badge: achievementWaiting(),
+      },
     ]);
     keyboardActions(this, start, endlessButton, play, endless);
 

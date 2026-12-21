@@ -35,13 +35,19 @@ export class QuestsScene extends Phaser.Scene {
     STREAK_REWARDS.forEach((reward, i) => {
       const x = first + i * q.daySpacing;
       const n = i + 1;
-      capsule(this, x, q.streakY, q.daySize, q.daySize);
-      if (n === day) this.add.graphics().lineStyle(UI.border * 2, COLORS.cyan)
-        .strokeRoundedRect(x - q.daySize / 2, q.streakY - q.daySize / 2, q.daySize, q.daySize, q.daySize / 2);
       const past = n < day || (n === day && claimed);
+      // Rozet: alınmış, bugün, 7. gün ya da sıradaki gün.
+      const art = past ? 'dayClaimed' : n === day ? 'dayToday' : n === STREAK_REWARDS.length ? 'daySpecial' : 'day';
+      this.add.image(x, q.streakY, `streak-${art}`).setDisplaySize(q.dayArtSize, q.dayArtSize);
+      // Ödül: küçük sayı ve yanında aynı boyda yıldız, birlikte ortalanır.
+      const amount = label(this, 0, q.streakY, String(reward), q.dayRewardSize, COLORS.star);
+      const star = icon(this, 0, q.streakY, 'count', q.dayRewardSize);
+      const width = amount.width + q.dayRewardGap + star.displayWidth;
+      amount.x = x - width / 2 + amount.width / 2;
+      star.x = x + width / 2 - star.displayWidth / 2;
       const parts = [
         label(this, x, q.streakY + q.dayNumberY, `${n}. gün`, q.dayLabelSize, COLORS.creamDark, '500'),
-        label(this, x, q.streakY, String(reward), q.dayRewardSize, COLORS.star),
+        amount, star,
       ];
       if (past) parts.forEach((p) => p.setAlpha(UI.menu.dockSoonAlpha));
     });

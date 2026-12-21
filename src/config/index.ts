@@ -14,3 +14,4 @@ export * from './scenery';
 export * from './results';
 export * from './shop';
 export * from './quests';
+export * from './achievements';

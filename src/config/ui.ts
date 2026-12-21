@@ -97,12 +97,22 @@ export const UI = {
   /** Görevler ekranı: üstte günlük seri (7 gün), altında bugünün 3 görevi */
   quests: {
     dim: 0.9, titleY: 150, streakLabelY: 240, streakY: 352, daySpacing: 92, daySize: 78, dayNumberY: -62,
-    dayLabelSize: 22, dayRewardSize: 30, streakButtonY: 485, streakNoteSize: 27,
+    dayLabelSize: 22, dayRewardSize: 22, dayRewardGap: 3,
+    /** Gün rozetleri (Codex, ui/streak/*.svg): 156×156 çizimde rozet 128 px, oyunda 78 px görünsün diye 95 px gösterilir */
+    dayArt: ['day', 'dayToday', 'dayClaimed', 'daySpecial'], dayArtSize: 95, dayArtPx: 156, streakButtonY: 485, streakNoteSize: 27,
     listLabelY: 610, listY: 705, rowGap: 142, rowWidth: 640, rowHeight: 130, pad: 34, textY: -22, textSize: 30,
     barY: 28, barWidth: 380, barHeight: 16, barRadius: 8, countGap: 16, countSize: 24,
     claimWidth: 132, claimHeight: 64, claimSize: 30, rewardIcon: 34, rewardGap: 8,
     noteY: 1092, doneY: 1180, popRise: 70, popHold: 900, gemLine: 20,
     rescueY: 462, rescueWidth: 400, rescueNoteY: 410, skipY: 528,
+  },
+  /** Başarımlar ekranı: 11 satır, sağda bronz/gümüş/altın madalyalar */
+  achievements: {
+    dim: 0.92, titleY: 130, listY: 230, rowGap: 82, rowWidth: 660, rowHeight: 74, pad: 28,
+    nameY: -14, nameSize: 26, infoY: 17, infoSize: 20,
+    medal: 36, medalGap: 46, shine: 0.55, lockedAlpha: 0.45, pulse: 1.15, pulseTime: 500,
+    claimWidth: 128, claimHeight: 50, claimSize: 24, claimIcon: 26, claimIconGap: 6, claimGap: 14,
+    doneY: 1185, popRise: 60, popHold: 800,
   },
   settings: { dim: 0.85, titleY: 380, listY: 540, rowGap: 124, rowWidth: 600, rowHeight: 100, pad: 40, iconX: 62, icon: 52, labelX: 112, doneY: 900 },
   /** Duraklatma ekranı ve devam ederken 3-2-1 geri sayımı (ms). */

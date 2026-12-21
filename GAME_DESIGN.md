@@ -181,11 +181,14 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 ### v0.5 — Geri dönme sebepleri ve içerik (karar: 21.12.2026)
 - [x] Ana menü düzeni A: büyük "Oyna", altında eşit ikon düğmeleri (Sonsuz, Mağaza, Görevler, Sıralama); ayarlar sağ üstte. Görevler ve Sıralama hazır olana kadar soluk, dokununca "Yakında". Sonsuz ve Görevler simgeleri geçici çizim (`src/ui/MenuDock.ts`, `UI.menu.dock*`)
 - [x] Günlük görevler: her gün 3 görev (kolay/orta/zor, tarihle seçilir, herkese aynı), yıldız ödülü; menüde sarı nokta alınacak ödülü gösterir (`config/quests.ts`, `systems/quests.ts`, `QuestsScene`)
-- [x] Günlük seri: art arda girilen günlerde 5→60 yıldız; bir gün kaçarsa 1. güne döner, 7. günden sonra başa sarar
+- [x] Günlük seri: art arda girilen günlerde 5→60 yıldız; bir gün kaçarsa 1. güne döner, 7. günden sonra başa sarar Gün rozetleri Codex çizimi (`public/ui/streak/`: gelmemiş, bugün, alınmış, 7. gün)
 - [ ] 7. gün özel ödülü (seriye özel şapka; çizim gerekiyor)
 - [x] Elmas (ikinci para): zor görevler +2 elmas verir; nadir ürün (Altın renk, 8), yıldıza çevirme (1 → 20) ve seriyi kurtarma (3) için harcanır. Bakiye menüde ve mağazada. Simge geçici çizim (`src/ui/gem.ts`, `GEMS`)
 - [ ] Elmas: gerçek simge çizimi (Codex) ve daha fazla nadir ürün
 - [ ] Elmas: gerçek parayla satın alma (App Store uygulama içi satın alma; Capacitor eklentisi gerekir)
+- [x] Açılış ekranı: görseller yüklenirken oyun simgesi ve ilerleme çubuğu (`index.html` #splash, `BootScene`)
+- [x] Başarımlar: 11 başarım (ilerleme, beceri, biriktirme, koleksiyon), her birinde bronz/gümüş/altın; kademeler 1/2/4 elmas verir. Menüde Sıralama'nın yerinde kupa düğmesi, alınacak ödül varsa sarı nokta (`config/achievements.ts`, `systems/achievements.ts`, `AchievementsScene`). Madalyalar geçici çizim
+- [ ] Başarımları Game Center başarımlarına bağla
 - [ ] Game Center: sonsuz rekor, toplam yıldız ve günün koşusu sıralamaları (iOS)
 - [ ] Kendi sunucumuzla sıralama (web + iOS ortak; takma ad, hile önlemi, gizlilik metni)
 - [ ] Günün koşusu: herkese aynı tohum, tek deneme, ayrı sıralama
@@ -223,7 +226,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 ### Arayüz
 - **Giriş (ilk açılış):** Robotun gemisi yıldız izi bırakarak mağaraya çakılır, yıldız parçaları etrafa saçılır, robot gemiden fırlar: "Eyvah! Yıldızlarım dağıldı!" (~4 sn). Dokununca geçilir. Bir kez oynar; sonraki açılışlarda logo düşer, robot büyüyerek belirir, düğme aşağıdan gelir. Hareketi azaltma tercihi açıksa ikisi de oynamaz. Ayarlar `UI.intro`, `UI.menuEntrance`.
 - Ana menüde robot havada süzülür, kafası yana yatık, sağ üstteki yıldıza uzanır (`public/ui/menuPilot.svg`; şapkalar `HATS.menuHead` ile bu kafaya oturur). Giyilen renk ve şapka bu pozda da görünür. Hareketi azaltma açıkken robot sabit durur.
-- Menüde ışıklı mağara, robot ve oyun logosu yer alır. Turuncu "Oyna" düğmesi bölümlere götürür. Altında dört yuvarlak ikon düğmesi vardır: Sonsuz, Mağaza, Görevler, Sıralama. Sağ üstte elmas ve yıldız bakiyesi ile ayarlar (ses, titreşim) düğmesi bulunur. Açılır pencereler (Görevler, Ayarlar, Duraklatma) uzun ekranlarda oyun alanının dışındaki şeritleri de karartır.
+- Menüde ışıklı mağara, robot ve oyun logosu yer alır. Turuncu "Oyna" düğmesi bölümlere götürür. Altında yuvarlak ikon düğmeleri vardır: Sonsuz, Mağaza, Görevler, Başarımlar. Sağ üstte elmas ve yıldız bakiyesi ile ayarlar (ses, titreşim) düğmesi bulunur. Açılır pencereler (Görevler, Ayarlar, Duraklatma) uzun ekranlarda oyun alanının dışındaki şeritleri de karartır.
 - Koşu ekranının üstünde ve altında koyu lacivert zemin üzerinde krem renkli yazılar bulunur. Soldaki yıldız turda toplanan yıldızları, ortadaki sayı skoru, sağdaki kupa rekoru gösterir. En sağdaki yuvarlak düğme koşuyu duraklatır. Alt panelde bölge ya da bölüm adı, ince turkuaz bir ilerleme çubuğu ve altında sıradaki hedef yazar: bölümde "Kapıya %60", sonsuz modda "Sonraki: Kristal Mağara · 320 puan". Sıradaki bölge henüz açılmadıysa "Sonraki: Kristal Mağara · bölümlerde açılır" yazar ve çubuk boş kalır.
 - **Görevler:** Menüdeki Görevler düğmesi açar. Üstte 7 günlük seri: her gün bir kez "Al" ile 5, 10, 15, 20, 25, 30, 60 yıldız; gün kaçırılırsa 1. güne döner. Altında bugünün 3 görevi (kolay, orta, zor): metin, ilerleme çubuğu ve ödül. Biten görevde sarı "Al" düğmesi çıkar. Görevler cihazın yerel gece yarısında yenilenir ve tarihle seçildiği için herkese aynıdır. Sayılanlar: çevirme, havada çevirme, toplam yıldız, tek koşuda yıldız, sonsuz skoru, bitirilen bölüm, 3 yıldızlı bölüm, koşu. Geliştirici hilesiyle oynanan koşular sayılmaz. Zor görev yıldıza ek 2 elmas verir. Tam bir gün kaçırılırsa seri 3 elmasla kurtarılabilir ya da kurtarmadan 1. günden alınır.
 - Tur bitince skor, yıldız sayısı ve rekor birlikte gösterilir. “Tekrar” aynı bölgede başlar. “Ana menü” başlangıç ekranına döner.

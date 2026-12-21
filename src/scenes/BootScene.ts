@@ -14,10 +14,15 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
+    // Açılış ekranındaki çubuk yükleme ilerlemesini gösterir.
+    const splash = document.getElementById('splash');
+    this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => splash?.style.setProperty('--load', String(value)));
     // Robot dokuları giyilen renkle create() içinde üretilir.
     preloadOutfits(this);
     for (const key of SCENERY.artwork) this.load.svg(key, `ui/run/${key}.svg`);
     for (const key of UI.artwork) this.load.svg(key, `ui/${key}.svg`);
+    const q = UI.quests;
+    for (const key of q.dayArt) this.load.svg(`streak-${key}`, `ui/streak/${key}.svg`, { width: q.dayArtPx, height: q.dayArtPx });
   }
 
   create() {
@@ -49,6 +54,7 @@ export class BootScene extends Phaser.Scene {
     this.makeBands();
     this.makeDots();
     this.makePowers();
+    hideSplash();
     // Geliştirici modu: ?dev&level=... ya da ?dev&endless menüyü atlar.
     if (DEV_MODE?.levelId || DEV_MODE?.endless) {
       this.scene.start('Game', { levelId: DEV_MODE.levelId });
@@ -142,4 +148,12 @@ export class BootScene extends Phaser.Scene {
       g.destroy();
     }
   }
+}
+
+/** Açılış ekranını yavaşça gizler ve kaldırır. */
+function hideSplash() {
+  const splash = document.getElementById('splash');
+  if (!splash) return;
+  splash.classList.add('done');
+  splash.addEventListener('transitionend', () => splash.remove(), { once: true });
 }

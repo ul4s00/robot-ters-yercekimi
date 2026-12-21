@@ -25,6 +25,7 @@ src/
     modes.ts              bölümlü ve sonsuz mod
     shop.ts               mağaza ürünleri, fiyatlar, hoş geldin yıldızı, elmas (GEMS)
     quests.ts             günlük görev havuzu ve seri ödülleri
+    achievements.ts       başarım listesi, kademe eşikleri ve elmas ödülleri
     ui.ts                 arayüz yerleşimi
   scenes/
     BootScene.ts          Görselleri üretir/yükler, sonra Menu'ye geçer
@@ -36,6 +37,7 @@ src/
     ShopScene.ts          Yıldız mağazası: şapka/renk al, giy, çıkar
     SettingsScene.ts      Ayarlar: ses, titreşim
     QuestsScene.ts        Görevler: günlük seri ve bugünün 3 görevi
+    AchievementsScene.ts  Başarımlar: 11 başarım, bronz/gümüş/altın madalya, elmas ödülü
     LevelCompleteScene.ts Bölüm sonu ekranı (yıldız derecesi)
     MapScene.ts           Bölüm seçme: kaydırılabilir yol haritası
   objects/
@@ -58,7 +60,8 @@ src/
     collect.ts            Koşuda yıldız ve güçlendirme toplama
     hits.ts               Engel çarpışması (kalkan engeli kırar)
     quests.ts             Günlük görevler ve seri: bugünün görevleri, ilerleme, ödül (ty-quests, ty-streak)
-    QuestTracker.ts       Koşudan görev ilerlemesi taşır
+    QuestTracker.ts       Koşudan görev ve başarım ilerlemesi taşır
+    achievements.ts       Başarım sayaçları ve ödülleri (ty-stats, ty-achievements)
     Tutorial.ts           Öğretici: ilk bölümde ağır çekim, ilk görülen şeylere ipucu
     outfit.ts             Robot dokularını giyilen renkle üretir, şapka/mağaza çizimlerini yükler
     dev.ts                Geliştirici modu: ?dev adres seçenekleri (yalnızca npm run dev)

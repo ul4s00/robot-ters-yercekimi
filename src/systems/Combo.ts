@@ -54,6 +54,7 @@ export class Combo {
     const points = COMBO.points * this.count;
     this.bonus += points;
     sfx.near(this.count);
+    this.scene.events.emit('nearMiss', this.count);
     this.popup(this.count > 1 ? `Yakın! +${points}  x${this.count}` : `Yakın! +${points}`, px, py, COLORS.cyan);
   }
 
