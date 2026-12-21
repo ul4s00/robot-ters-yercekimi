@@ -24,11 +24,11 @@ export class MenuScene extends Phaser.Scene {
     const center = GAME_W / 2;
     const title = this.add.image(center, m.titleY, 'title');
     const orbit = this.add.image(center, m.orbitY, 'orbit');
-    const pilot = this.add.image(center, m.orbitY, 'pilot').setScale(m.pilotScale).setAngle(UI.pilotAngle);
+    const pilot = this.add.image(center, m.orbitY, 'menuPilot').setScale(m.pilotScale).setAngle(m.pilotAngle);
     wearHat(this, pilot);
     if (!reducedMotion()) {
       this.tweens.add({
-        targets: pilot, y: m.orbitY - m.drift, angle: UI.pilotAngle - m.tilt, duration: m.duration,
+        targets: pilot, y: m.orbitY - m.drift, angle: m.pilotAngle - m.tilt, duration: m.duration,
         ease: 'Sine.InOut', yoyo: true, repeat: -1,
       });
     }

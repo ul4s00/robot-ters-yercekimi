@@ -193,7 +193,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 ## Görsel stil
 - Kumora’da tavan ve zemin, altın kenarlı ince kumtaşı şeritleridir. Turkuaz mağarada hilal bir kaya kemerinin içinden görünür. Öndeki iki kaya katmanı farklı hızlarda kayar. Robot yüzeyde koşarken arkasında kısa bir toz izi bırakır. Hareketi azaltma tercihi açıksa toz görünmez. Çizimler `public/ui/run/`, ayarlar `src/config/scenery.ts` içindedir.
 - Koşu ekranında robot 120×144 piksel çizilir. Botlar zemine ve tavana hizalanır. Çarpışma merkezi, yarıçap ve hayalet kayıtları fizik koordinatlarını kullanır.
-- Minik robotun köşeli krem kaskı, kırmızı anteni ve koyu vizöründe iki turkuaz gözü vardır. Zeminde ve tavanda robot 12 karelik bir döngüyle koşar. Oyun hızlandıkça adımları sıklaşır (`public/ui/run.svg`). Havada ve menüde sabit poz gösterilir (`public/ui/pilot.svg`).
+- Minik robotun köşeli krem kaskı, kırmızı anteni ve koyu vizöründe iki turkuaz gözü vardır. Zeminde ve tavanda robot 12 karelik bir döngüyle koşar. Oyun hızlandıkça adımları sıklaşır (`public/ui/run.svg`). Havada sabit poz gösterilir (`public/ui/pilot.svg`).
 - Yenilgide robot yere oturup avuçlarını açar. Bölümün en az %90’ına ulaşmışsa başını tutar. “Tekrar” ile süren her üçüncü yenilgide ise sırtüstü kalır. Bölümü bitirmek, rekor kırmak veya koşudan çıkmak sayacı sıfırlar.
 - Bölümü bitirince robot el sallayarak zıplamayı sürdürür. Üç yıldızda bir takla atıp kollarını havada tutar. Bölümde veya sonsuz modda yeni rekor diğer tepkilerin önüne geçer ve robot kupayla poz verir. Hareketi azaltma açıksa her tepkinin sabit pozu gösterilir (`public/ui/results/`).
 - Tehlikeli olan her şey **kırmızı**. Toplanabilir olan her şey **sarı**. Bu kural bozulmasın.
@@ -201,6 +201,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 
 ### Arayüz
 - **Giriş (ilk açılış):** Robotun gemisi yıldız izi bırakarak mağaraya çakılır, yıldız parçaları etrafa saçılır, robot gemiden fırlar: "Eyvah! Yıldızlarım dağıldı!" (~4 sn). Dokununca geçilir. Bir kez oynar; sonraki açılışlarda logo düşer, robot büyüyerek belirir, düğme aşağıdan gelir. Hareketi azaltma tercihi açıksa ikisi de oynamaz. Ayarlar `UI.intro`, `UI.menuEntrance`.
+- Ana menüde robot bir dizini çekip sağ üstteki yıldıza uzanır. Giyilen renk ve şapka bu pozda da görünür. Hareketi azaltma açıkken robot sabit durur.
 - Menüde ışıklı mağara, robot ve oyun logosu yer alır. Turuncu düğme oyunu başlatır. Sağ üstteki hoparlör ses efektlerini açıp kapatır.
 - Koşu ekranının üstünde ve altında koyu lacivert zemin üzerinde krem renkli yazılar bulunur. Soldaki yıldız turda toplanan yıldızları, ortadaki sayı skoru, sağdaki kupa rekoru gösterir. En sağdaki yuvarlak düğme koşuyu duraklatır. Alt panelde bölge ya da bölüm adı, ince turkuaz bir ilerleme çubuğu ve altında sıradaki hedef yazar: bölümde "Kapıya %60", sonsuz modda "Sonraki: Kristal Mağara · 320 puan". Sıradaki bölge henüz açılmadıysa "Sonraki: Kristal Mağara · bölümlerde açılır" yazar ve çubuk boş kalır.
 - Tur bitince skor, yıldız sayısı ve rekor birlikte gösterilir. “Tekrar” aynı bölgede başlar. “Ana menü” başlangıç ekranına döner.

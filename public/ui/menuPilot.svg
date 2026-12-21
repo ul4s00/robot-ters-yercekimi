@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="480" viewBox="-20 0 120 96">
+  <title>Yıldıza uzanan robot</title>
+  <defs>
+    <linearGradient id="ivory" x2=".16" y2="1">
+      <stop stop-color="#fffef3" />
+      <stop offset=".76" stop-color="#ffefcf" />
+      <stop offset="1" stop-color="#b9d3cf" />
+    </linearGradient>
+    <linearGradient id="screen" x2=".3" y2="1">
+      <stop stop-color="#17344d" />
+      <stop offset="1" stop-color="#041229" />
+    </linearGradient>
+  </defs>
+  <g stroke="#051a2f" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 66Q30 74 17 80M45 68L53 73 58 69" fill="none" stroke-width="8"/>
+    <path d="M36 66Q30 74 17 80M45 68L53 73 58 69" fill="none" stroke="#42627a" stroke-width="4"/>
+    <g transform="rotate(38 14 82)">
+      <rect x="7" y="74" width="15" height="18" rx="5" fill="url(#ivory)"/>
+      <path d="M10 88H19" stroke="#ff9d2e" stroke-width="4"/>
+    </g>
+    <g transform="rotate(33 58 72)">
+      <rect x="50" y="64" width="16" height="17" rx="5" fill="url(#ivory)"/>
+      <path d="M52 78H63" stroke="#ff9d2e" stroke-width="4"/>
+    </g>
+    <path d="M25 54L34 72H50L56 54" fill="#3a536e" />
+    <path d="M34 61H51L47 69H37Z" fill="#ffad38" />
+    <path d="M40 64H45" stroke="#fff4bf" />
+    <path d="M33 59Q21 65 7 65M53 60Q67 58 81 47" fill="none" stroke-width="8"/>
+    <path d="M33 59Q21 65 7 65M53 60Q67 58 81 47" fill="none" stroke="#45667c" stroke-width="4.4"/>
+    <path d="M9 60Q14 62 12 68Q10 72 7 70Q2 73-3 70Q-6 66-2 63Q1 60 9 60Z" fill="url(#ivory)"/>
+    <path d="M77 48Q76 44 80 39Q82 36 84 38Q86 39 84 43L89 40Q94 38 95 42Q96 46 89 51Q84 55 80 52Z" fill="url(#ivory)"/>
+    <g transform="rotate(5 42 37)">
+      <path d="M33 24L26 11" stroke-width="5" />
+      <path d="M33 24L26 11" stroke="#fff3d4" />
+      <circle cx="25" cy="10" r="5.3" fill="#ff504a" />
+      <circle cx="23.5" cy="8" r="1.6" fill="white" stroke="none" />
+      <rect x="11" y="19" width="58" height="41" rx="11" fill="#8eabb4" />
+      <rect x="18" y="19" width="51" height="41" rx="10" fill="url(#ivory)" stroke-width="1.4" />
+      <path d="M26 23H46" stroke="white" />
+      <rect x="8" y="31" width="10" height="17" rx="4" fill="#ff9932" />
+      <path d="M12 36V42" stroke="#ffe792" />
+      <rect x="24" y="26" width="42" height="28" rx="8" fill="url(#screen)" stroke-width="1.5" />
+      <path d="M27 36Q27 29 33 29H44L35 36Z" fill="#477087" stroke="none" opacity=".56" />
+      <path d="M41 33V41M58 33V41" stroke="#62ffe6" stroke-width="6.4" />
+      <path d="M41 32.5V34M58 32.5V34" stroke="#e4fffd" stroke-width="3.5" />
+    </g>
+  </g>
+</svg>

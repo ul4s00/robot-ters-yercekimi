@@ -6,13 +6,15 @@ import { worn } from './shop';
 const ROBOT_ART = [
   { key: 'robot', text: 'robotSvg', size: () => PLAYER.spriteSize },
   { key: 'robotRun', text: 'robotRunSvg', size: () => ({ width: PLAYER.spriteSize.width * PLAYER.run.frames, height: PLAYER.spriteSize.height }) },
-  // Menü, giriş ve sonuç ekranlarındaki büyük duruş
+  { key: 'menuPilot', text: 'menuPilotSvg', size: () => ({ width: UI.menu.pilotWidth, height: HATS.baseHeight }) },
+  // Giriş ve sonuç ekranlarındaki büyük duruş
   { key: 'pilot', text: 'robotSvg', size: () => ({ width: HATS.baseWidth, height: HATS.baseHeight }) },
 ] as const;
 
 /** BootScene.preload içinde: robot SVG metinleri ve şapka çizimleri. */
 export function preloadOutfits(scene: Phaser.Scene) {
   scene.load.text('robotSvg', 'ui/pilot.svg');
+  scene.load.text('menuPilotSvg', 'ui/menuPilot.svg');
   scene.load.text('robotRunSvg', 'ui/run.svg');
   // Mağaza ekranının parçaları: anahtar 'shop-<ad>'
   for (const name of UI.shop.art) scene.load.svg(`shop-${name}`, `ui/shop/${name}.svg`);
