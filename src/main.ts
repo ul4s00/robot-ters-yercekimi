@@ -1,4 +1,11 @@
 import Phaser from 'phaser';
+// Rubik uygulamanın içinde (internetsiz de çalışsın); Türkçe harfler latin-ext'te.
+import '@fontsource/rubik/latin-500.css';
+import '@fontsource/rubik/latin-ext-500.css';
+import '@fontsource/rubik/latin-800.css';
+import '@fontsource/rubik/latin-ext-800.css';
+import { restoreSave } from './utils/persist';
+import { sfx } from './utils/sfx';
 import { GAME_H, GAME_W } from './config';
 import { migrateSave } from './utils/wallet';
 import { BootScene } from './scenes/BootScene';
@@ -14,6 +21,8 @@ import { ShopScene } from './scenes/ShopScene';
 import { SettingsScene } from './scenes/SettingsScene';
 
 async function start() {
+  await restoreSave();
+  sfx.reload();
   migrateSave();
   // Metinler doğru fontla çizilsin diye fontu bekle (en fazla 1.5 sn).
   try {

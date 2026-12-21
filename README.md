@@ -83,3 +83,12 @@ Oyun, `ul4s00/salvastudio` deposunun (GitHub Pages, `main`) içinde `tersyerceki
 
 Yeni sürümde `public/sw.js` içindeki `CACHE` adını artırmak (ör. `ty-v2`) eski önbelleği temizler.
 PWA: `public/manifest.webmanifest`, simgeler `public/icons/`, paylaşım görseli `public/og.jpg` (kaynakları `designs/approved/app/`).
+
+## iOS uygulaması (Capacitor)
+- Paket kimliği `co.salvastudio.tersyercekimi`, yalnızca iPhone, dikey, tam ekran. Ayarlar `capacitor.config.ts` ve `ios/App/App/Info.plist`.
+- Güncel oyunu uygulamaya almak: `npm run build && npx cap sync ios`, ardından `npx cap open ios` ve Xcode'da ▶.
+- Capacitor 8 kullanılıyor (9, Node 24 istiyor).
+- Font: Rubik `@fontsource/rubik` paketinden uygulamaya gömülü (internet gerekmez).
+- Titreşim: uygulamada `@capacitor/haptics` (iOS web titreşimini desteklemez), tarayıcıda `navigator.vibrate` — ikisi de `utils/sfx.ts` içinde.
+- Kayıt: oyun localStorage'dan okur; uygulamada her yazma `@capacitor/preferences`'a da yansır ve açılışta eksikler geri yüklenir (`utils/persist.ts`). Yeni kayıt anahtarı `ty-` ile başlamalı.
+- Simge `ios/App/App/Assets.xcassets/AppIcon.appiconset` (1024, saydamlıksız); açılış ekranı `Splash.imageset` + `LaunchScreen.storyboard`.

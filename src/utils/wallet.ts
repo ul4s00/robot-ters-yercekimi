@@ -3,6 +3,7 @@
 
 import { SHOP, SHOP_SLOTS, ShopSlot } from '../config';
 import { getProgress } from './storage';
+import { mirror } from './persist';
 
 const VERSION_KEY = 'ty-save-version';
 const WALLET_KEY = 'ty-wallet';
@@ -26,6 +27,7 @@ function write(key: string, value: string): void {
   session.set(key, value);
   try {
     localStorage.setItem(key, value);
+    mirror(key, value);
     session.delete(key);
   } catch {
     /* Oturumda saklanır. */

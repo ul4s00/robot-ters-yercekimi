@@ -1,5 +1,13 @@
 // localStorage bazı tarayıcılarda (gizli mod, iframe) hata fırlatabilir; her zaman try/catch.
 
+import { mirror } from './persist';
+
+/** localStorage'a yazar; uygulamada kalıcı yerel depoya da yansıtır. Hata fırlatabilir (çağıran yakalar). */
+function save(key: string, value: string): void {
+  localStorage.setItem(key, value);
+  mirror(key, value);
+}
+
 const BEST_KEY = 'ty-best';
 
 export function getBest(): number {
@@ -12,7 +20,7 @@ export function getBest(): number {
 
 export function setBest(score: number): void {
   try {
-    localStorage.setItem(BEST_KEY, String(score));
+    save(BEST_KEY, String(score));
   } catch {
     /* yoksay */
   }
@@ -30,7 +38,7 @@ export function getMuted(): boolean {
 
 export function setMuted(muted: boolean): void {
   try {
-    localStorage.setItem(MUTED_KEY, muted ? '1' : '0');
+    save(MUTED_KEY, muted ? '1' : '0');
   } catch {
     /* Tercih bu oturumda geçerli kalır. */
   }
@@ -49,7 +57,7 @@ export function getVibration(): boolean {
 
 export function setVibration(on: boolean): void {
   try {
-    localStorage.setItem(VIBRATION_KEY, on ? '1' : '0');
+    save(VIBRATION_KEY, on ? '1' : '0');
   } catch {
     /* Tercih bu oturumda geçerli kalır. */
   }
@@ -71,7 +79,7 @@ export function markTipSeen(id: string): void {
   const seen = getSeenTips();
   seen.add(id);
   try {
-    localStorage.setItem(TIPS_KEY, JSON.stringify([...seen]));
+    save(TIPS_KEY, JSON.stringify([...seen]));
   } catch {
     /* İpucu bir sonraki açılışta yeniden görünebilir. */
   }
@@ -90,7 +98,7 @@ export function getIntroSeen(): boolean {
 
 export function setIntroSeen(): void {
   try {
-    localStorage.setItem(INTRO_KEY, '1');
+    save(INTRO_KEY, '1');
   } catch {
     /* Bir sonraki açılışta giriş yeniden oynar. */
   }
@@ -132,7 +140,7 @@ export function saveLevelResult(id: string, stars: number, score: number): Level
   const before = progress[id];
   progress[id] = { stars: Math.max(stars, before?.stars ?? 0), best: Math.max(score, before?.best ?? 0) };
   try {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    save(PROGRESS_KEY, JSON.stringify(progress));
     sessionProgress = undefined;
   } catch {
     sessionProgress = progress;
@@ -154,7 +162,7 @@ export function getGhost(levelId: string): number[] | undefined {
 
 export function saveGhost(levelId: string, recording: number[]): void {
   try {
-    localStorage.setItem(GHOST_PREFIX + levelId, JSON.stringify(recording));
+    save(GHOST_PREFIX + levelId, JSON.stringify(recording));
   } catch {
     /* Depolama doluysa hayalet kaydedilmez. */
   }

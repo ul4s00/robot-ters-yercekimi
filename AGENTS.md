@@ -5,13 +5,14 @@ Bu dosya Claude, GPT, Antigravity (Gemini) ve diğer kod asistanları içindir.
 
 ## Proje
 Mobil web oyunu "Ters Yerçekimi". Tek dokunuşla yerçekimi çevrilen sonsuz koşu oyunu.
-Teknoloji: **Phaser 3.90 + TypeScript (strict) + Vite 7**. İleride Capacitor ile mobil uygulamaya paketlenecek.
+Teknoloji: **Phaser 3.90 + TypeScript (strict) + Vite 7**. iOS uygulaması Capacitor 8 ile paketlenir (`ios/`, paket kimliği `co.salvastudio.tersyercekimi`).
 
 ## Komutlar
 - `npm install` — bağımlılıklar
 - `npm run dev` — geliştirme sunucusu (telefondan aynı Wi-Fi'de `http://<bilgisayar-ip>:5173`)
 - `npm run typecheck` — tip kontrolü (**her değişiklikten sonra çalıştır, hata kalmamalı**)
 - `npm run build` — üretim derlemesi `dist/` klasörüne
+- `npm run build && npx cap sync ios` — derlemeyi iOS uygulamasına kopyalar; sonra `npx cap open ios` ile Xcode'da çalıştır (Capacitor 8, `capacitor.config.ts`, Xcode projesi `ios/`)
 - Geliştirici modu: `npm run dev` açıkken adrese `?dev` ekle (ör. `?dev&level=ice-1&pattern=saw&god&box`). Seçenekler ve tuşlar README'de ve `src/systems/dev.ts` başında. Yeni mekaniği tarayıcıda bununla dene. Zorluk değişince `?dev&bot=all&react=0.18` (hepsi bitmeli) ve `react=0.3` ile ölç.
 
 ## Klasör yapısı
@@ -65,6 +66,7 @@ src/
   utils/
     sfx.ts                WebAudio ses efektleri + titreşim
     storage.ts            localStorage (rekor, ses, titreşim, ilerleme) — her zaman try/catch
+    persist.ts            Uygulamada kayıtların kalıcı kopyası (Capacitor Preferences): açılışta geri yükler, her yazmayı yansıtır
     wallet.ts             Yıldız cüzdanı, satın alınan/giyilen ürünler, kayıt sürümü (migrateSave)
 ```
 

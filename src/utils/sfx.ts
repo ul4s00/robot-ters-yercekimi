@@ -2,7 +2,11 @@
 // İleride gerçek ses dosyalarına geçilirse (public/audio) bu modülün arayüzü aynı kalabilir.
 
 import { SFX } from '../config';
+import { Capacitor } from '@capacitor/core';
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { getMuted, getVibration, setMuted, setVibration } from './storage';
+
+const native = Capacitor.isNativePlatform();
 
 let muted = getMuted();
 let vibration = getVibration();
@@ -40,6 +44,11 @@ function beep(freq: number, dur: number, type: OscillatorType = 'square', vol = 
 
 export function vibrate(ms: number) {
   if (!vibration) return;
+  // iOS'ta web titreşimi yok: uygulamada yerel dokunsal geri bildirim (uzun titreşim = güçlü darbe).
+  if (native) {
+    void Haptics.impact({ style: ms >= SFX.death ? ImpactStyle.Heavy : ImpactStyle.Medium }).catch(() => undefined);
+    return;
+  }
   try {
     navigator.vibrate?.(ms);
   } catch {
@@ -48,6 +57,11 @@ export function vibrate(ms: number) {
 }
 
 export const sfx = {
+  /** Kayıtlar geri yüklendikten sonra ses/titreşim ayarını yeniden okur. */
+  reload() {
+    muted = getMuted();
+    vibration = getVibration();
+  },
   get muted() {
     return muted;
   },
