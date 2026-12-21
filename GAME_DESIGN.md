@@ -186,7 +186,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [x] Elmas (ikinci para): zor görevler +2 elmas verir; nadir ürün (Altın renk, 8), yıldıza çevirme (1 → 20) ve seriyi kurtarma (3) için harcanır. Bakiye menüde ve mağazada. Simge geçici çizim (`src/ui/gem.ts`, `GEMS`)
 - [ ] Elmas: gerçek simge çizimi (Codex) ve daha fazla nadir ürün
 - [ ] Elmas: gerçek parayla satın alma (App Store uygulama içi satın alma; Capacitor eklentisi gerekir)
-- [x] Açılış ekranı: görseller yüklenirken oyun simgesi ve ilerleme çubuğu (`index.html` #splash, `BootScene`)
+- [x] Açılış ekranı (Codex): iOS açılış resmi ve yükleme ekranı aynı kompozisyon (robot + logo); yüklenirken altında sarı ilerleme çubuğu (`public/ui/loading/`, `index.html` #splash, `Splash.imageset`, `BootScene`)
 - [x] Başarımlar: 11 başarım (ilerleme, beceri, biriktirme, koleksiyon), her birinde bronz/gümüş/altın; kademeler 1/2/4 elmas verir. Menüde Sıralama'nın yerinde kupa düğmesi, alınacak ödül varsa sarı nokta (`config/achievements.ts`, `systems/achievements.ts`, `AchievementsScene`). Madalyalar geçici çizim
 - [ ] Başarımları Game Center başarımlarına bağla
 - [ ] Game Center: sonsuz rekor, toplam yıldız ve günün koşusu sıralamaları (iOS)

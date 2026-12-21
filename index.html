@@ -35,21 +35,22 @@
       #game.running { background: #022135; box-shadow: none; }
       /* Açılır pencere: oyun alanı dışındaki şeritler de kararır (overlayDim, UI.ink). */
       #game.dimmed { box-shadow: inset 0 0 0 100vmax rgb(6 27 50 / var(--dim, 0.85)); }
-      /* Açılış: oyun görselleri yüklenirken simge ve ilerleme çubuğu (BootScene kaldırır). */
-      #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 34px; background: #022135; transition: opacity .35s; z-index: 1; }
-      #splash img { width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 10px 30px #0008; animation: bob 1.4s ease-in-out infinite alternate; }
-      #splash div { width: 180px; height: 10px; border-radius: 5px; background: #0b3f52; overflow: hidden; }
-      #splash div::after { content: ''; display: block; height: 100%; width: calc(var(--load, 0) * 100%);
-        background: #ffd84d; border-radius: 5px; transition: width .2s; }
+      /* Açılış: oyun görselleri yüklenirken robot, logo ve ilerleme çubuğu (Codex, ui/loading/; BootScene kaldırır).
+         Görsel iOS açılış resmiyle (ios/.../Splash.imageset, @3x 2732 px = 910 pt) aynı boyda ve tam ortada:
+         splash.svg'nin 600 birimi açılış resminde 589 px = 196 pt eder. */
+      #splash { position: fixed; inset: 0; background: #022135; transition: opacity .35s; z-index: 1; }
+      #splash img { position: absolute; left: 50%; top: 50%; width: 196px; height: 196px; margin: -98px 0 0 -98px; }
+      #splash div { position: absolute; left: 50%; top: calc(50% + 118px); width: 180px; height: 18px; margin-left: -90px;
+        background: url('ui/loading/loadbar.svg') center / 100% 100% no-repeat; }
+      /* Çerçevenin iç boşluğu (400×40 çizimde 382×22, kenardan 9 birim) sarıyla dolar. */
+      #splash div::after { content: ''; position: absolute; left: 4px; top: 4px; height: 10px; border-radius: 5px;
+        width: calc((100% - 8px) * var(--load, 0)); background: #ffd84d; transition: width .2s; }
       #splash.done { opacity: 0; pointer-events: none; }
-      @keyframes bob { to { transform: translateY(-10px); } }
-      @media (prefers-reduced-motion: reduce) { #splash img { animation: none; } }
     </style>
   </head>
   <body>
     <div id="game"></div>
-    <div id="splash" aria-label="Yükleniyor"><img src="icons/icon-192.png" alt="" /><div></div></div>
+    <div id="splash" aria-label="Yükleniyor"><img src="ui/loading/splash.svg" alt="" /><div></div></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
