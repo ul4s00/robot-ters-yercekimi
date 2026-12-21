@@ -18,7 +18,7 @@ export const UI = {
     top: 90, inset: 42, recordWidth: 228, recordHeight: 84, recordIcon: 56,
     recordOffset: 49, labelOffset: 85, labelSize: 24, recordGap: 16, maxValueWidth: 128,
     titleY: 317, orbitY: 678, playY: 978, endlessY: 1112, tipY: 1206, tipX: 33, tap: 46,
-    pilotScale: 0.85, drift: 10, duration: 1650, tilt: 4,
+    pilotScale: 1, pilotAngle: 0, pilotWidth: 600, drift: 8, duration: 1850, tilt: 2,
     /** Sağ üst: ayarlar düğmesi ve yıldız bakiyesi */
     walletWidth: 180, walletGap: 18, walletIconOffset: 42, walletIcon: 48, walletPad: 24,
     /** Sonsuz mod ve Mağaza bağlantıları yan yana */

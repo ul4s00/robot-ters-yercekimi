@@ -19,19 +19,35 @@ export class Hat extends Phaser.GameObjects.Image {
   follow() {
     const t = this.target;
     // Konumlar duruş çiziminin genişliğine göre; koşu karesi aynı çizimin beşte biri ölçeğinde.
-    const unit = t.width / HATS.baseWidth;
+    const menu = t.texture.key === 'menuPilot';
+    const unit = menu ? t.height / HATS.baseHeight : t.width / HATS.baseWidth;
     const frame = t.texture.key === 'robotRun' ? Number(t.frame.name) : -1;
     const bob = frame >= 0 ? (HATS.runOffsets[frame] ?? 0) * (t.width / HATS.runWidth) : 0;
-    let lx = (this.fit.x - HATS.baseWidth / 2) * unit;
-    const ly = ((this.fit.y - HATS.baseHeight / 2) * unit + bob) * t.scaleY;
+    // Şapkanın çizimdeki yeri (px, çizimin merkezine göre); menü robotunda kafası yatık ve yeri farklı.
+    let fx = this.fit.x - HATS.baseWidth / 2;
+    let fy = this.fit.y - HATS.baseHeight / 2;
+    let size = this.fit.scale;
+    let tilt = this.fit.angle;
+    if (menu) {
+      const h = HATS.menuHead;
+      const a = Phaser.Math.DegToRad(h.angle);
+      const dx = (this.fit.x - h.from.x) * h.scale;
+      const dy = (this.fit.y - h.from.y) * h.scale;
+      fx = h.to.x + dx * Math.cos(a) - dy * Math.sin(a) - h.width / 2;
+      fy = h.to.y + dx * Math.sin(a) + dy * Math.cos(a) - HATS.baseHeight / 2;
+      size *= h.scale;
+      tilt += h.angle;
+    }
+    let lx = fx * unit;
+    const ly = (fy * unit + bob) * t.scaleY;
     if (t.flipX) lx = -lx;
     lx *= t.scaleX;
     const cos = Math.cos(t.rotation);
     const sin = Math.sin(t.rotation);
     this.setPosition(t.x + lx * cos - ly * sin, t.y + lx * sin + ly * cos)
-      .setRotation(t.rotation + Phaser.Math.DegToRad(this.fit.angle) * (t.flipX ? -1 : 1))
+      .setRotation(t.rotation + Phaser.Math.DegToRad(tilt) * (t.flipX ? -1 : 1))
       .setFlipX(t.flipX)
-      .setDisplaySize(HATS.width * this.fit.scale * unit * Math.abs(t.scaleX), HATS.height * this.fit.scale * unit * Math.abs(t.scaleY))
+      .setDisplaySize(HATS.width * size * unit * Math.abs(t.scaleX), HATS.height * size * unit * Math.abs(t.scaleY))
       .setVisible(t.visible)
       .setAlpha(t.alpha)
       .setDepth(t.depth);

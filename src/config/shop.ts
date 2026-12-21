@@ -64,6 +64,12 @@ export const HATS = {
     iceCrown: { x: 215.03, y: 12.78, scale: 2.18, angle: 0 },
   } as Record<string, HatFit>,
   runOffsets: [1, 4, 4, 1, -1, -1, 1, 4, 4, 1, -1, -1],
+  /**
+   * Menüdeki uçan robotun (menuPilot.svg, 600×480) kafası: şapka konumları pilot.svg kafasına göre
+   * yazıldığı için oradan buraya taşınır. from: pilot.svg yüz merkezi, to: menuPilot yüz merkezi (px),
+   * angle: iki kafa arasındaki eğim farkı (derece), scale: kafa boyu oranı.
+   */
+  menuHead: { from: { x: 216.4, y: 198.1 }, to: { x: 282, y: 178 }, angle: -21, scale: 0.8, width: 600 },
 };
 
 /** Gövde renkleri: pilot.svg ve run.svg içindeki boya kodu → yeni renk (Codex, colors.json). Vizör, gözler ve anten değişmez. */
