@@ -81,6 +81,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 | Bölüm haritası | 4 gezegen × 5 ada, üçüncü ada ters | `src/config/map.ts` |
 | Ses | Menüdeki Ayarlar'dan (sağ üstteki dişli) açılıp kapatılır. Tercih tarayıcıda saklanır. | `src/utils/sfx.ts`, `src/utils/storage.ts` |
 | Titreşim | Varsayılan açık; Ayarlar'dan kapatılır. Kapatılınca hiçbir yerde titreşmez. Tercih tarayıcıda saklanır. | `src/utils/sfx.ts`, `src/utils/storage.ts` |
+| Ayarlar alt bilgisi | Altta "Gizlilik politikası" bağlantısı (uygulamada Safari'de açılır) ve sürüm numarası. | `src/scenes/SettingsScene.ts`, `src/config/app.ts` |
 | Yıldız cüzdanı | Bölümde ya da sonsuz modda toplanan her yıldız koşu bitince cüzdana eklenir. Geliştirici hilesiyle oynanan koşu eklenmez. İlk açılışta (kayıt sürümü 0→1) bitirilmiş her bölüm için 10 hoş geldin yıldızı verilir. | `src/utils/wallet.ts`, `SHOP.welcomePerLevel` |
 | Mağaza | Menüdeki "Mağaza" bağlantısıyla açılır. Yıldızla şapka ve gövde rengi alınır; "Kendi rengi" kartı robotu ilk rengine döndürür; yalnızca görünüm değişir. Şapka robotun üstüne takılır (koşarken kaskla iner-kalkar, tavanda robotla döner). Renk, robot SVG'lerindeki boya kodları değiştirilip yeniden yüklenerek uygulanır. Her türden bir ürün giyilir, giyili ürüne dokununca çıkar. Mantar şapka ve buz tacı bedavadır ama Mantaros / Buzora bitmeden alınamaz. Fiyatlar 30–400 yıldız. Nadir ürünler elmasla alınır (şimdilik "Altın" renk, 8 elmas). Mağazanın sağında elmas bakiyesi ve "1 elmas → 20 yıldız" çevirme düğmesi var. | `src/config/shop.ts`, `src/systems/shop.ts`, `src/systems/outfit.ts`, `src/objects/Hat.ts`, `src/scenes/ShopScene.ts` |
 | Sonsuz modda devam | Çarpınca sonuç ekranında "Devam · 25" çıkar (cüzdanda yeterli yıldız varsa). Robot aynı yerden sürer, önündeki 700 px temizlenir, 2 sn korunur. Koşu başına bir kez. Yıldız yetmezse altta kaç yıldız gerektiği yazar. | `CONTINUE` (`config/game.ts`), `GameScene.revive`, `GameOverScene` |
@@ -204,6 +205,12 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [ ] Aylık içerik güncellemesi: yeni gezegen ya da bölüm paketi
 
 ### v0.6 — Yayın hazırlığı
+- [x] Teknik engeller: iOS `arm64`, gizlilik bildirimi (`PrivacyInfo.xcprivacy`: takip yok, veri toplanmaz), sürüm 1.0.0 (`package.json` → Ayarlar'da görünür), uygulamada çevrimdışı önbellek kapalı
+- [x] Gizlilik politikası sayfası (`public/gizlilik.html` → salvastudio.co/tersyercekimi/gizlilik.html); Ayarlar'ın altında bağlantı (`APP.privacyUrl`, `src/config/app.ts`)
+- [ ] Gizlilik sayfasına iletişim e-postası ve sayfayı web'de yayınlama
+- [ ] Gerçek cihazda performans (eski iPhone'da 60 FPS)
+- [ ] App Store sayfası: ekran görüntüleri, açıklama, anahtar kelimeler, yaş derecesi, destek adresi
+- [ ] TestFlight: iç test, sonra dış test
 - [ ] Gerçek çizimler ve ses dosyaları, müzik
 - [x] PWA (ana ekrana ekle, çevrimdışı)
 - [x] Web sürümü: salvastudio.co/tersyercekimi/
