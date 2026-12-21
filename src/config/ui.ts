@@ -14,15 +14,19 @@ export const UI = {
   tool: { size: 96, icon: 52, pressScale: 0.91 },
   /** Geçici dişli simgesi (Codex simgesi gelene kadar) */
   gear: { teeth: 8, toothDistance: 17, tooth: 6, radius: 17, hole: 7 },
+  /** Geçici çizim simgeleri (Codex/GPT simgeleri gelince icons.svg kareleriyle değişecek) */
+  glyph: { line: 6, infinityWidth: 22, infinityHeight: 12, steps: 40, sheetWidth: 36, sheetHeight: 44, sheetRadius: 7, check: 5, rows: 3, rowGap: 11 },
   menu: {
     top: 90, inset: 42, recordWidth: 228, recordHeight: 84, recordIcon: 56,
     recordOffset: 49, labelOffset: 85, labelSize: 24, recordGap: 16, maxValueWidth: 128,
-    titleY: 317, orbitY: 678, playY: 978, endlessY: 1112, tipY: 1206, tipX: 33, tap: 46,
+    titleY: 317, orbitY: 664, playY: 934, tipY: 1250, tipX: 33, tap: 46,
     pilotScale: 1, pilotAngle: 0, pilotWidth: 600, drift: 8, duration: 1850, tilt: 2,
     /** Sağ üst: ayarlar düğmesi ve yıldız bakiyesi */
     walletWidth: 180, walletGap: 18, walletIconOffset: 42, walletIcon: 48, walletPad: 24,
-    /** Sonsuz mod ve Mağaza bağlantıları yan yana */
-    linkOffset: 170,
+    /** Oyna'nın altındaki ikon düğmeleri sırası (düzen A) */
+    dockY: 1118, dockSpacing: 150, dockSize: 108, dockIcon: 56, dockLabelGap: 20, dockLabelSize: 25,
+    /** Henüz hazır olmayan düğme soluk görünür, dokununca "Yakında" yazar */
+    dockSoonAlpha: 0.45, soonHold: 1200, soonRise: 40,
   },
   hud: {
     y: 97, left: 116, right: GAME_W - 196, width: 212, height: 80,

@@ -178,7 +178,24 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [ ] Turluk / günlük görevler
 - [ ] Bölge 3–4'ün bölümleri
 
-### v0.5 — Yayın hazırlığı
+### v0.5 — Geri dönme sebepleri ve içerik (karar: 21.12.2026)
+- [x] Ana menü düzeni A: büyük "Oyna", altında eşit ikon düğmeleri (Sonsuz, Mağaza, Görevler, Sıralama); ayarlar sağ üstte. Görevler ve Sıralama hazır olana kadar soluk, dokununca "Yakında". Sonsuz ve Görevler simgeleri geçici çizim (`src/ui/MenuDock.ts`, `UI.menu.dock*`)
+- [ ] Günlük görevler: her gün 3 görev, yıldız ödülü
+- [ ] Günlük seri: art arda girilen günlerde büyüyen ödül (7. gün özel ödül)
+- [ ] Game Center: sonsuz rekor, toplam yıldız ve günün koşusu sıralamaları (iOS)
+- [ ] Kendi sunucumuzla sıralama (web + iOS ortak; takma ad, hile önlemi, gizlilik metni)
+- [ ] Günün koşusu: herkese aynı tohum, tek deneme, ayrı sıralama
+- [ ] Haftalık etkinlik: çift yıldız bölgesi / haftaya özel şapka
+- [ ] Başarımlar: kalıcı hedefler, bazıları rozet ya da kıyafet verir
+- [ ] Görev ve başarım ödülü nadir kıyafetler / setler
+- [ ] Hayalet yarışı: arkadaşın ya da sıralamadaki birinin hayaletine karşı
+- [ ] Paylaşım kartı (skor görseli)
+- [ ] İsteğe bağlı hatırlatma bildirimi
+- [ ] Her gezegende 10–12 bölüm
+- [ ] Animasyonlu hikâye (gemi kazası → yıldızları toplama → gemiyi onarma; bölge başı/sonu sahneleri)
+- [ ] Aylık içerik güncellemesi: yeni gezegen ya da bölüm paketi
+
+### v0.6 — Yayın hazırlığı
 - [ ] Gerçek çizimler ve ses dosyaları, müzik
 - [x] PWA (ana ekrana ekle, çevrimdışı)
 - [x] Web sürümü: salvastudio.co/tersyercekimi/
@@ -202,7 +219,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 ### Arayüz
 - **Giriş (ilk açılış):** Robotun gemisi yıldız izi bırakarak mağaraya çakılır, yıldız parçaları etrafa saçılır, robot gemiden fırlar: "Eyvah! Yıldızlarım dağıldı!" (~4 sn). Dokununca geçilir. Bir kez oynar; sonraki açılışlarda logo düşer, robot büyüyerek belirir, düğme aşağıdan gelir. Hareketi azaltma tercihi açıksa ikisi de oynamaz. Ayarlar `UI.intro`, `UI.menuEntrance`.
 - Ana menüde robot havada süzülür, kafası yana yatık, sağ üstteki yıldıza uzanır (`public/ui/menuPilot.svg`; şapkalar `HATS.menuHead` ile bu kafaya oturur). Giyilen renk ve şapka bu pozda da görünür. Hareketi azaltma açıkken robot sabit durur.
-- Menüde ışıklı mağara, robot ve oyun logosu yer alır. Turuncu düğme oyunu başlatır. Sağ üstteki hoparlör ses efektlerini açıp kapatır.
+- Menüde ışıklı mağara, robot ve oyun logosu yer alır. Turuncu "Oyna" düğmesi bölümlere götürür. Altında dört yuvarlak ikon düğmesi vardır: Sonsuz, Mağaza, Görevler, Sıralama. Sağ üstte yıldız bakiyesi ve ayarlar (ses, titreşim) düğmesi bulunur.
 - Koşu ekranının üstünde ve altında koyu lacivert zemin üzerinde krem renkli yazılar bulunur. Soldaki yıldız turda toplanan yıldızları, ortadaki sayı skoru, sağdaki kupa rekoru gösterir. En sağdaki yuvarlak düğme koşuyu duraklatır. Alt panelde bölge ya da bölüm adı, ince turkuaz bir ilerleme çubuğu ve altında sıradaki hedef yazar: bölümde "Kapıya %60", sonsuz modda "Sonraki: Kristal Mağara · 320 puan". Sıradaki bölge henüz açılmadıysa "Sonraki: Kristal Mağara · bölümlerde açılır" yazar ve çubuk boş kalır.
 - Tur bitince skor, yıldız sayısı ve rekor birlikte gösterilir. “Tekrar” aynı bölgede başlar. “Ana menü” başlangıç ekranına döner.
 - Menü ve sonuç ekranında Tab ile seçim yapılır, Boşluk veya Enter ile seçim onaylanır. Hareketi azaltma tercihi açıksa menü robotu ve sonuç puanı sabit kalır.

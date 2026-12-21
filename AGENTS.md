@@ -63,6 +63,7 @@ src/
     endless.ts            Sonsuz modda açık bölgelerin sırası ve sıradaki bölge
   ui/
     Button.ts             Yeniden kullanılabilir düğme
+    MenuDock.ts           Ana menüdeki ikon düğmeleri sırası (Sonsuz, Mağaza, Görevler, Sıralama)
   utils/
     sfx.ts                WebAudio ses efektleri + titreşim
     storage.ts            localStorage (rekor, ses, titreşim, ilerleme) — her zaman try/catch

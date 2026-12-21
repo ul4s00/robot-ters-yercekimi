@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { COLORS, GAME_W, UI } from '../config';
 import { wearHat } from '../objects/Hat';
 import { Button, keyboardActions } from '../ui/Button';
-import { capsule, icon, label, link, reducedMotion, setNumber, settingsGlyph } from '../ui/elements';
+import { capsule, icon, infinityGlyph, label, questsGlyph, reducedMotion, setNumber, settingsGlyph } from '../ui/elements';
+import { menuDock } from '../ui/MenuDock';
 import { sfx } from '../utils/sfx';
 import { getBest, getProgress } from '../utils/storage';
 import { LEVELS } from '../systems/levels';
@@ -59,9 +60,14 @@ export class MenuScene extends Phaser.Scene {
       this.scene.start('Game', {});
     };
     const start = new Button(this, center, m.playY, 'Oyna', play);
-    const endlessLink = link(this, center - m.linkOffset, m.endlessY, 'play', 'Sonsuz mod', endless);
-    link(this, center + m.linkOffset, m.endlessY, 'count', 'Mağaza', () => this.scene.start('Shop', {}));
-    keyboardActions(this, start, endlessLink, play, endless);
+    // Düzen A: büyük "Oyna", altında eşit ikon düğmeleri. Görevler ve Sıralama henüz yapım aşamasında.
+    const [endlessButton] = menuDock(this, center, [
+      { text: 'Sonsuz', glyph: infinityGlyph, onPress: endless },
+      { text: 'Mağaza', glyph: (s) => icon(s, 0, 0, 'count', m.dockIcon), onPress: () => this.scene.start('Shop', {}) },
+      { text: 'Görevler', glyph: questsGlyph },
+      { text: 'Sıralama', glyph: (s) => icon(s, 0, 0, 'cup', m.dockIcon) },
+    ]);
+    keyboardActions(this, start, endlessButton, play, endless);
     const hint = label(this, center + m.tipX, m.tipY, 'Yerçekimini çevirmek için dokun', UI.font.hint, COLORS.cream, '500');
     icon(this, center - hint.width / 2, m.tipY, 'tap', m.tap);
 
@@ -102,6 +108,10 @@ export class MenuScene extends Phaser.Scene {
       targets: button, y: { start: button.y + e.rise, to: button.y }, alpha: { start: 0, to: 1 },
       duration: e.duration, delay: e.stagger * 2, ease: 'Back.Out',
     });
-    this.tweens.add({ targets: rest, alpha: { start: 0, to: 1 }, duration: e.duration, delay: e.stagger * 3 });
+    // Her nesne kendi saydamlığına döner (yapım aşamasındaki düğmeler soluk kalır).
+    for (const obj of rest) {
+      const target = obj as unknown as { alpha: number };
+      this.tweens.add({ targets: obj, alpha: { start: 0, to: target.alpha }, duration: e.duration, delay: e.stagger * 3 });
+    }
   }
 }

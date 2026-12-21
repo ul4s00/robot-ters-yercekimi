@@ -63,3 +63,30 @@ export function settingsGlyph(scene: Phaser.Scene) {
   gear.fillCircle(0, 0, g.radius).fillStyle(UI.ink).fillCircle(0, 0, g.hole);
   return gear;
 }
+
+/** Sonsuz mod simgesi (∞). GEÇİCİ çizim. */
+export function infinityGlyph(scene: Phaser.Scene) {
+  const g = UI.glyph;
+  const points: Phaser.Math.Vector2[] = [];
+  for (let i = 0; i <= g.steps; i++) {
+    const t = (i / g.steps) * Math.PI * 2;
+    const d = 1 + Math.sin(t) ** 2;
+    points.push(new Phaser.Math.Vector2((g.infinityWidth * Math.cos(t)) / d, (g.infinityHeight * 2 * Math.sin(t) * Math.cos(t)) / d));
+  }
+  return scene.add.graphics().lineStyle(g.line, COLORS.cream).strokePoints(points, true);
+}
+
+/** Görevler simgesi: işaretli liste. GEÇİCİ çizim. */
+export function questsGlyph(scene: Phaser.Scene) {
+  const g = UI.glyph;
+  const left = -g.sheetWidth / 2;
+  const top = -g.sheetHeight / 2;
+  const gfx = scene.add.graphics().lineStyle(g.line, COLORS.cream)
+    .strokeRoundedRect(left, top, g.sheetWidth, g.sheetHeight, g.sheetRadius);
+  for (let i = 0; i < g.rows; i++) {
+    const y = top + g.rowGap * (i + 1);
+    gfx.fillStyle(COLORS.cream).fillCircle(left + g.rowGap * 0.9, y, g.check / 1.6);
+    gfx.lineBetween(left + g.rowGap * 1.6, y, -left - g.rowGap * 0.7, y);
+  }
+  return gfx;
+}
