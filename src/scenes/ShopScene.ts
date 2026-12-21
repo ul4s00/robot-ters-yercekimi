@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
-import { COLORS, HATS, MAP, SHOP, ShopItem, ShopSlot, UI, ZONES, GAME_W } from '../config';
+import { COLORS, GEMS, HATS, MAP, SHOP, ShopItem, ShopSlot, UI, ZONES, GAME_W } from '../config';
 import { wearHat } from '../objects/Hat';
 import { paintRobot } from '../systems/outfit';
-import { ItemState, buy, equip, itemState } from '../systems/shop';
+import { ItemState, buy, equip, exchangeGem, itemState } from '../systems/shop';
 import { capsule, icon, label } from '../ui/elements';
 import { sfx } from '../utils/sfx';
-import { getWallet } from '../utils/wallet';
+import { getGems, getWallet } from '../utils/wallet';
+import { gem } from '../ui/gem';
 
 /** Shop sahnesine scene.start('Shop', data) ile verilen bilgiler. */
 export interface ShopData {
@@ -24,6 +25,7 @@ const TABS: { slot: ShopSlot; title: string; art: string }[] = [
  */
 export class ShopScene extends Phaser.Scene {
   private busy = false;
+  private slot: ShopSlot = 'hat';
 
   constructor() {
     super('Shop');
@@ -31,9 +33,13 @@ export class ShopScene extends Phaser.Scene {
 
   create(data: ShopData) {
     const s = UI.shop;
-    const slot = data.slot ?? 'hat';
+    const slot = (this.slot = data.slot ?? 'hat');
     this.busy = false;
     this.add.image(0, 0, 'shop-backdrop').setOrigin(0);
+    // Uzun ekranlarda oyun alanının dışındaki şeritler mağaza arka planıyla aynı renge boyanır.
+    const host = this.game.canvas.parentElement;
+    host?.classList.add('shopping');
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => host?.classList.remove('shopping'));
     this.add.image(0, 0, 'shop-title').setOrigin(0);
 
     const back = this.add.container(s.backX, s.headerY, [
@@ -44,6 +50,10 @@ export class ShopScene extends Phaser.Scene {
     capsule(this, s.walletX, s.headerY, s.walletWidth, s.walletHeight);
     icon(this, s.walletIconX, s.headerY, 'count', s.walletIcon);
     label(this, s.walletRight, s.headerY, String(getWallet()), UI.font.value).setOrigin(1, 0.5);
+    capsule(this, s.walletX, s.gemY, s.walletWidth, s.walletHeight);
+    gem(this, s.walletIconX, s.gemY, s.walletIcon);
+    label(this, s.walletRight, s.gemY, String(getGems()), UI.font.value).setOrigin(1, 0.5);
+    this.exchange();
 
     this.tabs(slot);
     wearHat(this, this.add.image(s.preview.x, s.preview.y, 'pilot').setScale(s.preview.scale));
@@ -53,6 +63,24 @@ export class ShopScene extends Phaser.Scene {
       const x = grid.x + (i % grid.columns) * (grid.width + grid.gapX);
       const y = grid.y + Math.floor(i / grid.columns) * (grid.height + grid.gapY);
       this.card(item, x, y);
+    });
+  }
+
+  /** "1 elmas → 20 yıldız" düğmesi; elmas yoksa soluk. */
+  private exchange() {
+    const s = UI.shop;
+    const face = this.add.graphics().fillStyle(COLORS.gemDark)
+      .fillRoundedRect(-s.exchangeWidth / 2, -s.exchangeHeight / 2, s.exchangeWidth, s.exchangeHeight, s.exchangeHeight / 2);
+    const text = label(this, 0, 0, `1 → ${GEMS.exchange}`, s.exchangeFont, UI.ink);
+    const left = gem(this, -text.width / 2 - s.exchangeGap - s.exchangeIcon / 2, 0, s.exchangeIcon);
+    const right = icon(this, text.width / 2 + s.exchangeGap + s.exchangeIcon / 2, 0, 'count', s.exchangeIcon);
+    const button = this.add.container(s.exchangeX, s.exchangeY, [face, left, text, right])
+      .setSize(s.exchangeWidth, s.exchangeHeight).setInteractive({ useHandCursor: true })
+      .setAlpha(getGems() > 0 ? 1 : UI.menu.dockSoonAlpha);
+    button.on('pointerup', () => {
+      if (!exchangeGem()) return;
+      sfx.power();
+      this.scene.restart({ slot: this.slot });
     });
   }
 
@@ -132,9 +160,13 @@ export class ShopScene extends Phaser.Scene {
     } else {
       const poor = state === 'poor';
       pill(poor ? c.poorStroke : c.buyStroke, c.buyLine);
-      const text = label(this, 0, y, item.price === 0 ? 'Bedava' : String(item.price), c.statusFont, COLORS.star);
-      if (item.price === 0) text.x = x;
-      else pair(icon(this, 0, y, 'count', c.priceIcon).setAlpha(poor ? c.poorAlpha : 1), text, c.priceGap);
+      const rare = item.currency === 'gem';
+      const text = label(this, 0, y, item.price === 0 ? 'Bedava' : String(item.price), c.statusFont, rare ? COLORS.gem : COLORS.star);
+      const glyph = rare ? gem(this, 0, y, c.priceIcon) : icon(this, 0, y, 'count', c.priceIcon);
+      if (item.price === 0) {
+        text.x = x;
+        glyph.destroy();
+      } else pair(glyph.setAlpha(poor ? c.poorAlpha : 1), text, c.priceGap);
       if (poor) text.setAlpha(c.poorAlpha);
     }
   }

@@ -17,16 +17,17 @@ export const UI = {
   /** Geçici çizim simgeleri (Codex/GPT simgeleri gelince icons.svg kareleriyle değişecek) */
   glyph: { line: 6, infinityWidth: 22, infinityHeight: 12, steps: 40, sheetWidth: 36, sheetHeight: 44, sheetRadius: 7, check: 5, rows: 3, rowGap: 11 },
   menu: {
-    top: 90, inset: 42, recordWidth: 228, recordHeight: 84, recordIcon: 56,
-    recordOffset: 49, labelOffset: 85, labelSize: 24, recordGap: 16, maxValueWidth: 128,
-    titleY: 317, orbitY: 664, playY: 934, tipY: 1250, tipX: 33, tap: 46,
+    top: 90, inset: 42, recordWidth: 214, recordHeight: 84, recordIcon: 56,
+    recordOffset: 49, labelOffset: 85, labelSize: 24, recordGap: 16, maxValueWidth: 112,
+    titleY: 317, orbitY: 664, playY: 934,
     pilotScale: 1, pilotAngle: 0, pilotWidth: 600, drift: 8, duration: 1850, tilt: 2,
-    /** Sağ üst: ayarlar düğmesi ve yıldız bakiyesi */
-    walletWidth: 180, walletGap: 18, walletIconOffset: 42, walletIcon: 48, walletPad: 24,
+    /** Sağ üst: ayarlar düğmesi, yıldız bakiyesi ve solunda elmas bakiyesi */
+    walletWidth: 150, walletGap: 16, walletIconOffset: 40, walletIcon: 46, walletPad: 22, walletMax: 70,
+    gemWidth: 128, gemGap: 12, gemIcon: 44,
     /** Oyna'nın altındaki ikon düğmeleri sırası (düzen A) */
     dockY: 1118, dockSpacing: 150, dockSize: 108, dockIcon: 56, dockLabelGap: 20, dockLabelSize: 25,
     /** Henüz hazır olmayan düğme soluk görünür, dokununca "Yakında" yazar */
-    dockSoonAlpha: 0.45, soonHold: 1200, soonRise: 40,
+    dockSoonAlpha: 0.45, badge: 14, soonHold: 1200, soonRise: 40,
   },
   hud: {
     y: 97, left: 116, right: GAME_W - 196, width: 212, height: 80,
@@ -71,6 +72,8 @@ export const UI = {
     art: ['backdrop', 'title', 'card', 'cardWorn', 'tabHat', 'tabPaint', 'tick'],
     headerY: 69, backX: 67, backSize: 76, backIcon: 52,
     walletX: 614, walletWidth: 154, walletHeight: 70, walletIconX: 576, walletIcon: 51, walletRight: 674,
+    /** Elmas bakiyesi ve "1 elmas → 20 yıldız" düğmesi: önizlemenin sağında, yıldız bakiyesinin altında */
+    gemY: 270, exchangeX: 602, exchangeY: 350, exchangeWidth: 184, exchangeHeight: 62, exchangeIcon: 32, exchangeFont: 26, exchangeGap: 6,
     tabsY: 173, tabsWidth: 510, tabsHeight: 82, tabWidth: 253, tabHeight: 80, tabIconOffset: -62, tabLabelOffset: 22, tabFont: 30,
     dark: 0x09253a,
     /** Kart çizimi gölgesiyle birlikte kartın 2 px solundan başlar */
@@ -91,6 +94,16 @@ export const UI = {
     colorCard: { robotY: 84, robotScale: 0.28 },
   },
   /** Ayarlar (menünün üstünde açılır) */
+  /** Görevler ekranı: üstte günlük seri (7 gün), altında bugünün 3 görevi */
+  quests: {
+    dim: 0.9, titleY: 150, streakLabelY: 240, streakY: 352, daySpacing: 92, daySize: 78, dayNumberY: -62,
+    dayLabelSize: 22, dayRewardSize: 30, streakButtonY: 485, streakNoteSize: 27,
+    listLabelY: 610, listY: 705, rowGap: 142, rowWidth: 640, rowHeight: 130, pad: 34, textY: -22, textSize: 30,
+    barY: 28, barWidth: 380, barHeight: 16, barRadius: 8, countGap: 16, countSize: 24,
+    claimWidth: 132, claimHeight: 64, claimSize: 30, rewardIcon: 34, rewardGap: 8,
+    noteY: 1092, doneY: 1180, popRise: 70, popHold: 900, gemLine: 20,
+    rescueY: 462, rescueWidth: 400, rescueNoteY: 410, skipY: 528,
+  },
   settings: { dim: 0.85, titleY: 380, listY: 540, rowGap: 124, rowWidth: 600, rowHeight: 100, pad: 40, iconX: 62, icon: 52, labelX: 112, doneY: 900 },
   /** Duraklatma ekranı ve devam ederken 3-2-1 geri sayımı (ms). */
   pause: {

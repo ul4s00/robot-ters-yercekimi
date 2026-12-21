@@ -12,7 +12,7 @@ Teknoloji: **Phaser 3.90 + TypeScript (strict) + Vite 7**. iOS uygulaması Capac
 - `npm run dev` — geliştirme sunucusu (telefondan aynı Wi-Fi'de `http://<bilgisayar-ip>:5173`)
 - `npm run typecheck` — tip kontrolü (**her değişiklikten sonra çalıştır, hata kalmamalı**)
 - `npm run build` — üretim derlemesi `dist/` klasörüne
-- `npm run build && npx cap sync ios` — derlemeyi iOS uygulamasına kopyalar; sonra `npx cap open ios` ile Xcode'da çalıştır (Capacitor 8, `capacitor.config.ts`, Xcode projesi `ios/`)
+- `npm run ios` — derler ve iOS uygulamasına kopyalar (`npm run build && npx cap sync ios`); **iOS uygulaması kendiliğinden güncellenmez, her değişiklikten sonra çalıştır**; sonra `npx cap open ios` ile Xcode'da çalıştır (Capacitor 8, `capacitor.config.ts`, Xcode projesi `ios/`)
 - Geliştirici modu: `npm run dev` açıkken adrese `?dev` ekle (ör. `?dev&level=ice-1&pattern=saw&god&box`). Seçenekler ve tuşlar README'de ve `src/systems/dev.ts` başında. Yeni mekaniği tarayıcıda bununla dene. Zorluk değişince `?dev&bot=all&react=0.18` (hepsi bitmeli) ve `react=0.3` ile ölç.
 
 ## Klasör yapısı
@@ -23,7 +23,8 @@ src/
     game.ts               ekran, robot, hız, engeller, güçlendirme, kombo, renkler
     zones.ts              bölgeler: ad, palet, engel ağırlıkları
     modes.ts              bölümlü ve sonsuz mod
-    shop.ts               mağaza ürünleri, fiyatlar, hoş geldin yıldızı
+    shop.ts               mağaza ürünleri, fiyatlar, hoş geldin yıldızı, elmas (GEMS)
+    quests.ts             günlük görev havuzu ve seri ödülleri
     ui.ts                 arayüz yerleşimi
   scenes/
     BootScene.ts          Görselleri üretir/yükler, sonra Menu'ye geçer
@@ -34,6 +35,7 @@ src/
     PauseScene.ts         Duraklatma menüsü ve 3-2-1 geri sayımı
     ShopScene.ts          Yıldız mağazası: şapka/renk al, giy, çıkar
     SettingsScene.ts      Ayarlar: ses, titreşim
+    QuestsScene.ts        Görevler: günlük seri ve bugünün 3 görevi
     LevelCompleteScene.ts Bölüm sonu ekranı (yıldız derecesi)
     MapScene.ts           Bölüm seçme: kaydırılabilir yol haritası
   objects/
@@ -54,6 +56,9 @@ src/
     pause.ts              Koşuyu duraklatan tuşlar ve arka plana geçme/odak kaybı
     shop.ts               Mağaza: ürün durumu, satın alma, giyme
     collect.ts            Koşuda yıldız ve güçlendirme toplama
+    hits.ts               Engel çarpışması (kalkan engeli kırar)
+    quests.ts             Günlük görevler ve seri: bugünün görevleri, ilerleme, ödül (ty-quests, ty-streak)
+    QuestTracker.ts       Koşudan görev ilerlemesi taşır
     Tutorial.ts           Öğretici: ilk bölümde ağır çekim, ilk görülen şeylere ipucu
     outfit.ts             Robot dokularını giyilen renkle üretir, şapka/mağaza çizimlerini yükler
     dev.ts                Geliştirici modu: ?dev adres seçenekleri (yalnızca npm run dev)
@@ -64,11 +69,12 @@ src/
   ui/
     Button.ts             Yeniden kullanılabilir düğme
     MenuDock.ts           Ana menüdeki ikon düğmeleri sırası (Sonsuz, Mağaza, Görevler, Sıralama)
+    gem.ts                Elmas simgesi ('gem' dokusu; geçici çizim)
   utils/
     sfx.ts                WebAudio ses efektleri + titreşim
     storage.ts            localStorage (rekor, ses, titreşim, ilerleme) — her zaman try/catch
     persist.ts            Uygulamada kayıtların kalıcı kopyası (Capacitor Preferences): açılışta geri yükler, her yazmayı yansıtır
-    wallet.ts             Yıldız cüzdanı, satın alınan/giyilen ürünler, kayıt sürümü (migrateSave)
+    wallet.ts             Yıldız ve elmas cüzdanı (ty-wallet, ty-gems), satın alınan/giyilen ürünler, kayıt sürümü (migrateSave)
 ```
 
 ## Kod kuralları

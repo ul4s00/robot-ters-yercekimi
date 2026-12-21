@@ -4,6 +4,7 @@
 //   modes.ts bölümlü ve sonsuz mod
 //   ui.ts    arayüz yerleşimi
 //   map.ts   gezegenler, ada yerleşimleri ve yolculuk animasyonları
+//   quests.ts günlük görevler ve günlük seri
 export * from './game';
 export * from './zones';
 export * from './modes';
@@ -12,3 +13,4 @@ export * from './map';
 export * from './scenery';
 export * from './results';
 export * from './shop';
+export * from './quests';

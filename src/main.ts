@@ -19,6 +19,7 @@ import { GameOverScene } from './scenes/GameOverScene';
 import { PauseScene } from './scenes/PauseScene';
 import { ShopScene } from './scenes/ShopScene';
 import { SettingsScene } from './scenes/SettingsScene';
+import { QuestsScene } from './scenes/QuestsScene';
 
 async function start() {
   await restoreSave();
@@ -45,7 +46,7 @@ async function start() {
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     input: { activePointers: 2 },
-    scene: [BootScene, IntroScene, MenuScene, PlanetScene, MapScene, LevelCompleteScene, GameScene, GameOverScene, PauseScene, ShopScene, SettingsScene],
+    scene: [BootScene, IntroScene, MenuScene, PlanetScene, MapScene, LevelCompleteScene, GameScene, GameOverScene, PauseScene, ShopScene, SettingsScene, QuestsScene],
   });
 }
 

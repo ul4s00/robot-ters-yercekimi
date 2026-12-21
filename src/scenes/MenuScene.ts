@@ -4,10 +4,12 @@ import { wearHat } from '../objects/Hat';
 import { Button, keyboardActions } from '../ui/Button';
 import { capsule, icon, infinityGlyph, label, questsGlyph, reducedMotion, setNumber, settingsGlyph } from '../ui/elements';
 import { menuDock } from '../ui/MenuDock';
+import { rewardWaiting } from '../systems/quests';
 import { sfx } from '../utils/sfx';
 import { getBest, getProgress } from '../utils/storage';
 import { LEVELS } from '../systems/levels';
-import { getWallet } from '../utils/wallet';
+import { getGems, getWallet } from '../utils/wallet';
+import { gem } from '../ui/gem';
 
 /** Menu sahnesine scene.start('Menu', data) ile verilen bilgiler. */
 export interface MenuData {
@@ -47,7 +49,13 @@ export class MenuScene extends Phaser.Scene {
     const walletX = GAME_W - m.inset - size - m.walletGap - m.walletWidth / 2;
     capsule(this, walletX, m.top, m.walletWidth, m.recordHeight);
     icon(this, walletX - m.walletWidth / 2 + m.walletIconOffset, m.top, 'count', m.walletIcon);
-    label(this, walletX + m.walletWidth / 2 - m.walletPad, m.top, String(getWallet()), UI.font.value).setOrigin(1, 0.5);
+    const stars = label(this, walletX + m.walletWidth / 2 - m.walletPad, m.top, '', UI.font.value).setOrigin(1, 0.5);
+    setNumber(stars, getWallet(), m.walletMax);
+    const gemX = walletX - m.walletWidth / 2 - m.gemGap - m.gemWidth / 2;
+    capsule(this, gemX, m.top, m.gemWidth, m.recordHeight);
+    gem(this, gemX - m.gemWidth / 2 + m.walletIconOffset, m.top, m.gemIcon);
+    const gems = label(this, gemX + m.gemWidth / 2 - m.walletPad, m.top, '', UI.font.value).setOrigin(1, 0.5);
+    setNumber(gems, getGems(), m.gemWidth - m.walletIconOffset * 2);
 
     // Oyna → bölüm haritası; hiç bölüm bitirmemiş oyuncu doğrudan ilk bölüme (öğretici) girer.
     const play = () => {
@@ -64,12 +72,10 @@ export class MenuScene extends Phaser.Scene {
     const [endlessButton] = menuDock(this, center, [
       { text: 'Sonsuz', glyph: infinityGlyph, onPress: endless },
       { text: 'Mağaza', glyph: (s) => icon(s, 0, 0, 'count', m.dockIcon), onPress: () => this.scene.start('Shop', {}) },
-      { text: 'Görevler', glyph: questsGlyph },
+      { text: 'Görevler', glyph: questsGlyph, onPress: () => this.scene.launch('Quests'), badge: rewardWaiting() },
       { text: 'Sıralama', glyph: (s) => icon(s, 0, 0, 'cup', m.dockIcon) },
     ]);
     keyboardActions(this, start, endlessButton, play, endless);
-    const hint = label(this, center + m.tipX, m.tipY, 'Yerçekimini çevirmek için dokun', UI.font.hint, COLORS.cream, '500');
-    icon(this, center - hint.width / 2, m.tipY, 'tap', m.tap);
 
     if (data.entrance && !reducedMotion()) {
       const rest = this.children.list.filter((o) => o !== title && o !== orbit && o !== pilot && o !== start);

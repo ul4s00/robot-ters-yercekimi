@@ -1,5 +1,5 @@
-import { SHOP, ShopItem, ShopSlot, ZONES } from '../config';
-import { addOwned, getEquipped, getOwned, getWallet, setEquipped, spendStars } from '../utils/wallet';
+import { GEMS, SHOP, ShopItem, ShopSlot, ZONES } from '../config';
+import { addOwned, addStars, getEquipped, getGems, getOwned, getWallet, setEquipped, spendGems, spendStars } from '../utils/wallet';
 import { isZoneComplete } from './levels';
 
 /**
@@ -17,12 +17,14 @@ export function itemState(item: ShopItem): ItemState {
   if (getOwned().has(item.id)) return getEquipped()[item.slot] === item.id ? 'worn' : 'owned';
   const zone = item.unlock === undefined ? -1 : ZONES.findIndex((z) => z.id === item.unlock);
   if (zone >= 0 && !isZoneComplete(zone)) return 'locked';
-  return getWallet() >= item.price ? 'buyable' : 'poor';
+  const balance = item.currency === 'gem' ? getGems() : getWallet();
+  return balance >= item.price ? 'buyable' : 'poor';
 }
 
 /** Alınabilirse yıldızı düşer, ürünü verir ve hemen giydirir. Başarılıysa true. */
 export function buy(item: ShopItem): boolean {
-  if (itemState(item) !== 'buyable' || !spendStars(item.price)) return false;
+  if (itemState(item) !== 'buyable') return false;
+  if (!(item.currency === 'gem' ? spendGems(item.price) : spendStars(item.price))) return false;
   addOwned(item.id);
   equip(item);
   return true;
@@ -42,4 +44,11 @@ export function equip(item: ShopItem): void {
 export function worn(slot: ShopSlot): ShopItem | undefined {
   const id = getEquipped()[slot];
   return id === undefined ? undefined : shopItem(id);
+}
+
+/** 1 elması yıldıza çevirir (GEMS.exchange). Başarılıysa true. */
+export function exchangeGem(): boolean {
+  if (!spendGems(1)) return false;
+  addStars(GEMS.exchange);
+  return true;
 }

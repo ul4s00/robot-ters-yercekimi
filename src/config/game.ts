@@ -147,6 +147,9 @@ export const COLORS = {
   creamDark: 0xd9cdb8,
   cyan: 0x5ff2d6,
   star: 0xffd84d,
+  /** Elmas: değerli para birimi (sarı yıldızdan ve mavi güçlendirmeden ayrı, açık camgöbeği) */
+  gem: 0x8af3ff,
+  gemDark: 0x2bb7d6,
   /** Zıplatan mantar: tehlike değil, yardım/tuzak → pembe */
   mushroom: 0xff8fd8,
   mushroomDark: 0xc45fa8,

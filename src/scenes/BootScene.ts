@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { makeGemTexture } from '../ui/gem';
 import { COLORS, SCENERY, MAP, POWER, PowerKind, SHOP, UI, ZONES, bandKey } from '../config';
 import { paintRobot, preloadOutfits } from '../systems/outfit';
 import { reducedMotion } from '../ui/elements';
@@ -20,6 +21,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create() {
+    makeGemTexture(this);
     // Robot (giyilen renkle) ve mağaza kartlarındaki renk örnekleri hazır olunca devam edilir.
     const samples = SHOP.items.filter((i) => i.slot === 'color').map((i) => ({ key: `robot-${i.id}`, colorId: i.id }));
     paintRobot(this, () => this.ready(), samples);

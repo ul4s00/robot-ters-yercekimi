@@ -7,6 +7,8 @@ export interface DockItem {
   text: string;
   glyph: (scene: Phaser.Scene) => Phaser.GameObjects.GameObject;
   onPress?: () => void;
+  /** Sağ üstte sarı nokta: alınmayı bekleyen ödül */
+  badge?: boolean;
 }
 
 /** "Oyna"nın altında eşit aralıklı yuvarlak ikon düğmeleri (menü düzeni A). Düğme kapsayıcılarını döndürür. */
@@ -20,6 +22,11 @@ export function menuDock(scene: Phaser.Scene, x: number, items: DockItem[]): Pha
     const button = scene.add.container(bx, m.dockY, [ring, item.glyph(scene), caption])
       .setSize(m.dockSize, m.dockSize).setInteractive({ useHandCursor: true });
     if (!item.onPress) button.setAlpha(m.dockSoonAlpha);
+    if (item.badge) {
+      const offset = m.dockSize / 2 - m.badge;
+      button.add(scene.add.graphics().fillStyle(COLORS.star).lineStyle(UI.border, UI.ink)
+        .fillCircle(offset, -offset, m.badge).strokeCircle(offset, -offset, m.badge));
+    }
     button.on('pointerdown', () => button.setScale(UI.tool.pressScale));
     button.on('pointerout', () => button.setScale(1));
     button.on('pointerup', () => {

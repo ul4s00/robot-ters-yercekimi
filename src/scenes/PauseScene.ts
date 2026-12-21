@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_H, GAME_W, UI } from '../config';
+import { COLORS, GAME_W, UI } from '../config';
 import { levelById, levelTitle } from '../systems/levels';
 import { Button } from '../ui/Button';
-import { label, link, reducedMotion } from '../ui/elements';
+import { label, link, reducedMotion, overlayDim } from '../ui/elements';
 import { sfx } from '../utils/sfx';
 import type { GameData } from './GameScene';
 
@@ -26,7 +26,7 @@ export class PauseScene extends Phaser.Scene {
     const p = UI.pause;
     const center = GAME_W / 2;
     const level = data.levelId === undefined ? undefined : levelById(data.levelId);
-    this.add.rectangle(0, 0, GAME_W, GAME_H, UI.ink, p.dim).setOrigin(0).setInteractive();
+    overlayDim(this, p.dim);
 
     const restart = () => {
       this.scene.start('Game', data);

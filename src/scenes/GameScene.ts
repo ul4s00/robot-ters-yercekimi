@@ -11,7 +11,9 @@ import { LevelRun } from '../systems/LevelRun';
 import { bindPause } from '../systems/pause';
 import { Tutorial } from '../systems/Tutorial';
 import { CollectParts, collect } from '../systems/collect';
-import { ObstacleSpawner, circleHitsRect } from '../systems/ObstacleSpawner';
+import { ObstacleSpawner } from '../systems/ObstacleSpawner';
+import { fatalHit } from '../systems/hits';
+import { QuestTracker } from '../systems/QuestTracker';
 import { PowerUps } from '../systems/PowerUps';
 import { EndlessRoute } from '../systems/endless';
 import { levelById, levelTitle } from '../systems/levels';
@@ -46,6 +48,7 @@ export class GameScene extends Phaser.Scene {
   private fx!: Effects;
   private parts!: CollectParts;
   private tutor!: Tutorial;
+  private quests!: QuestTracker;
   /** Yalnızca geliştirici modunda (?dev). */
   private dev?: DevTools;
 
@@ -99,6 +102,7 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointerdown', () => this.onTap());
     for (const key of ['SPACE', 'UP', 'DOWN']) this.input.keyboard?.on(`keydown-${key}`, () => this.onTap());
     this.events.on('revive', () => this.revive());
+    this.quests = new QuestTracker(this.player, () => !!this.dev?.cheated);
     sfx.start();
     this.updateHud();
   }
@@ -146,29 +150,12 @@ export class GameScene extends Phaser.Scene {
     if (this.zone.id === 'sand') this.fx.trail(this.player, dx);
 
     const { x: px, py } = this.player;
-    if (this.checkHits(px, py)) return;
+    if (this.powers.invuln <= 0 && !this.dev?.god && fatalHit(this.parts, px, py, this.cameras.main)) return this.die();
     this.combo.update(dt, this.spawner.obstacles, (o) => this.spawner.hitbox(o), px, py);
     this.stars += collect(this.parts, px, py);
     this.updateHud();
     // Bot yavaşlatmanın bitişini bilemez; engelleri yavaşlatmasız hızla bekler (temkinli).
     this.dev?.update(dt, this.speed / this.powers.speedFactor, this.dist, this.run?.level.length);
-  }
-
-  /** Çarpışma: kalkan varsa engeli kırar, yoksa tur biter. Tur bittiyse true. */
-  private checkHits(px: number, py: number): boolean {
-    if (this.powers.invuln > 0 || this.dev?.god) return false;
-    for (const o of this.spawner.obstacles) {
-      if (!circleHitsRect(px, py, PLAYER.radius - PLAYER.hitShrink, this.spawner.hitbox(o))) continue;
-      if (this.powers.absorb()) {
-        this.fx.air.explode(24, px + PLAYER.radius, py);
-        this.cameras.main.shake(160, 0.01);
-        this.spawner.removeObstacle(o);
-        return false;
-      }
-      this.die();
-      return true;
-    }
-    return false;
   }
 
   private updateHud() {
@@ -199,6 +186,7 @@ export class GameScene extends Phaser.Scene {
     sfx.die();
     vibrate(SFX.death);
     const score = this.score;
+    this.quests.end(this.stars, score, !this.run);
     // Bölümde rekor yok (en iyisi bitirince kaydedilir). Yıldızlar iki modda da cüzdana girer.
     const isRecord = !this.run && !this.dev?.cheated && score > this.best;
     if (isRecord) setBest(score);
@@ -241,6 +229,7 @@ export class GameScene extends Phaser.Scene {
     const flash = Phaser.Display.Color.IntegerToRGB(COLORS.cyan);
     this.cameras.main.flash(220, flash.r, flash.g, flash.b);
     const result = run.finish(this.stars, this.score, !this.dev?.cheated);
+    this.quests.end(this.stars, this.score, false, result.rating);
     this.tweens.add({ targets: this.player, x: GAME_W + PLAYER.radius * 4, duration: LEVEL.finishDelay, ease: 'Quad.In' });
     this.time.delayedCall(LEVEL.finishDelay, () => {
       this.bg.hideRun();

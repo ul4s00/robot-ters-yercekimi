@@ -29,8 +29,12 @@
       body { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
       #game { width: 100%; height: 100dvh; background: #04182a url('ui/cave.svg') center / cover no-repeat; }
       #game.mapping { background: #061735; }
+      /* Mağaza: üst ve alt şerit, mağaza arka planının (ui/shop/backdrop.svg) kenar renkleri */
+      #game.shopping { background: linear-gradient(#022135 50%, #05182f 50%); }
       #game.playing { box-shadow: inset 0 0 0 100vmax #031327ad; }
       #game.running { background: #022135; box-shadow: none; }
+      /* Açılır pencere: oyun alanı dışındaki şeritler de kararır (overlayDim, UI.ink). */
+      #game.dimmed { box-shadow: inset 0 0 0 100vmax rgb(6 27 50 / var(--dim, 0.85)); }
     </style>
   </head>
   <body>

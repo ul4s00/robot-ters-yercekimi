@@ -9,6 +9,7 @@ const VERSION_KEY = 'ty-save-version';
 const WALLET_KEY = 'ty-wallet';
 const OWNED_KEY = 'ty-owned';
 const EQUIPPED_KEY = 'ty-equipped';
+const GEMS_KEY = 'ty-gems';
 /** Kayıt biçimi değişince artır ve migrateSave'e bir adım ekle. */
 const SAVE_VERSION = 1;
 
@@ -59,6 +60,22 @@ export function migrateSave(): void {
 
 export function getWallet(): number {
   return Math.max(0, Math.floor(Number(read(WALLET_KEY)) || 0));
+}
+
+export function getGems(): number {
+  return Math.max(0, Math.floor(Number(read(GEMS_KEY)) || 0));
+}
+
+export function addGems(count: number): void {
+  if (count > 0) write(GEMS_KEY, String(getGems() + Math.floor(count)));
+}
+
+/** Yeterli elmas varsa harcar ve true döner. */
+export function spendGems(count: number): boolean {
+  const gems = getGems();
+  if (count < 0 || gems < count) return false;
+  write(GEMS_KEY, String(gems - count));
+  return true;
 }
 
 /** Koşuda toplanan yıldızları cüzdana ekler (iki modda da). */

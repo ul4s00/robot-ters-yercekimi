@@ -86,7 +86,7 @@ PWA: `public/manifest.webmanifest`, simgeler `public/icons/`, paylaşım görsel
 
 ## iOS uygulaması (Capacitor)
 - Paket kimliği `co.salvastudio.tersyercekimi`, yalnızca iPhone, dikey, tam ekran. Ayarlar `capacitor.config.ts` ve `ios/App/App/Info.plist`.
-- Güncel oyunu uygulamaya almak: `npm run build && npx cap sync ios`, ardından `npx cap open ios` ve Xcode'da ▶.
+- Güncel oyunu uygulamaya almak: `npm run ios`, ardından Xcode'da ▶ (Xcode açık değilse `npx cap open ios`). Uygulama kendiliğinden güncellenmez.
 - Capacitor 8 kullanılıyor (9, Node 24 istiyor).
 - Font: Rubik `@fontsource/rubik` paketinden uygulamaya gömülü (internet gerekmez).
 - Titreşim: uygulamada `@capacitor/haptics` (iOS web titreşimini desteklemez), tarayıcıda `navigator.vibrate` — ikisi de `utils/sfx.ts` içinde.

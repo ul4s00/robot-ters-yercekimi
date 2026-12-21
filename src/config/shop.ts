@@ -14,7 +14,17 @@ export interface ShopItem {
   unlock?: string;
   /** Varsayılan görünüm: her zaman sahip olunur, giyilince o türdeki ürün çıkarılır (ör. robotun kendi rengi). */
   basic?: boolean;
+  /** 'gem': nadir ürün, fiyat elmas cinsinden */
+  currency?: 'gem';
 }
+
+/** Elmas: zor görevlerden (ileride satın alarak) kazanılır; nadir ürün, yıldıza çevirme ve seri kurtarmada harcanır. */
+export const GEMS = {
+  /** 1 elmas kaç yıldız eder */
+  exchange: 20,
+  /** Tek gün kaçırılan seriyi kurtarma bedeli */
+  rescueCost: 3,
+};
 
 /**
  * Yıldız mağazası. Ürünler yalnızca görünümü değiştirir, oyunu kolaylaştırmaz.
@@ -34,6 +44,7 @@ export const SHOP = {
     { id: 'mint', slot: 'color', name: 'Nane', price: 30 },
     { id: 'sunset', slot: 'color', name: 'Gün batımı', price: 80 },
     { id: 'midnight', slot: 'color', name: 'Gece mavisi', price: 200 },
+    { id: 'gold', slot: 'color', name: 'Altın', price: 8, currency: 'gem' },
   ] satisfies ShopItem[] as ShopItem[],
 };
 
@@ -89,6 +100,14 @@ export const ROBOT_COLORS: Record<string, Record<string, string>> = {
     '#8eabb4': '#c86d81',
     '#ffe2b7': '#ff9863',
     '#3a536e': '#934b6b',
+  },
+  gold: {
+    '#fffef3': '#fff7c2',
+    '#ffefcf': '#ffd24a',
+    '#b9d3cf': '#d99a1e',
+    '#8eabb4': '#c58a1c',
+    '#ffe2b7': '#ffc93d',
+    '#3a536e': '#7a5a1c',
   },
   midnight: {
     '#fffef3': '#b3d6ff',

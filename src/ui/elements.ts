@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, UI } from '../config';
+import { COLORS, FONT, GAME_H, GAME_W, UI } from '../config';
 
 export type Icon = typeof UI.icons[number];
 
@@ -89,4 +89,16 @@ export function questsGlyph(scene: Phaser.Scene) {
     gfx.lineBetween(left + g.rowGap * 1.6, y, -left - g.rowGap * 0.7, y);
   }
   return gfx;
+}
+
+/**
+ * Açılır pencerenin karartması: oyun alanını kaplayan dokunmayı engelleyen katman.
+ * Uzun ekranlarda oyun alanının üstünde/altında kalan şeritler (sayfa zemini) de aynı oranda kararır.
+ */
+export function overlayDim(scene: Phaser.Scene, alpha: number) {
+  const host = scene.game.canvas.parentElement;
+  host?.style.setProperty('--dim', String(alpha));
+  host?.classList.add('dimmed');
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => host?.classList.remove('dimmed'));
+  return scene.add.rectangle(0, 0, GAME_W, GAME_H, UI.ink, alpha).setOrigin(0).setInteractive();
 }

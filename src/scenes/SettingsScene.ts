@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_H, GAME_W, UI } from '../config';
+import { COLORS, GAME_W, UI } from '../config';
 import { Button } from '../ui/Button';
-import { Icon, capsule, icon, label } from '../ui/elements';
+import { Icon, capsule, icon, label, overlayDim } from '../ui/elements';
 import { sfx } from '../utils/sfx';
 
 /** Settings sahnesine scene.launch('Settings', data) ile verilen bilgiler. */
@@ -31,7 +31,7 @@ export class SettingsScene extends Phaser.Scene {
   create(data: SettingsData) {
     const s = UI.settings;
     const center = GAME_W / 2;
-    this.add.rectangle(0, 0, GAME_W, GAME_H, UI.ink, s.dim).setOrigin(0).setInteractive();
+    overlayDim(this, s.dim);
     label(this, center, s.titleY, 'Ayarlar', UI.font.heading);
     TOGGLES.forEach((toggle, i) => this.row(toggle, s.listY + i * s.rowGap));
     new Button(this, center, s.doneY, 'Tamam', () => {
