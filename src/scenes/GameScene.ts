@@ -101,7 +101,10 @@ export class GameScene extends Phaser.Scene {
 
     this.input.on('pointerdown', () => this.onTap());
     for (const key of ['SPACE', 'UP', 'DOWN']) this.input.keyboard?.on(`keydown-${key}`, () => this.onTap());
-    this.events.on('revive', () => this.revive());
+    // Sahne olayları yeniden başlatmada silinmez: her koşuda eklenen dinleyici sahne kapanınca kaldırılır.
+    const revive = () => this.revive();
+    this.events.on('revive', revive);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off('revive', revive));
     this.quests = new QuestTracker(this.player, () => !!this.dev?.cheated);
     sfx.start();
     this.updateHud();

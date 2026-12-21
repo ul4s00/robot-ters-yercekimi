@@ -159,7 +159,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [x] Kaçış bölümünde yaklaşan göçük
 - [x] Bölümlerde hayalet (en iyi koşu)
 - [ ] Sonraki bölgeler için engeller: yanıp sönen lazer kapı, yerçekimi alanı, daralan koridor
-- [ ] Bölge 1–2'nin 10 bölümü (kaçış bölümleri dahil)
+- [x] Bölge 1–2'nin bölümleri: her bölgede 5 bölüm, sonuncusu kaçış (10–12'ye çıkarma v0.5'te)
 - [x] Yakın kaçış + kombo, tam sıra bonusu
 - [x] Hıza bağlı koşu animasyonu
 - [ ] Takla ve kısa iz
@@ -175,13 +175,13 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [x] Mağaza tasarımı (Codex), şapka ve renk çizimleri; robot şapkayı ve rengi oyunda, menüde ve mağazada giyer
 - [ ] Sonuç ekranı animasyonları, giriş sahnesi ve hayalet de giyilen ürünleri göstersin
 - [x] Güçlendirmeler (kalkan, mıknatıs, yavaşlatma)
-- [ ] Turluk / günlük görevler
-- [ ] Bölge 3–4'ün bölümleri
+- [x] Günlük görevler (v0.5'te yapıldı)
+- [x] Bölge 3–4'ün bölümleri: her bölgede 5 bölüm (toplam 20)
 
 ### v0.5 — Geri dönme sebepleri ve içerik (karar: 21.12.2026)
-- [x] Ana menü düzeni A: büyük "Oyna", altında eşit ikon düğmeleri (Sonsuz, Mağaza, Görevler, Sıralama); ayarlar sağ üstte. Görevler ve Sıralama hazır olana kadar soluk, dokununca "Yakında". Sonsuz ve Görevler simgeleri geçici çizim (`src/ui/MenuDock.ts`, `UI.menu.dock*`)
+- [x] Ana menü düzeni A: büyük "Oyna", altında eşit ikon düğmeleri (Sonsuz, Mağaza, Görevler, Başarımlar); ayarlar sağ üstte. Hazır olmayan düğme soluk görünür, dokununca "Yakında" der. Sonsuz ve Görevler simgeleri geçici çizim (`src/ui/MenuDock.ts`, `UI.menu.dock*`)
 - [x] Günlük görevler: her gün 3 görev (kolay/orta/zor, tarihle seçilir, herkese aynı), yıldız ödülü; menüde sarı nokta alınacak ödülü gösterir (`config/quests.ts`, `systems/quests.ts`, `QuestsScene`)
-- [x] Günlük seri: art arda girilen günlerde 5→60 yıldız; bir gün kaçarsa 1. güne döner, 7. günden sonra başa sarar Gün rozetleri Codex çizimi (`public/ui/streak/`: gelmemiş, bugün, alınmış, 7. gün)
+- [x] Günlük seri: art arda girilen günlerde 5→60 yıldız; bir gün kaçarsa 1. güne döner, 7. günden sonra başa sarar. Gün rozetleri Codex çizimi (`public/ui/streak/`: gelmemiş, bugün, alınmış, 7. gün)
 - [ ] 7. gün özel ödülü (seriye özel şapka; çizim gerekiyor)
 - [x] Elmas (ikinci para): zor görevler +2 elmas verir; nadir ürün (Altın renk, 8), yıldıza çevirme (1 → 20) ve seriyi kurtarma (3) için harcanır. Bakiye menüde ve mağazada. Simge geçici çizim (`src/ui/gem.ts`, `GEMS`)
 - [ ] Elmas: gerçek simge çizimi (Codex) ve daha fazla nadir ürün
@@ -193,7 +193,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [ ] Kendi sunucumuzla sıralama (web + iOS ortak; takma ad, hile önlemi, gizlilik metni)
 - [ ] Günün koşusu: herkese aynı tohum, tek deneme, ayrı sıralama
 - [ ] Haftalık etkinlik: çift yıldız bölgesi / haftaya özel şapka
-- [ ] Başarımlar: kalıcı hedefler, bazıları rozet ya da kıyafet verir
+- [x] Başarımlar: kalıcı hedefler, elmas verir (kıyafet ödülü bir sonraki maddede)
 - [ ] Görev ve başarım ödülü nadir kıyafetler / setler
 - [ ] Hayalet yarışı: arkadaşın ya da sıralamadaki birinin hayaletine karşı
 - [ ] Paylaşım kartı (skor görseli)
