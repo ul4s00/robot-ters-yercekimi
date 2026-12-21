@@ -6,10 +6,18 @@ import { worn } from './shop';
 const ROBOT_ART = [
   { key: 'robot', text: 'robotSvg', size: () => PLAYER.spriteSize },
   { key: 'robotRun', text: 'robotRunSvg', size: () => ({ width: PLAYER.spriteSize.width * PLAYER.run.frames, height: PLAYER.spriteSize.height }) },
+  // Göz kırpma: aynı çizimler, gözler kapalı (Player birkaç saniyede bir kısa süre bunları kullanır)
+  { key: 'robotBlink', text: 'robotSvg', blink: true, size: () => PLAYER.spriteSize },
+  { key: 'robotRunBlink', text: 'robotRunSvg', blink: true, size: () => ({ width: PLAYER.spriteSize.width * PLAYER.run.frames, height: PLAYER.spriteSize.height }) },
   { key: 'menuPilot', text: 'menuPilotSvg', size: () => ({ width: UI.menu.pilotWidth, height: HATS.baseHeight }) },
   // Giriş ve sonuç ekranlarındaki büyük duruş
   { key: 'pilot', text: 'robotSvg', size: () => ({ width: HATS.baseWidth, height: HATS.baseHeight }) },
 ] as const;
+
+/** Robot çizimindeki açık gözler (iki dikey turkuaz çizgi ve parıltısı) ve yerine konan kapalı gözler. */
+const OPEN_EYES = '<path d="M38 36V44M55 36V44" stroke="#62ffe6" stroke-width="6.4" />';
+const EYE_SHINE = '<path d="M38 35.5V37M55 35.5V37" stroke="#e4fffd" stroke-width="3.5" />';
+const CLOSED_EYES = '<path d="M34.5 41H41.5M51.5 41H58.5" stroke="#62ffe6" stroke-width="3.2" stroke-linecap="round" />';
 
 /** BootScene.preload içinde: robot SVG metinleri ve şapka çizimleri. */
 export function preloadOutfits(scene: Phaser.Scene) {
@@ -47,7 +55,11 @@ export function paintRobot(scene: Phaser.Scene, done: () => void, extra: { key: 
     urls.push(url);
     return url;
   };
-  for (const art of ROBOT_ART) scene.load.svg(`${art.key}~next`, blob(paintedSvg(scene, art.text, colorId)), art.size());
+  for (const art of ROBOT_ART) {
+    let svg = paintedSvg(scene, art.text, colorId);
+    if ('blink' in art) svg = svg.replace(OPEN_EYES, CLOSED_EYES).replace(EYE_SHINE, '');
+    scene.load.svg(`${art.key}~next`, blob(svg), art.size());
+  }
   for (const e of extra) {
     if (!scene.textures.exists(e.key)) scene.load.svg(e.key, blob(paintedSvg(scene, 'robotSvg', e.colorId)), { width: HATS.baseWidth, height: HATS.baseHeight });
   }
@@ -57,9 +69,11 @@ export function paintRobot(scene: Phaser.Scene, done: () => void, extra: { key: 
       if (scene.textures.exists(art.key)) scene.textures.remove(art.key);
       scene.textures.renameTexture(`${art.key}~next`, art.key);
     }
-    const run = scene.textures.get('robotRun');
     const { width, height } = PLAYER.spriteSize;
-    for (let i = 0; i < PLAYER.run.frames; i++) run.add(i, 0, i * width, 0, width, height);
+    for (const key of ['robotRun', 'robotRunBlink']) {
+      const run = scene.textures.get(key);
+      for (let i = 0; i < PLAYER.run.frames; i++) run.add(i, 0, i * width, 0, width, height);
+    }
     done();
   });
   scene.load.start();

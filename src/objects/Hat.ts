@@ -21,7 +21,7 @@ export class Hat extends Phaser.GameObjects.Image {
     // Konumlar duruş çiziminin genişliğine göre; koşu karesi aynı çizimin beşte biri ölçeğinde.
     const menu = t.texture.key === 'menuPilot';
     const unit = menu ? t.height / HATS.baseHeight : t.width / HATS.baseWidth;
-    const frame = t.texture.key === 'robotRun' ? Number(t.frame.name) : -1;
+    const frame = t.texture.key.startsWith('robotRun') ? Number(t.frame.name) : -1;
     const bob = frame >= 0 ? (HATS.runOffsets[frame] ?? 0) * (t.width / HATS.runWidth) : 0;
     // Şapkanın çizimdeki yeri (px, çizimin merkezine göre); menü robotunda kafası yatık ve yeri farklı.
     let fx = this.fit.x - HATS.baseWidth / 2;

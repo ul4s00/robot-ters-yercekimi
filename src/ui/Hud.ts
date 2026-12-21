@@ -11,6 +11,7 @@ import { Icon, capsule, icon, label, setNumber } from './elements';
 export class Hud {
   private score: Phaser.GameObjects.Text;
   private stars: (value: number) => void;
+  private starIcon!: Phaser.GameObjects.Image;
   private best: (value: number) => void;
   private barPixels = -1;
   private title: Phaser.GameObjects.Text;
@@ -55,6 +56,7 @@ export class Hud {
   private stat(x: number, frame: 'count' | 'cup') {
     const h = UI.hud;
     const glyph = icon(this.scene, x, h.y, frame, h.glyph);
+    if (frame === 'count') this.starIcon = glyph;
     const text = label(this.scene, x + (h.glyph + h.gap) / 2, h.y, '', h.sideSize);
     return (value: number) => {
       setNumber(text, value, h.maxValueWidth);
@@ -66,6 +68,21 @@ export class Hud {
     setNumber(this.score, score, UI.hud.maxScoreWidth);
     this.stars(stars);
     this.best(Math.max(best, score));
+  }
+
+  /** Uçan yıldızın hedefi: üstteki yıldız sayacının simgesi. */
+  starTarget(): { x: number; y: number } {
+    return { x: this.starIcon.x, y: this.starIcon.y };
+  }
+
+  /** Yıldız sayaca vardı: simge kısa bir an büyüyüp eski boyuna döner. */
+  pulseStars() {
+    const f = UI.hud.starFly;
+    const glyph = this.starIcon;
+    this.scene.tweens.killTweensOf(glyph);
+    glyph.setDisplaySize(UI.hud.glyph, UI.hud.glyph);
+    const base = glyph.scale;
+    this.scene.tweens.add({ targets: glyph, scale: base * f.pulse, duration: f.pulseTime, yoyo: true, ease: 'Quad.Out' });
   }
 
   setTitle(title: string) {

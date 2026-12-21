@@ -31,6 +31,12 @@ export const PLAYER = {
   flipBuffer: 0.14,
   /** Havadayken yapılabilen ek çevirme sayısı; yüzeye değince yenilenir. */
   airFlips: 1,
+  /** Takla: her çevirmede robot hep ileri doğru yarım tur döner; bu hızla hedef açıya yaklaşır (1/s) */
+  spin: 14,
+  /** Çevirmede arkada kalan soluk iz: kopya sayısı, aralık (s), ömür (s), başlangıç saydamlığı, rengi */
+  trail: { count: 6, interval: 0.03, life: 0.2, alpha: 0.4, tint: 0x62ffe6 },
+  /** Göz kırpma: rastgele aralık (s) ve kapalı kalma süresi (s) */
+  blink: { min: 2.2, max: 5.5, duration: 0.12 },
 };
 
 export const SPEED = {

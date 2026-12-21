@@ -28,6 +28,12 @@ export class Player extends Phaser.GameObjects.Image {
   private airFlipsLeft = PLAYER.airFlips;
   /** Robotun fiziksel y konumu (çarpışma için bunu kullan). */
   py: number;
+  /** Takla: hedef açı her çevirmede yarım tur ileri gider; görünen açı ona yaklaşır (Phaser açıyı sardığı için ayrı tutulur). */
+  private turn = 0;
+  private spin = 0;
+  /** Göz kırpma: sıradaki kırpmaya kalan süre ve gözlerin kapalı kalacağı süre (s) */
+  private blinkIn = Phaser.Math.FloatBetween(PLAYER.blink.min, PLAYER.blink.max);
+  private blinking = 0;
 
   constructor(scene: Phaser.Scene) {
     super(scene, PLAYER.x, FLOOR_Y - PLAYER.footOffset, 'robot');
@@ -71,6 +77,7 @@ export class Player extends Phaser.GameObjects.Image {
     this.coyote = 0;
     this.buffer = 0;
     this.vy = this.dir * PLAYER.flipKick;
+    this.turn += Math.PI;
     this.emit('flip', this.dir, inAir);
   }
 
@@ -104,17 +111,32 @@ export class Player extends Phaser.GameObjects.Image {
     this.squash *= Math.pow(0.85, dt * 60);
 
     // Ezilme sırasında botları yüzeyde tut. Çarpışma merkezi değişmez.
-    const target = this.dir === 1 ? 0 : Math.PI;
-    this.rotation += (target - this.rotation) * Math.min(1, dt * 14);
+    this.spin += (this.turn - this.spin) * Math.min(1, dt * PLAYER.spin);
+    this.rotation = this.spin;
+    this.updateBlink(dt);
     const s = this.squash * 0.25;
     this.setScale(1 + s, 1 - s);
     this.y = robotCenterY(this.py, this.scaleY);
     this.updateStride(dt, speed);
   }
 
+  /** Birkaç saniyede bir kısa süre gözleri kapalı doku kullanılır. */
+  private updateBlink(dt: number) {
+    const b = PLAYER.blink;
+    if (this.blinking > 0) {
+      this.blinking -= dt;
+      if (this.blinking <= 0) this.blinkIn = Phaser.Math.FloatBetween(b.min, b.max);
+      return;
+    }
+    this.blinkIn -= dt;
+    if (this.blinkIn <= 0) this.blinking = b.duration;
+  }
+
   private updateStride(dt: number, speed: number) {
+    const closed = this.blinking > 0;
     if (!this.grounded) {
-      if (this.texture.key !== 'robot') this.setTexture('robot').setFlipX(false);
+      const key = closed ? 'robotBlink' : 'robot';
+      if (this.texture.key !== key) this.setTexture(key).setFlipX(false);
       this.runPhase = 0;
       return;
     }
@@ -123,9 +145,10 @@ export class Player extends Phaser.GameObjects.Image {
     const progress = (speed - SPEED.start) / (SPEED.max - SPEED.start);
     const cadence = Phaser.Math.Linear(run.cyclesPerSecond, run.maxCyclesPerSecond, progress);
     const frame = Math.floor(this.runPhase * run.frames);
-    if (this.texture.key !== 'robotRun') {
+    const runKey = closed ? 'robotRunBlink' : 'robotRun';
+    if (this.texture.key !== runKey) {
       // 180° dönmüş robot tavanda da sağa koşsun.
-      this.setTexture('robotRun', frame).setFlipX(this.dir === -1);
+      this.setTexture(runKey, frame).setFlipX(this.dir === -1);
     } else if (Number(this.frame.name) !== frame) {
       this.setFrame(frame);
     }

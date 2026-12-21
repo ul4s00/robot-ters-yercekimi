@@ -42,6 +42,8 @@ export const UI = {
     tutorialIcon: 56, tutorialGap: 14, tutorialPulse: 1.2, tutorialBeat: 420,
     /** İpucu kapsülü: yeri (bölge başlığının altında), yüksekliği, yazı boyu, en geniş yazı */
     hintY: 700, hintHeight: 92, hintSize: 34, hintWidth: 560,
+    /** Toplanan yıldızın sayaca uçuşu (ms) ve varınca sayaç simgesinin büyüyüp sönmesi */
+    starFly: { pool: 10, size: 44, endSize: 30, duration: 380, depth: 40, pulse: 1.35, pulseTime: 90 },
     /** Sağ üstteki durdurma düğmesi: görünen kapsül, simge ve dokunma alanı */
     pauseX: GAME_W - 58, pauseSize: 80, pauseIcon: 46, pauseHit: 116,
     /** Etkin güçlendirme simgeleri (tavan şeridinin altı); bitmeden powerWarn sn önce yanıp söner */

@@ -123,11 +123,11 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [ ] Bölgeye göre arka plan renginin değişmesi (yumuşak geçiş)
 - [x] Koşarken sırayla basan botlar, kolların karşılıklı salınımı ve sallanan anten
 - [x] Sonuç ekranlarında altı robot tepkisi ve hareketi azaltma desteği
-- [ ] Robotun göz kırpması
-- [ ] Çevirmede 180° takla + kısa iz
+- [x] Robotun göz kırpması (2–5 sn'de bir, gözleri kapalı doku: `robotBlink`, `robotRunBlink`)
+- [x] Çevirmede 180° takla (hep ileri döner) + kısa soluk iz (`objects/FlipTrail.ts`)
 - [ ] Mağara ışığı: kenar karartma + robotun far ışığı, parlayan kristaller
 - [ ] Hız çizgileri ve hafif kamera yakınlaşması (yüksek hızda)
-- [ ] Yıldız toplayınca sayaca uçması
+- [x] Yıldız toplayınca sayaca uçması, sayaç simgesi büyüyüp söner (`objects/StarFlight.ts`)
 - [ ] Ölümde robotun vida/parçalara ayrılması
 - [ ] Müzik (kaçış bölümlerinde daha hızlı)
 - [x] Açılışta gemi çakılma girişi ve menünün kısa girişi
@@ -163,7 +163,7 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [x] Bölge 1–2'nin bölümleri: her bölgede 5 bölüm, sonuncusu kaçış (10–12'ye çıkarma v0.5'te)
 - [x] Yakın kaçış + kombo, tam sıra bonusu
 - [x] Hıza bağlı koşu animasyonu
-- [ ] Takla ve kısa iz
+- [x] Takla ve kısa iz
 
 ### v0.4 — Hikâye ve tekrar oynatma
 - [ ] Gemi onarım ekranı (menüde)

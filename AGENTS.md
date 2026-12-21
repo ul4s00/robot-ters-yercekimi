@@ -48,6 +48,8 @@ src/
     Ghost.ts              Bölümde en iyi koşunun hayaleti
     Effects.ts            Parçacık patlamaları
     Hat.ts                Giyilen şapka: robot görüntüsünü izler
+    FlipTrail.ts          Çevirmede robotun arkasında kalan soluk iz (havuz)
+    StarFlight.ts         Toplanan yıldızın sayaca uçuşu (havuz)
   systems/
     ObstacleSpawner.ts    Engel/mantar/yıldız/güçlendirme üretimi ve kaydırma (bölümde tohumlu)
     obstacleTypes.ts      Engel tipleri, hareket (testere, sarkıt), çarpışma kutuları

@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { COLORS, CONTINUE, DEV, GAME_W, LEVEL, PLAYER, SCORE, SFX, SPEED, ZONES, Zone } from '../config';
 import { Background } from '../objects/Background';
+import { FlipTrail } from '../objects/FlipTrail';
+import { StarFlight } from '../objects/StarFlight';
 import { Effects } from '../objects/Effects';
 import { Player } from '../objects/Player';
 import { wearHat } from '../objects/Hat';
@@ -44,6 +46,7 @@ export class GameScene extends Phaser.Scene {
   private spawner!: ObstacleSpawner;
   private hud!: Hud;
   private combo!: Combo;
+  private flipTrail!: FlipTrail;
   private powers!: PowerUps;
   private fx!: Effects;
   private parts!: CollectParts;
@@ -83,11 +86,15 @@ export class GameScene extends Phaser.Scene {
     this.spawner.gapScale = level?.gapScale ?? 1;
     this.run = level ? new LevelRun(this, level, this.spawner) : undefined;
     this.player = new Player(this).setDepth(10);
+    this.flipTrail = new FlipTrail(this, this.player);
     wearHat(this, this.player);
     this.combo = new Combo(this);
     this.powers = new PowerUps(this);
     this.fx = new Effects(this, this.player);
-    this.parts = { spawner: this.spawner, powers: this.powers, fx: this.fx, combo: this.combo, run: this.run };
+    this.parts = {
+      spawner: this.spawner, powers: this.powers, fx: this.fx, combo: this.combo, run: this.run,
+      flight: new StarFlight(this, () => this.hud),
+    };
     this.dev = DEV_MODE && new DevTools(this, DEV_MODE, { player: this.player, spawner: this.spawner, levelId: level?.id }, {
       skip: () => (this.dist = this.run ? Math.max(this.dist, this.run.level.length - DEV.gateLead) : this.dist + DEV.skip),
       kill: () => this.dead || this.die(),
@@ -151,6 +158,7 @@ export class GameScene extends Phaser.Scene {
     this.bg.update(this.dist);
     this.powers.positionShield(this.player.x, this.player.y);
     if (this.zone.id === 'sand') this.fx.trail(this.player, dx);
+    this.flipTrail.update(dt, dx);
 
     const { x: px, py } = this.player;
     if (this.powers.invuln <= 0 && !this.dev?.god && fatalHit(this.parts, px, py, this.cameras.main)) return this.die();
