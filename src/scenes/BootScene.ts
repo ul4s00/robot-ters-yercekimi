@@ -21,6 +21,7 @@ export class BootScene extends Phaser.Scene {
     preloadOutfits(this);
     for (const key of SCENERY.artwork) this.load.svg(key, `ui/run/${key}.svg`);
     for (const key of UI.artwork) this.load.svg(key, `ui/${key}.svg`);
+    this.load.svg('panelHead', 'ui/panel/head.svg', UI.panel.headPx);
     const q = UI.quests;
     for (const key of q.dayArt) this.load.svg(`streak-${key}`, `ui/streak/${key}.svg`, { width: q.dayArtPx, height: q.dayArtPx });
   }

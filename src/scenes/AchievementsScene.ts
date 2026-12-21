@@ -1,83 +1,142 @@
 import Phaser from 'phaser';
-import { ACHIEVEMENT_TIERS, COLORS, GAME_W, UI } from '../config';
+import { ACHIEVEMENT_TIERS, COLORS, UI } from '../config';
 import { AchievementView, achievements, claimAchievement } from '../systems/achievements';
-import { Button } from '../ui/Button';
-import { capsule, label, overlayDim } from '../ui/elements';
+import { label } from '../ui/elements';
 import { gem } from '../ui/gem';
+import { claimPill, panelFrame, panelSection, rewardPop } from '../ui/panel';
 import { sfx } from '../utils/sfx';
 
-/** Menünün üstünde açılan başarımlar: her satırda ilerleme ve bronz/gümüş/altın madalya; dolan kademe elmas verir. */
+export interface AchievementsData {
+  /** Ödül alınınca ekran yenilenir; liste aynı yerde kalsın */
+  scroll?: number;
+}
+
+/**
+ * Menünün üstünde açılan başarımlar paneli: kaydırılan madalya listesi. Her satırda ad, sıradaki kademeye ilerleme
+ * ve kurdeleli bronz/gümüş/altın madalya; dolan kademe "Al" ile elmas verir.
+ */
 export class AchievementsScene extends Phaser.Scene {
+  private list!: Phaser.GameObjects.Container;
+  private thumb!: Phaser.GameObjects.Graphics;
+  private scroll = 0;
+  private maxScroll = 0;
+  /** Bu dokunuşta liste kaydırıldıysa "Al" düğmesi çalışmaz */
+  private dragged = false;
+
   constructor() {
     super('Achievements');
   }
 
-  create() {
+  create(data: AchievementsData) {
     const a = UI.achievements;
-    const center = GAME_W / 2;
-    overlayDim(this, a.dim);
-    label(this, center, a.titleY, 'Başarımlar', UI.font.heading);
-    achievements().forEach((item, i) => this.row(item, a.listY + i * a.rowGap));
-    new Button(this, center, a.doneY, 'Tamam', () => this.scene.stop().stop('Menu').start('Menu', {}));
+    const items = achievements();
+    const earned = items.reduce((sum, item) => sum + item.reached, 0);
+    panelFrame(this, {
+      title: 'Başarımlar',
+      subtitle: `${earned} / ${items.length * ACHIEVEMENT_TIERS.gems.length} madalya kazanıldı`,
+      art: 'cup',
+      onDone: () => this.scene.stop().stop('Menu').start('Menu', {}),
+    });
+    panelSection(this, a.titleY, 'Madalya koleksiyonu');
+    this.add.graphics().fillStyle(a.boxFill).fillRoundedRect(a.boxX, a.boxY, a.boxWidth, a.boxHeight, a.boxRadius);
+
+    this.list = this.add.container(0, a.boxY);
+    items.forEach((item, i) => this.row(item, i * a.rowHeight, i < items.length - 1));
+    const mask = this.make.graphics({}, false).fillStyle(COLORS.cream)
+      .fillRoundedRect(a.boxX, a.boxY, a.boxWidth, a.boxHeight, a.boxRadius);
+    this.list.setMask(mask.createGeometryMask());
+
+    this.maxScroll = Math.max(0, items.length * a.rowHeight - a.boxHeight);
+    this.add.graphics().fillStyle(a.track).fillRoundedRect(a.trackX, a.trackY, a.trackWidth, a.trackHeight, a.trackWidth / 2);
+    this.thumb = this.add.graphics();
+    this.setScroll(data.scroll ?? 0);
+    this.dragScroll();
   }
 
-  /** Satır: ad, sıradaki kademeye ilerleme; sağda madalyalar ve alınacak ödül varsa "Al" düğmesi. */
-  private row(item: AchievementView, y: number) {
+  /** Satır: ad, ilerleme; sağda madalyalar, alınacak ödül varsa solunda "Al · N elmas". */
+  private row(item: AchievementView, top: number, separator: boolean) {
     const a = UI.achievements;
-    const left = (GAME_W - a.rowWidth) / 2;
-    const right = left + a.rowWidth - a.pad;
-    capsule(this, GAME_W / 2, y, a.rowWidth, a.rowHeight);
-    label(this, left + a.pad, y + a.nameY, item.name, a.nameSize).setOrigin(0, 0.5);
+    const parts: Phaser.GameObjects.GameObject[] = [];
+    parts.push(label(this, a.nameX, top + a.nameY, item.name, a.nameSize).setOrigin(0, 0.5));
     const done = item.reached === item.tiers.length;
-    const text = done
+    const info = done
       ? `Tamamlandı · ${item.value} ${item.unit}`
       : `${Math.min(item.value, item.tiers[item.reached])}/${item.tiers[item.reached]} ${item.unit}`;
-    label(this, left + a.pad, y + a.infoY, text, a.infoSize, COLORS.creamDark, '500').setOrigin(0, 0.5);
-
-    item.tiers.forEach((_, tier) => {
-      const x = right - a.medal / 2 - (item.tiers.length - 1 - tier) * a.medalGap;
-      this.medal(x, y, tier, tier < item.reached, tier >= item.claimed && tier < item.reached);
+    parts.push(label(this, a.nameX, top + a.infoY, info, a.infoSize, UI.panel.muted, '700').setOrigin(0, 0.5));
+    if (separator) {
+      parts.push(this.add.graphics().fillStyle(a.separator).fillRect(a.separatorX, top + a.rowHeight, a.separatorWidth, 1));
+    }
+    a.medalX.forEach((x, tier) => {
+      const reached = tier < item.reached;
+      parts.push(this.medal(x, top + a.medalY, tier, reached, reached && tier >= item.claimed));
     });
     if (item.reached > item.claimed) {
       const gems = ACHIEVEMENT_TIERS.gems.slice(item.claimed, item.reached).reduce((s, g) => s + g, 0);
-      const medalsLeft = right - (item.tiers.length - 1) * a.medalGap - a.medal;
-      this.claimButton(medalsLeft - a.claimGap - a.claimWidth / 2, y, item.id, gems);
+      const y = top + a.medalY;
+      const pill = claimPill(this, a.claimX, y, a.claimWidth, a.claimHeight, `Al · ${gems}`, a.claimSize,
+        (s, gx, gy) => gem(s, gx, gy, a.claimIcon));
+      pill.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+        // Kutunun dışında kalan (maskelenmiş) düğmeye ya da kaydırma sonunda dokunma sayılmaz.
+        if (this.dragged || pointer.y < a.boxY || pointer.y > a.boxY + a.boxHeight) return;
+        const got = claimAchievement(item.id);
+        if (!got) return;
+        sfx.win();
+        rewardPop(this, a.claimX, y + this.list.y, `+${got}`, COLORS.gem, () => this.scene.restart({ scroll: this.scroll }));
+      });
+      parts.push(pill);
     }
+    this.list.add(parts);
   }
 
-  /** Madalya: ulaşılmadıysa soluk halka; ulaşılıp alınmadıysa nabız gibi atar. GEÇİCİ çizim. */
+  /** Kurdeleli madalya (Codex tasarımı, 1,6 ölçek): kazanılınca dolu ve onaylı, alınmayı bekliyorsa nabız gibi atar. */
   private medal(x: number, y: number, tier: number, reached: boolean, waiting: boolean) {
     const a = UI.achievements;
-    const color = ACHIEVEMENT_TIERS.colors[tier];
-    const g = this.add.graphics({ x, y });
-    if (reached) {
-      g.fillStyle(UI.ink).fillCircle(0, 0, a.medal / 2 + UI.border);
-      g.fillStyle(color).fillCircle(0, 0, a.medal / 2);
-      g.fillStyle(COLORS.cream, a.shine).fillCircle(-a.medal / 8, -a.medal / 8, a.medal / 6);
-    } else {
-      g.lineStyle(UI.border, color, a.lockedAlpha).strokeCircle(0, 0, a.medal / 2 - UI.border);
+    const m = ACHIEVEMENT_TIERS.medals[tier];
+    const g = this.add.graphics({ x, y }).setScale(a.medalScale);
+    const ribbon = [{ x: -6, y: 4 }, { x: -6, y: 16 }, { x: 0, y: 13 }, { x: 6, y: 16 }, { x: 6, y: 4 }];
+    g.fillStyle(reached ? m.ribbon : ACHIEVEMENT_TIERS.lockedRibbon).fillPoints(ribbon, true)
+      .lineStyle(1.2, reached ? m.face : m.locked).strokePoints(ribbon, false);
+    g.fillStyle(reached ? m.face : ACHIEVEMENT_TIERS.lockedFace).fillCircle(0, 0, 10)
+      .lineStyle(2, reached ? m.rim : m.locked).strokeCircle(0, 0, 10);
+    if (reached) g.lineStyle(2.4, m.check).strokePoints([{ x: -4, y: 0 }, { x: -1, y: 3 }, { x: 4, y: -3 }], false);
+    if (waiting) {
+      this.tweens.add({
+        targets: g, scale: a.medalScale * a.pulse, duration: a.pulseTime, yoyo: true, repeat: -1, ease: 'Sine.InOut',
+      });
     }
-    if (waiting) this.tweens.add({ targets: g, scale: a.pulse, duration: a.pulseTime, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    return g;
   }
 
-  /** Sarı "Al · N elmas" düğmesi. */
-  private claimButton(x: number, y: number, id: string, gems: number) {
+  /** Listeyi verilen yere kaydırır ve kaydırma çubuğunu günceller. */
+  private setScroll(value: number) {
     const a = UI.achievements;
-    const face = this.add.graphics().fillStyle(COLORS.star)
-      .fillRoundedRect(-a.claimWidth / 2, -a.claimHeight / 2, a.claimWidth, a.claimHeight, a.claimHeight / 2);
-    const text = label(this, -a.claimIcon / 2, 0, `Al · ${gems}`, a.claimSize, UI.ink);
-    const glyph = gem(this, text.x + text.width / 2 + a.claimIconGap + a.claimIcon / 2, 0, a.claimIcon);
-    const button = this.add.container(x, y, [face, text, glyph]).setSize(a.claimWidth, a.claimHeight)
-      .setInteractive({ useHandCursor: true });
-    button.on('pointerup', () => {
-      const got = claimAchievement(id);
-      if (!got) return;
-      sfx.win();
-      const pop = label(this, x, y, `+${got}`, UI.font.heading, COLORS.gem);
-      this.tweens.add({
-        targets: pop, y: y - a.popRise, alpha: { start: 1, to: 0 }, duration: a.popHold,
-        onComplete: () => this.scene.restart(),
-      });
+    this.scroll = Phaser.Math.Clamp(value, 0, this.maxScroll);
+    this.list.y = a.boxY - this.scroll;
+    const total = this.maxScroll + a.boxHeight;
+    const length = a.trackHeight * (a.boxHeight / total);
+    const offset = this.maxScroll ? (a.trackHeight - length) * (this.scroll / this.maxScroll) : 0;
+    this.thumb.clear().fillStyle(a.thumb).fillRoundedRect(a.trackX, a.trackY + offset, a.trackWidth, length, a.trackWidth / 2);
+  }
+
+  /** Parmakla sürükleme ve fare tekerleği; parmak az oynadıysa dokunma sayılır. */
+  private dragScroll() {
+    const a = UI.achievements;
+    let startY = 0;
+    let startScroll = 0;
+    let active = false;
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      active = pointer.y >= a.boxY && pointer.y <= a.boxY + a.boxHeight;
+      this.dragged = false;
+      startY = pointer.y;
+      startScroll = this.scroll;
     });
+    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+      if (!active || !pointer.isDown) return;
+      if (Math.abs(pointer.y - startY) > a.dragSlop) this.dragged = true;
+      if (this.dragged) this.setScroll(startScroll - (pointer.y - startY));
+    });
+    this.input.on('pointerup', () => (active = false));
+    this.input.on('wheel', (_p: Phaser.Input.Pointer, _o: Phaser.GameObjects.GameObject[], _dx: number, dy: number) =>
+      this.setScroll(this.scroll + dy));
   }
 }

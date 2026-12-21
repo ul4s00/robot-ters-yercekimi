@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_W, UI } from '../config';
+import { APP, COLORS, GAME_W, UI } from '../config';
 import { Button } from '../ui/Button';
 import { Icon, capsule, icon, label, overlayDim } from '../ui/elements';
 import { sfx } from '../utils/sfx';
@@ -38,6 +38,21 @@ export class SettingsScene extends Phaser.Scene {
       if (data.from) this.scene.stop(data.from).start(data.from, {});
       else this.scene.stop();
     });
+    this.footer();
+  }
+
+  /** Altta gizlilik politikası bağlantısı (Safari'de/yeni sekmede açılır) ve sürüm. */
+  private footer() {
+    const s = UI.settings;
+    const center = GAME_W / 2;
+    const link = label(this, center, s.privacyY, 'Gizlilik politikası', UI.font.small, COLORS.cyan, '500');
+    this.add.zone(center, s.privacyY, link.width + s.linkPad * 2, link.height + s.linkPad * 2)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerup', () => {
+        sfx.pop();
+        window.open(APP.privacyUrl, '_blank');
+      });
+    label(this, center, s.versionY, `Sürüm ${APP.version}`, UI.font.hint, COLORS.creamDark, '500');
   }
 
   /** Solda simge ve ad, sağda Açık/Kapalı. Satırın tamamı dokunulabilir. */

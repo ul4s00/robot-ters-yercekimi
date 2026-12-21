@@ -187,7 +187,8 @@ Renkler ve engel ağırlıkları `src/config/zones.ts` → `ZONES` içinde (2–
 - [ ] Elmas: gerçek simge çizimi (Codex) ve daha fazla nadir ürün
 - [ ] Elmas: gerçek parayla satın alma (App Store uygulama içi satın alma; Capacitor eklentisi gerekir)
 - [x] Açılış ekranı (Codex): iOS açılış resmi ve yükleme ekranı aynı kompozisyon (robot + logo); yüklenirken altında sarı ilerleme çubuğu (`public/ui/loading/`, `index.html` #splash, `Splash.imageset`, `BootScene`)
-- [x] Başarımlar: 11 başarım (ilerleme, beceri, biriktirme, koleksiyon), her birinde bronz/gümüş/altın; kademeler 1/2/4 elmas verir. Menüde Sıralama'nın yerinde kupa düğmesi, alınacak ödül varsa sarı nokta (`config/achievements.ts`, `systems/achievements.ts`, `AchievementsScene`). Madalyalar geçici çizim
+- [x] Başarımlar: 11 başarım (ilerleme, beceri, biriktirme, koleksiyon), her birinde bronz/gümüş/altın; kademeler 1/2/4 elmas verir. Menüde Sıralama'nın yerinde kupa düğmesi, alınacak ödül varsa sarı nokta (`config/achievements.ts`, `systems/achievements.ts`, `AchievementsScene`). 
+- [x] Görevler ve Başarımlar ekranları (Codex tasarımı): mağara üstünde kenarlıklı panel, başlık şeridi, seri kutusu, görev kartları; başarımlar kaydırılan liste ve kurdeleli madalyalar (`src/ui/panel.ts`, `public/ui/panel/head.svg`, `designs/approved/ekranlar/`)
 - [ ] Başarımları Game Center başarımlarına bağla
 - [ ] Game Center: sonsuz rekor, toplam yıldız ve günün koşusu sıralamaları (iOS)
 - [ ] Kendi sunucumuzla sıralama (web + iOS ortak; takma ad, hile önlemi, gizlilik metni)

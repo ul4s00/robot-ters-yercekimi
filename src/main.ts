@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { Capacitor } from '@capacitor/core';
 // Rubik uygulamanın içinde (internetsiz de çalışsın); Türkçe harfler latin-ext'te.
 import '@fontsource/rubik/latin-500.css';
 import '@fontsource/rubik/latin-ext-500.css';
@@ -53,7 +54,8 @@ async function start() {
 
 start();
 
-// Yayın sürümünde çevrimdışı önbellek (ana ekrana eklenen oyun internetsiz de açılır).
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// Web yayınında çevrimdışı önbellek (ana ekrana eklenen oyun internetsiz de açılır).
+// Uygulamada gerekmez: dosyalar zaten paketin içinde.
+if (import.meta.env.PROD && !Capacitor.isNativePlatform() && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => undefined);
 }

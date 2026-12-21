@@ -26,13 +26,20 @@ export interface AchievementDef {
 export const ACHIEVEMENT_TIERS = {
   /** Kademe başına elmas ödülü: bronz, gümüş, altın */
   gems: [1, 2, 4],
-  colors: [0xd98a4b, 0xc9dbe6, 0xffd84d],
   names: ['Bronz', 'Gümüş', 'Altın'],
+  /** Kurdeleli madalya renkleri (Codex tasarımı): kazanılınca dolu, kazanılmadıysa koyu yüz ve soluk kenar */
+  medals: [
+    { face: 0xe7a374, rim: 0xffcb95, ribbon: 0x955c41, check: 0x674532, locked: 0x654d43 },
+    { face: 0xc9dbe6, rim: 0xf4fbff, ribbon: 0x6f8796, check: 0x3d4f5b, locked: 0x495c68 },
+    { face: 0xffd84d, rim: 0xfff1a8, ribbon: 0xb8862a, check: 0x7a5a1c, locked: 0x6b6040 },
+  ],
+  lockedFace: 0x0b273a,
+  lockedRibbon: 0x132f40,
 };
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'explorer', group: 'İlerleme', name: 'Gezegen kâşifi', stat: 'zones', tiers: [1, 2, 4], unit: 'gezegen' },
-  { id: 'perfect', group: 'İlerleme', name: 'Kusursuz', stat: 'threeStars', tiers: [3, 10, 20], unit: '3 yıldızlı bölüm' },
+  { id: 'perfect', group: 'İlerleme', name: 'Kusursuz', stat: 'threeStars', tiers: [3, 10, 20], unit: 'üç yıldızlı bölüm' },
   { id: 'acrobat', group: 'Beceri', name: 'Havada akrobat', stat: 'airFlips', tiers: [25, 150, 500], unit: 'havada çevirme' },
   { id: 'close', group: 'Beceri', name: 'Kıl payı', stat: 'nearMiss', tiers: [20, 100, 400], unit: 'yakın kaçış' },
   { id: 'combo', group: 'Beceri', name: 'Kombo ustası', stat: 'bestCombo', tiers: [3, 4, 5], unit: 'kombo' },

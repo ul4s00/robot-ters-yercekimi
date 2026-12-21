@@ -94,27 +94,60 @@ export const UI = {
     colorCard: { robotY: 84, robotScale: 0.28 },
   },
   /** Ayarlar (menünün üstünde açılır) */
-  /** Görevler ekranı: üstte günlük seri (7 gün), altında bugünün 3 görevi */
+  /**
+   * Görevler ve Başarımlar paneli (Codex tasarımı, designs/approved/ekranlar/): mağaranın üstünde kenarlıklı panel,
+   * başlık şeridi (ui/panel/head.svg), başlık, alt başlık, sağda resim, ayırıcı çizgiler ve altta "Tamam".
+   * Ölçüler tasarımın 1,6 katı (tasarım 390 genişliğinde çizildi).
+   */
+  panel: {
+    dim: 0.78,
+    x: 64, y: 59, width: 592, height: 1149, radius: 37, line: 2.4,
+    shadowX: 61, shadowY: 67, shadowWidth: 598, shadowHeight: 1152, shadowRadius: 40,
+    fill: 0x082639, stroke: 0x2c5769, shadow: 0x031526,
+    headX: 65.6, headY: 60.8, headWidth: 589, headHeight: 200, headPx: { width: 589, height: 200 },
+    titleX: 94, titleY: 142, titleSize: 58, subtitleX: 98, subtitleY: 203, subtitleSize: 24, subtitleColor: 0xb5dad7,
+    /** Başlığın sağındaki resim: Görevler'de robot (pilot), Başarımlar'da kupa */
+    robotX: 559, robotY: 159, robotScale: 0.3, cupX: 562, cupY: 158, cupSize: 101,
+    ruleX: 90, ruleWidth: 541, ruleY: 261, ruleHeight: 3, rule: 0x245064,
+    sectionX: 94, sectionSize: 35, sectionRight: 624, sectionNoteSize: 22,
+    muted: 0xacc5c9,
+    bottomRuleY: 1083, bottomRuleX: 88, bottomRuleWidth: 544,
+    doneY: 1141, doneWidth: 288, doneHeight: 86, doneShadow: 6, doneSize: 34, donePress: 4,
+    popRise: 70, popHold: 900,
+  },
+  /** Görevler ekranı: üstte günlük seri kutusu (7 gün), altında bugünün 3 görevi */
   quests: {
-    dim: 0.9, titleY: 150, streakLabelY: 240, streakY: 352, daySpacing: 92, daySize: 78, dayNumberY: -62,
-    dayLabelSize: 22, dayRewardSize: 22, dayRewardGap: 3,
-    /** Gün rozetleri (Codex, ui/streak/*.svg): 156×156 çizimde rozet 128 px, oyunda 78 px görünsün diye 95 px gösterilir */
-    dayArt: ['day', 'dayToday', 'dayClaimed', 'daySpecial'], dayArtSize: 95, dayArtPx: 156, streakButtonY: 485, streakNoteSize: 27,
-    listLabelY: 610, listY: 705, rowGap: 142, rowWidth: 640, rowHeight: 130, pad: 34, textY: -22, textSize: 30,
-    barY: 28, barWidth: 380, barHeight: 16, barRadius: 8, countGap: 16, countSize: 24,
-    claimWidth: 132, claimHeight: 64, claimSize: 30, rewardIcon: 34, rewardGap: 8,
-    noteY: 1092, doneY: 1180, popRise: 70, popHold: 900, gemLine: 20,
-    rescueY: 462, rescueWidth: 400, rescueNoteY: 410, skipY: 528,
+    streakTitleY: 305, listTitleY: 577,
+    boxX: 86.4, boxY: 344, boxWidth: 547.2, boxHeight: 171, boxRadius: 26, boxFill: 0x061d30, boxStroke: 0x183e51,
+    dayX: 129.6, daySpacing: 76.8, dayLabelY: 377, dayLabelSize: 19, dayY: 432, dayRewardSize: 21, dayRewardGap: 2,
+    /** Gün rozetleri (Codex, ui/streak/*.svg, 156×156 çizim) */
+    dayArt: ['day', 'dayToday', 'dayClaimed', 'daySpecial'], dayArtSize: 83, dayArtPx: 156,
+    streakNoteY: 482, streakNoteSize: 21,
+    /** Seri "Al" / kurtarma düğmeleri kutunun alt satırında */
+    pillHeight: 46, pillSize: 24, pillIcon: 24, pillGap: 6, claimWidth: 220, rescueWidth: 270, rescueX: 250, skipX: 492,
+    listY: 614.4, rowGap: 131.2, rowX: 86.4, rowWidth: 547.2, rowHeight: 116.8, rowRadius: 21, rowFill: 0x103449,
+    textX: 110, textY: 37, textSize: 27,
+    barX: 110.4, barY: 83, barWidth: 270, barHeight: 9.6, barFill: 0x051a30, countX: 363, countSize: 21,
+    dividerX: 502.4, dividerY: 19, dividerHeight: 78, divider: 0x275062,
+    rewardRight: 606, rewardIcon: 30, rewardGap: 10, rewardSize: 27, gemLine: 21, gemSize: 22, gemColor: 0x92e4ee,
+    claimPillWidth: 104, claimPillX: 568,
+    noteY: 1036, noteSize: 21,
   },
-  /** Başarımlar ekranı: 11 satır, sağda bronz/gümüş/altın madalyalar */
+  /** Başarımlar ekranı: kaydırılan madalya listesi (11 satır, 7'si görünür) */
   achievements: {
-    dim: 0.92, titleY: 130, listY: 230, rowGap: 82, rowWidth: 660, rowHeight: 74, pad: 28,
-    nameY: -14, nameSize: 26, infoY: 17, infoSize: 20,
-    medal: 36, medalGap: 46, shine: 0.55, lockedAlpha: 0.45, pulse: 1.15, pulseTime: 500,
-    claimWidth: 128, claimHeight: 50, claimSize: 24, claimIcon: 26, claimIconGap: 6, claimGap: 14,
-    doneY: 1185, popRise: 60, popHold: 800,
+    titleY: 305,
+    boxX: 86.4, boxY: 344, boxWidth: 547.2, boxHeight: 715, boxRadius: 24, boxFill: 0x0c2e42,
+    rowHeight: 102.4, nameX: 112, nameY: 34, nameSize: 27, infoY: 63, infoSize: 21,
+    separatorX: 112, separatorWidth: 486, separator: 0x234355,
+    medalX: [477, 526, 576], medalY: 46, medalScale: 1.6, pulse: 1.12, pulseTime: 500,
+    claimX: 392, claimWidth: 118, claimHeight: 44, claimSize: 22, claimIcon: 22, claimIconGap: 5,
+    trackX: 621, trackY: 371, trackWidth: 3.2, trackHeight: 650, track: 0x15394c, thumb: 0x426575,
+    /** Parmak bu kadar oynarsa dokunma değil kaydırma sayılır */
+    dragSlop: 12,
   },
-  settings: { dim: 0.85, titleY: 380, listY: 540, rowGap: 124, rowWidth: 600, rowHeight: 100, pad: 40, iconX: 62, icon: 52, labelX: 112, doneY: 900 },
+  settings: { dim: 0.85, titleY: 380, listY: 540, rowGap: 124, rowWidth: 600, rowHeight: 100, pad: 40, iconX: 62, icon: 52, labelX: 112, doneY: 900,
+    /** Altta gizlilik bağlantısı ve sürüm yazısı; bağlantının dokunma alanı yazıdan geniş */
+    privacyY: 1030, versionY: 1095, linkPad: 24 },
   /** Duraklatma ekranı ve devam ederken 3-2-1 geri sayımı (ms). */
   pause: {
     dim: 0.78, titleY: 420, labelY: 510, resumeY: 690, restartY: 850, menuY: 970,

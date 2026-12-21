@@ -5,6 +5,7 @@
 //   ui.ts    arayüz yerleşimi
 //   map.ts   gezegenler, ada yerleşimleri ve yolculuk animasyonları
 //   quests.ts günlük görevler ve günlük seri
+//   app.ts   sürüm ve dış bağlantılar (gizlilik politikası)
 export * from './game';
 export * from './zones';
 export * from './modes';
@@ -15,3 +16,4 @@ export * from './results';
 export * from './shop';
 export * from './quests';
 export * from './achievements';
+export * from './app';

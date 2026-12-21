@@ -37,7 +37,7 @@ src/
     ShopScene.ts          Yıldız mağazası: şapka/renk al, giy, çıkar
     SettingsScene.ts      Ayarlar: ses, titreşim
     QuestsScene.ts        Görevler: günlük seri ve bugünün 3 görevi
-    AchievementsScene.ts  Başarımlar: 11 başarım, bronz/gümüş/altın madalya, elmas ödülü
+    AchievementsScene.ts  Başarımlar: kaydırılan madalya listesi, kurdeleli bronz/gümüş/altın madalya, elmas ödülü
     LevelCompleteScene.ts Bölüm sonu ekranı (yıldız derecesi)
     MapScene.ts           Bölüm seçme: kaydırılabilir yol haritası
   objects/
@@ -73,6 +73,7 @@ src/
     Button.ts             Yeniden kullanılabilir düğme
     MenuDock.ts           Ana menüdeki ikon düğmeleri sırası (Sonsuz, Mağaza, Görevler, Sıralama)
     gem.ts                Elmas simgesi ('gem' dokusu; geçici çizim)
+    panel.ts              Görevler/Başarımlar ortak paneli: çerçeve, başlık şeridi, bölüm başlığı, Tamam, ödül hapı
   utils/
     sfx.ts                WebAudio ses efektleri + titreşim
     storage.ts            localStorage (rekor, ses, titreşim, ilerleme) — her zaman try/catch
